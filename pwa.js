@@ -1,12 +1,12 @@
 // Installed-app extras: service worker, install button, update notice.
-(()=>{if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").then(reg=>{
-   reg.addEventListener("updatefound",()=>{const w=reg.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="activated"&&navigator.serviceWorker.controller)try{toast("Café Lab updated. It will use the new version next time you open it.")}catch{}})})}).catch(()=>{})}
+(()=>{if("serviceWorker" in navigator){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("./sw.js").then(reg=>{
+   reg.addEventListener("updatefound",()=>{const w=reg.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="activated"&&hadSW)try{toast("Café Lab updated. It will use the new version next time you open it.")}catch{}})})}).catch(()=>{})}
  let deferred=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
- const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1; // iPadOS says "Mac"
  function box(){let b=document.getElementById("installBox");if(b)return b;const f=document.querySelector("#setupDlg form button[type=submit]");if(!f)return null;b=document.createElement("div");b.id="installBox";b.className="installBox";f.parentNode.insertBefore(b,f);return b}
  function paint(){const b=box();if(!b)return;if(standalone){b.innerHTML=`<p class="hint">Installed. Café Lab works offline on this device.</p>`;return}
    if(deferred){b.innerHTML=`<button type="button" class="ghost" id="installBtn">Install Café Lab on this device</button><p class="hint">Adds an icon to your home screen. Works without internet.</p>`;document.getElementById("installBtn").onclick=async()=>{deferred.prompt();await deferred.userChoice;deferred=null;paint()}}
-   else if(ios)b.innerHTML=`<p class="hint"><b>Install on iPhone:</b> tap the Share button in Safari, then "Add to Home Screen". It then works without internet.</p>`;
+   else if(ios)b.innerHTML=`<p class="hint"><b>Install on iPhone or iPad:</b> tap the Share button in Safari, then "Add to Home Screen". It then works without internet, and your data stays: Safari can clear data from websites you haven't opened for a while.</p>`;
    else b.innerHTML=`<p class="hint"><b>Install:</b> open your browser menu and choose "Install app" or "Add to Home screen". It then works without internet.</p>`}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;paint()});addEventListener("appinstalled",()=>{deferred=null;try{toast("Installed. Café Lab now works offline.")}catch{}});
  document.addEventListener("DOMContentLoaded",paint);if(document.readyState!=="loading")paint();
@@ -14,7 +14,7 @@
  function installBar(o){
    const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(standalone)return;
    try{if(localStorage.getItem("cafeLabInstallHide")==="1")return}catch(e){}
-   const ua=navigator.userAgent,android=/android/i.test(ua),ios=/iphone|ipad|ipod/i.test(ua);
+   const ua=navigator.userAgent,android=/android/i.test(ua),ios=/iphone|ipad|ipod/i.test(ua)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
    const intent="intent://"+o.url.replace(/^https:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";
    const el=document.createElement("div");el.className="instBar";el.setAttribute("role","region");el.setAttribute("aria-label","Install");el.hidden=true;o.place(el);
    let shown=false;
@@ -22,7 +22,7 @@
    function paint(){const d=o.getDeferred();let h="";
      if(d)h=`<div class="ibTxt"><b>${o.t("Install","Installeer")} ${o.name}</b><span>${o.t("Adds it to your home screen. Works without internet.","Zet het op je beginscherm. Werkt zonder internet.")}</span></div><button type="button" class="ibGo">${o.t("Install","Installeren")}</button>`;
      else if(android)h=`<div class="ibTxt"><b>${o.t("Install","Installeer")} ${o.name}</b><span>${o.t("No Install button? This page is probably open inside another app. Open it in Chrome, then tap Install here. Already installed? Open it from your home screen.","Geen installeerknop? Deze pagina staat waarschijnlijk open in een andere app. Open hem in Chrome en tik hier op Installeren. Al geïnstalleerd? Open hem vanaf je beginscherm.")}</span></div><a class="ibGo" href="${intent}">${o.t("Open in Chrome","Open in Chrome")}</a>`;
-     else if(ios)h=`<div class="ibTxt"><b>${o.t("Install","Installeer")} ${o.name}</b><span>${o.t("In Safari, tap Share, then Add to Home Screen.","Tik in Safari op Delen en dan op Zet op beginscherm.")}</span></div>`;
+     else if(ios)h=`<div class="ibTxt"><b>${o.t("Install","Installeer")} ${o.name}</b><span>${o.t("In Safari, tap Share, then Add to Home Screen. Your data is safer there: Safari can clear data from websites you haven't opened for a while.","Tik in Safari op Delen en dan op Zet op beginscherm. Daar zijn je gegevens veiliger: Safari kan gegevens wissen van websites die je een tijd niet hebt geopend.")}</span></div>`;
      else{el.hidden=true;return}
      el.innerHTML=h+`<button type="button" class="ibX" aria-label="${o.t("Close","Sluiten")}">✕</button>`;el.hidden=false;shown=true;
      el.querySelector(".ibX").onclick=close;

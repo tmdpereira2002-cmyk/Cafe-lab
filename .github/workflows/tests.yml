@@ -29,7 +29,7 @@ jobs:
           npm ci
           npm i -g firebase-tools@13.35.1
           npm i --no-save playwright@1.63.0
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: fb.js matches src/sync.js (never edit fb.js by hand)
         run: npm run build && git diff --exit-code fb.js
       - name: No inline scripts or event handlers (blocked by the CSP)
@@ -37,5 +37,9 @@ jobs:
           ! grep -nE '<script>|<script [^>]*>[^<]|\son[a-z]+="' index.html
       - name: Firestore rules tests
         run: npm run test:rules
-      - name: Two-device end-to-end test
+      - name: Two-device end-to-end test (Chromium)
         run: npm run e2e
+      - name: Two-device end-to-end test (Safari engine, iPhone)
+        run: npm run e2e
+        env:
+          E2E_BROWSER: webkit

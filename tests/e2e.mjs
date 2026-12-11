@@ -1,7 +1,11 @@
 // End-to-end test of Café Lab with the Auth + Firestore emulators.
 // Run: npm run e2e   (starts the emulators, serves a test copy of the app, drives Chromium with Playwright)
 import { createRequire } from "node:module";
-const { chromium } = createRequire(import.meta.url)("playwright"); // preinstalled globally or via npm i -D playwright
+const pw = createRequire(import.meta.url)("playwright"); // preinstalled globally or via npm i -D playwright
+// E2E_BROWSER=webkit runs the same test in Safari's engine on an emulated iPhone.
+const BROWSER = process.env.E2E_BROWSER || "chromium";
+const { defaultBrowserType, ...PHONE } = pw.devices["iPhone 15"];
+const engine = pw[BROWSER];
 import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -21,7 +25,7 @@ const PAYLOAD = `"'><img src=x onerror="window.__pwned=(window.__pwned||0)+1">`;
 
 const problems = [];
 async function device(name, seed) {
-  const ctx = await chromium.launchPersistentContext("", { serviceWorkers: "block" });
+  const ctx = await engine.launchPersistentContext("", { serviceWorkers: "block", ...(BROWSER === "webkit" ? PHONE : {}) });
   await ctx.addInitScript(s => {
     window.__csp = [];
     document.addEventListener("securitypolicyviolation", e => window.__csp.push(e.violatedDirective + " " + e.blockedURI));
