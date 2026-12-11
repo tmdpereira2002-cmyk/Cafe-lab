@@ -5,7 +5,9 @@
    The <select> stays the source of truth: code can still read and set .value, and gets 'change' events.
    Clamp.apply(container,n,key) shows the first n children and a "Show all (N)" button. */
 (function(){
- const TX=k=>(typeof window.UIKIT_TEXT==="function"&&window.UIKIT_TEXT(k))||({choose:"Choose",search:"Search",all:"All brands",none:"Nothing matches.",close:"Close",current:"Selected",showAll:"Show all ({n})",showLess:"Show fewer"})[k];
+ const TX=k=>(typeof window.UIKIT_TEXT==="function"&&window.UIKIT_TEXT(k))||({choose:"Choose",search:"Search",all:"All brands",none:"Nothing matches.",close:"Close",current:"Selected",showAll:"Show all ({n})",showLess:"Show fewer",add:"Add “{q}” as yours",addOwn:"Not in the list? Add yours",more:"Showing the best {n}. Type more to narrow it down."})[k];
+ // search text: no accents, no punctuation, lower case; "De'Longhi EC-685" -> "de longhi ec 685"
+ const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ß/g,"ss").replace(/[^a-z0-9]+/g," ").trim();
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
  const CSS=`.pkBtn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--bg,#fff);color:var(--ink,#222);font:inherit;font-size:16px;text-align:left;cursor:pointer}
 .pkBtn .pkTxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.pkBtn .pkG{font-size:12px;color:var(--muted,#777)}.pkBtn .pkN{overflow-wrap:anywhere}.pkBtn svg{flex:none;width:18px;height:18px;opacity:.6}
@@ -24,12 +26,14 @@ dialog.pkWrap{position:fixed;inset:0;z-index:1000;margin:0!important;padding:0!i
 .pkRow.brand::after{content:"›";flex:none;font-size:20px;color:var(--muted,#777)}.pkRow.brand.on::after{content:"✓ ›"}
 .pkSec{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#777);padding:12px 10px 4px}
 .pkEmpty{padding:16px;color:var(--muted,#777)}
+.pkRow.pkAdd{color:var(--crema,#985718);font-weight:600;border-top:1px dashed var(--line,#ddd);border-bottom:0;margin-top:4px}.pkRow.pkAdd::before{content:"+";flex:none;width:24px;height:24px;border-radius:99px;display:grid;place-items:center;background:var(--crema-soft,#f5ead8);font-size:18px;line-height:1}
+.pkMore{padding:8px 10px;color:var(--muted,#777);font-size:13px}
 select.pkHidden,.clampHide{display:none!important}
 .clampBtn{display:block;width:100%;margin-top:8px;min-height:44px;border:1px dashed var(--line,#ddd);border-radius:12px;background:transparent;color:var(--crema,#985718);font:inherit;font-weight:600;cursor:pointer}`;
  function css(){if(document.getElementById("uikitCss"))return;const s=document.createElement("style");s.id="uikitCss";s.textContent=CSS;document.head.appendChild(s)}
  const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg>';
  // read the select into groups: [{label, items:[{value,text,full}]}]; options outside a group become top-level items
- function model(sel){const top=[],groups=[];for(const el of sel.children){if(el.tagName==="OPTGROUP"){const items=[...el.children].filter(o=>o.tagName==="OPTION"&&!o.disabled).map(o=>({value:o.value,text:o.textContent,full:o.dataset.full||((el.dataset.brand==="0"?"":el.label+" ")+o.textContent)}));if(items.length)groups.push({label:el.label,special:el.dataset.brand==="0",items})}else if(el.tagName==="OPTION"&&!el.disabled)top.push({value:el.value,text:el.textContent,full:el.dataset.full||el.textContent})}return {top,groups}}
+ function model(sel){const top=[],groups=[];for(const el of sel.children){if(el.tagName==="OPTGROUP"){const items=[...el.children].filter(o=>o.tagName==="OPTION"&&!o.disabled).map(o=>({value:o.value,text:o.textContent,full:o.dataset.full||((el.dataset.brand==="0"?"":el.label+" ")+o.textContent),alias:o.dataset.alias||""}));if(items.length)groups.push({label:el.label,special:el.dataset.brand==="0",items})}else if(el.tagName==="OPTION"&&!el.disabled)top.push({value:el.value,text:el.textContent,full:el.dataset.full||el.textContent,alias:el.dataset.alias||""})}return {top,groups}}
  function current(sel){const o=sel.options[sel.selectedIndex];if(!o)return {g:"",n:""};const p=o.parentElement;const full=o.dataset.full;if(p&&p.tagName==="OPTGROUP"&&p.dataset.brand!=="0")return {g:full?"":p.label,n:full||o.textContent,brand:p.label};return {g:"",n:full||o.textContent,brand:p&&p.tagName==="OPTGROUP"?p.label:""}}
  function attach(sel,opts={}){if(!sel||sel._pk)return;css();const btn=document.createElement("button");btn.type="button";btn.className="pkBtn";btn.setAttribute("aria-haspopup","dialog");sel.classList.add("pkHidden");sel.after(btn);sel._pk={btn,opts};
   const lab=sel.closest("label");if(lab){lab.addEventListener("click",e=>{if(e.target===lab||e.target.tagName==="SPAN"&&!btn.contains(e.target)){e.preventDefault()}})}
@@ -47,12 +51,24 @@ select.pkHidden,.clampHide{display:none!important}
   const row=(it,brandLabel)=>`<button type="button" class="pkRow${it.value===cur?" on":""}" data-v="${esc(it.value)}"><span class="pkL">${esc(it.text)}</span></button>`;
   const inGroup=g=>g.items.some(i=>i.value===cur);
   const brands=()=>{back.innerHTML="";const special=m.groups.filter(g=>g.special),normal=m.groups.filter(g=>!g.special);
-   list.innerHTML=(m.top.length?m.top.map(i=>row(i)).join(""):"")+special.map(g=>`<button type="button" class="pkRow brand${inGroup(g)?" on":""}" data-g="${m.groups.indexOf(g)}"><span class="pkL">${esc(g.label)}</span><small>${g.items.length}</small></button>`).join("")+(normal.length?(special.length||m.top.length?`<div class="pkSec">${esc(TX("all"))}</div>`:"")+normal.map(g=>`<button type="button" class="pkRow brand${inGroup(g)?" on":""}" data-g="${m.groups.indexOf(g)}"><span class="pkL">${esc(g.label)}</span><small>${g.items.length}</small></button>`).join(""):"");list.scrollTop=0};
+   list.innerHTML=(m.top.length?m.top.map(i=>row(i)).join(""):"")+special.map(g=>`<button type="button" class="pkRow brand${inGroup(g)?" on":""}" data-g="${m.groups.indexOf(g)}"><span class="pkL">${esc(g.label)}</span><small>${g.items.length}</small></button>`).join("")+(normal.length?(special.length||m.top.length?`<div class="pkSec">${esc(TX("all"))}</div>`:"")+normal.map(g=>`<button type="button" class="pkRow brand${inGroup(g)?" on":""}" data-g="${m.groups.indexOf(g)}"><span class="pkL">${esc(g.label)}</span><small>${g.items.length}</small></button>`).join(""):"")+addRow(TX("addOwn"));list.scrollTop=0};
   const group=i=>{const g=m.groups[i];back.innerHTML=`<button type="button" class="pkBack">‹ ${esc(TX("all"))}</button>`;list.innerHTML=`<div class="pkSec">${esc(g.label)}</div>`+g.items.map(it=>row(it)).join("");list.scrollTop=0;const b=back.querySelector(".pkBack");b.onclick=()=>{brands();(q||b).focus&&list.querySelector(".pkRow")?.focus()};const on=list.querySelector(".pkRow.on")||list.querySelector(".pkRow");on&&on.focus()};
-  const search=s=>{s=s.trim().toLowerCase();if(!s)return brands();back.innerHTML="";const hits=[...m.top.map(i=>({...i,lab:i.text})),...m.groups.flatMap(g=>g.items.map(i=>({...i,lab:g.special?i.text:g.label+" "+i.text})))].filter(i=>i.lab.toLowerCase().includes(s)||i.full.toLowerCase().includes(s));const seen=new Set();list.innerHTML=hits.filter(h=>{const k=h.value+"|"+h.lab;if(seen.has(k))return false;seen.add(k);return true}).map(h=>row({value:h.value,text:h.lab})).join("")||`<p class="pkEmpty">${esc(TX("none"))}</p>`};
+  const canAdd=sel.dataset.pickerAdd!=null&&typeof window.UIKIT_ADD==="function";
+  const addRow=t=>canAdd?`<button type="button" class="pkRow pkAdd" data-add="1"><span class="pkL">${esc(t)}</span></button>`:"";
+  // every option once, with its search text: brand + name + full name + aliases (model codes)
+  const all=(()=>{const seen=new Set(),out=[];const put=(i,lab,brand)=>{const k=i.value+"|"+lab;if(seen.has(k))return;seen.add(k);const h=norm(brand+" "+lab+" "+i.full+" "+i.alias);out.push({value:i.value,lab,h,c:h.replace(/ /g,""),n:norm(lab),b:norm(brand)})};
+   m.top.forEach(i=>put(i,i.text,""));m.groups.forEach(g=>g.items.forEach(i=>put(i,g.special?i.text:g.label+" "+i.text,g.special?"":g.label)));return out})();
+  const LIMIT=80;
+  const search=s=>{const qn=norm(s);if(!qn)return brands();back.innerHTML="";const toks=qn.split(" ");
+   const hits=[];for(const it of all){let sc=0,ok=true;for(const t of toks){if(it.n.startsWith(t)||it.n.includes(" "+t))sc+=3;else if(it.b.startsWith(t))sc+=2;else if(it.h.includes(t))sc+=1;else if(t.length>1&&it.c.includes(t))sc+=1;else{ok=false;break}}
+    if(!ok){const qc=qn.replace(/ /g,"");if(qc.length>2&&it.c.includes(qc))sc=1;else continue}
+    if(it.n===qn||it.n.endsWith(" "+qn))sc+=4;hits.push([sc,it])}
+   hits.sort((a,b)=>b[0]-a[0]||a[1].lab.length-b[1].lab.length||a[1].lab.localeCompare(b[1].lab));
+   const shown=hits.slice(0,LIMIT);
+   list.innerHTML=(shown.map(([,h])=>row({value:h.value,text:h.lab})).join("")||`<p class="pkEmpty">${esc(TX("none"))}</p>`)+(hits.length>LIMIT?`<p class="pkMore">${esc(TX("more").replace("{n}",LIMIT))}</p>`:"")+addRow(TX("add").replace("{q}",s.trim()));list.scrollTop=0};
   const close=()=>{document.documentElement.style.overflow=prevOverflow;try{wrap.close()}catch(e){}wrap.remove();setTimeout(()=>{if(typeof window.unlockPage==="function")window.unlockPage()},0);document.removeEventListener("keydown",key,true);btn.focus()};
   const key=e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();close()}};document.addEventListener("keydown",key,true);wrap.addEventListener("cancel",e=>{e.preventDefault();close()});
-  wrap.addEventListener("click",e=>{if(e.target===wrap||e.target.closest(".pkX"))return close();const r=e.target.closest(".pkRow");if(!r)return;if(r.dataset.g!=null)return group(+r.dataset.g);const v=r.dataset.v;sel.value=v;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));sel._pk.paint();close()});
+  wrap.addEventListener("click",e=>{if(e.target===wrap||e.target.closest(".pkX"))return close();const r=e.target.closest(".pkRow");if(!r)return;if(r.dataset.add){const qq=q?q.value.trim():"";close();setTimeout(()=>window.UIKIT_ADD(sel,qq),0);return}if(r.dataset.g!=null)return group(+r.dataset.g);const v=r.dataset.v;sel.value=v;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));sel._pk.paint();close()});
   if(q)q.addEventListener("input",()=>search(q.value));
   // open inside the brand of the current choice when there is one, so a change of model is one tap
   const gi=m.groups.findIndex(g=>!g.special&&inGroup(g));if(gi>=0&&opts.openBrand!==false)group(gi);else brands();
