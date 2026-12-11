@@ -1,0 +1,23 @@
+# Café Lab: rules for anyone changing this repo (people and AI sessions)
+
+Café Lab is a public, offline-first PWA, and it is heading for the App Store. These rules keep it safe and legal; follow them on every change.
+
+## Security
+- **Escape every dynamic value** that goes into `innerHTML`, `insertAdjacentHTML` or a template string: use `escH()` (alias `esc`). Never put user, stored or synced data into HTML unescaped, and never into `href`/`src` without `safeUrl()` (https only).
+- **Clean data where it enters**: anything loaded from localStorage, a backup file or the sync server goes through `scrub()` first (already wired into load, save, restore, `applyState` and `mergeIn`). Keep it that way when adding new storage keys.
+- **No inline scripts and no inline event handlers** (`onclick=` etc.), not even inside templates: the Content-Security-Policy in `index.html` (`script-src 'self'`) blocks them and the app will silently break. Put code in `app.js` (or a new file) and use `addEventListener` or `data-*` attributes with delegation.
+- **New network hosts** (APIs, images, fonts) must be added to the CSP `<meta>` in `index.html` (and to `tests/e2e.mjs` if tests need them). Keep the app free of third-party scripts, trackers and analytics: the privacy notice and the App Store privacy answers depend on it.
+- **Service worker**: bump `VERSION` in `sw.js` on every release, and add new app files to `SHELL`.
+- **Sync** lives in `src/sync.js` and is built into `fb.js` with `npm run build`. Never edit `fb.js` by hand. Each account may only touch `users/<uid>`; there is no sharing between accounts.
+- **Firestore rules** (`firestore.rules`) are shared with Café Lab Business (same Firebase project, same file in both repos: keep them identical). Any rules change needs tests: `npm run test:rules`. Deploy with `firebase deploy --only firestore:rules` from the owner's machine.
+- Never commit secrets, personal data, real users' data or `.env` files. The Firebase web config in `config.js` is public by design.
+
+## Tests (Node 24+, Java for the emulators, `npm i -g firebase-tools`)
+- `npm run test:rules`: Firestore rules tests in the emulator.
+- `npm run e2e`: two simulated devices against the Auth + Firestore emulators: accounts, sync, hostile data, deletion, CSP.
+
+## Legal and content
+- Pages: `privacy.html`, `terms.html`, `contact.html`, `licenses.html`. If the app starts collecting new data, using a new service or showing other people's content, update `privacy.html` (and the App Store privacy answers) in the same change.
+- Third-party brands: names only, to say what something is or fits; no logos, no implied endorsement, no brand names in the app name or store keywords.
+- Safety and health: keep the steam, hot water, cleaning-product and caffeine notes. Caffeine figures follow EFSA; it's general information, not medical advice.
+- Texts appear in English, Portuguese and Dutch: add PT and NL translations (see the `PT`/`NL` dictionaries in `app.js`) for every new visible string.
