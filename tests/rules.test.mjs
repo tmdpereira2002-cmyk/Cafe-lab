@@ -1,0 +1,70 @@
+// Firestore rules tests for Café Lab (home app). Run: npm run test:rules (needs Java for the emulator).
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
+import { doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "firebase/firestore";
+
+let env;
+const pw = uid => ({ sign_in_provider: "password", email: uid + "@example.com", firebase: { sign_in_provider: "password" } });
+const anon = { firebase: { sign_in_provider: "anonymous" } };
+const good = (extra = {}) => ({ v: 1, name: "", updatedAt: "2026-12-11T20:00:00.000Z", json: JSON.stringify({ shots: [], beans: [] }), ...extra });
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-cafelab",
+    firestore: { host: "127.0.0.1", port: 8282, rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") }
+  });
+});
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const as = (uid, token) => env.authenticatedContext(uid, token).firestore();
+
+test("an account can create, read, update and delete its own document", async () => {
+  const db = as("alice", pw("alice"));
+  await assertSucceeds(setDoc(doc(db, "users/alice"), good()));
+  await assertSucceeds(getDoc(doc(db, "users/alice")));
+  await assertSucceeds(setDoc(doc(db, "users/alice"), good({ updatedAt: "2026-12-12T08:00:00.000Z" })));
+  await assertSucceeds(deleteDoc(doc(db, "users/alice")));
+});
+
+test("nobody else can read, write or delete an account's document", async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "users/alice"), good()));
+  const bob = as("bob", pw("bob"));
+  await assertFails(getDoc(doc(bob, "users/alice")));
+  await assertFails(setDoc(doc(bob, "users/alice"), good()));
+  await assertFails(deleteDoc(doc(bob, "users/alice")));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), "users/alice")));
+});
+
+test("anonymous logins and signed-out visitors get nothing", async () => {
+  const a = as("anon1", anon);
+  await assertFails(setDoc(doc(a, "users/anon1"), good()));
+  await assertFails(getDoc(doc(a, "users/anon1")));
+  await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), "users/x"), good()));
+});
+
+test("listing all accounts is never allowed", async () => {
+  await assertFails(getDocs(collection(as("alice", pw("alice")), "users")));
+});
+
+test("documents must have the expected shape and size", async () => {
+  const db = as("alice", pw("alice"));
+  await assertFails(setDoc(doc(db, "users/alice"), good({ extra: "x" })));
+  await assertFails(setDoc(doc(db, "users/alice"), good({ json: { shots: [] } })));
+  await assertFails(setDoc(doc(db, "users/alice"), good({ v: "1" })));
+  await assertFails(setDoc(doc(db, "users/alice"), good({ name: "x".repeat(61) })));
+  await assertFails(setDoc(doc(db, "users/alice"), good({ json: "x".repeat(700001) })));
+  await assertSucceeds(setDoc(doc(db, "users/alice"), good({ json: "x".repeat(700000) })));
+});
+
+test("the old name-only profiles are closed to everyone", async () => {
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "profiles/ana"), { name: "Ana", json: "{}" }));
+  for (const db of [as("anon1", anon), as("alice", pw("alice")), env.unauthenticatedContext().firestore()]) {
+    await assertFails(getDoc(doc(db, "profiles/ana")));
+    await assertFails(getDocs(collection(db, "profiles")));
+    await assertFails(setDoc(doc(db, "profiles/ana"), { name: "Ana" }));
+    await assertFails(deleteDoc(doc(db, "profiles/ana")));
+  }
+});

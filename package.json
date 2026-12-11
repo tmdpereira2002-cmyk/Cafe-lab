@@ -1,0 +1,15 @@
+{
+  "name": "cafe-lab",
+  "private": true,
+  "description": "Café Lab: espresso dial-in and brew guide (PWA). Only the sync bundle is built; everything else is plain files.",
+  "scripts": {
+    "build": "esbuild src/sync.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=fb.js",
+    "test:rules": "firebase emulators:exec --config firebase.test.json --only firestore --project demo-cafelab \"node --test tests/rules.test.mjs\"",
+    "e2e": "firebase emulators:exec --config firebase.test.json --only auth,firestore --project demo-cafelab \"node tests/e2e.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "esbuild": "0.28.2",
+    "firebase": "13.5.0"
+  }
+}

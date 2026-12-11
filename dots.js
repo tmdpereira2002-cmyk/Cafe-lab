@@ -1,0 +1,5 @@
+/* never start a line with "·": glue each separator to the word before it */
+(function(){if(typeof trText==="function"){const _t=trText;trText=function(v){if(v&&v.includes("\u00a0·")){const r=_t(v.replace(/\u00a0· /g," · ").replace(/^\u00a0/,""));return r==null?null:(v.startsWith("\u00a0")?"\u00a0":"")+r.replace(/ · /g,"\u00a0· ")}return _t(v)}}
+function g1(t){const v=t.nodeValue;if(!v||!v.includes("·")||(t.parentElement&&t.parentElement.closest("textarea,script,style")))return;let x=v.replace(/ · /g,"\u00a0· ");if(x.startsWith("· ")&&t.previousSibling)x="\u00a0"+x;if(x!==v)t.nodeValue=x}
+function g(r){if(!r)return;if(r.nodeType===3)return g1(r);if(r.nodeType!==1||r.closest("textarea,script,style"))return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);const a=[];let n;while(n=w.nextNode())a.push(n);a.forEach(g1)}
+g(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")g1(m.target);else m.addedNodes.forEach(g)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})})();
