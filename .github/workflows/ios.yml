@@ -1,0 +1,206 @@
+# Builds the iPhone app (Capacitor) on a Mac, runs it in the iOS Simulator and keeps screenshots.
+# Actions are pinned to exact commits, as in tests.yml.
+# Results: the "ios-simulator" artifact (screenshots, app console, build logs) and the job's annotations.
+name: ios
+on:
+  push:
+    branches: [ios-app, launch-hardening, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CAP_TELEMETRY_DISABLED: "1"   # the Capacitor CLI sends no usage data from CI
+jobs:
+  # native.js in a browser, with a stand-in for the native bridge (fast, no Mac needed)
+  glue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install
+        run: |
+          npm ci
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Only the app's own files ship (www/)
+        run: |
+          npm run ios:www
+          ls -R www
+          ! find www -path '*/tests*' -o -path '*/src/*' -o -name 'package*.json' -o -name '*.md' -o -name '*.rules' -o -name 'node_modules' -o -name '.*' | grep .
+      - name: native.js with a stand-in bridge
+        run: node tests/native.mjs
+
+  simulator:
+    # Xcode 27 image (macOS 27, Apple silicon). Capacitor 9 asks for Xcode 27.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Select the newest Xcode 27
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -n 1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          xcrun simctl list runtimes
+          echo "::notice title=Xcode::$(xcodebuild -version | tr '\n' ' ') at $XCODE"
+      - name: npm ci
+        run: npm ci
+      - name: npm run ios:sync
+        run: |
+          npm run ios:sync
+          # the committed iOS project should be what `cap sync` produces
+          if [ -n "$(git status --porcelain ios)" ]; then
+            git status --porcelain ios
+            echo "::warning title=ios/ changed after cap sync::Run npm run ios:sync and commit ios/"
+          fi
+          plutil -lint ios/App/App/Info.plist ios/App/App/PrivacyInfo.xcprivacy
+          cat ios/App/App/capacitor.config.json
+
+      - name: Build for the iOS Simulator (Debug, no signing)
+        run: |
+          set -o pipefail
+          mkdir -p out
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build > out/xcodebuild-simulator.log 2>&1 \
+            || { grep -E "error:|fatal|BUILD FAILED" out/xcodebuild-simulator.log | head -n 40 | tee out/errors.txt;
+                 echo "::error title=Simulator build failed::$(grep -E 'error:|fatal' out/xcodebuild-simulator.log | head -n 15 | perl -pe 's/%/%25/g; s/\n/%0A/g')";
+                 tail -n 80 out/xcodebuild-simulator.log; exit 1; }
+          tail -n 15 out/xcodebuild-simulator.log
+          ls build/sim/Build/Products/Debug-iphonesimulator/App.app
+
+      - name: Run in the Simulator, take screenshots, check it keeps running
+        run: |
+          APP=build/sim/Build/Products/Debug-iphonesimulator/App.app
+          BUNDLE=app.cafelab.cafelab
+          # newest iOS runtime, an iPhone "Pro" if there is one
+          read -r UDID NAME <<< "$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          best = None
+          for rt, devs in json.load(sys.stdin)["devices"].items():
+              m = re.search(r"iOS-(\d+)-(\d+)", rt)
+              if not m: continue
+              for d in devs:
+                  if not d["name"].startswith("iPhone"): continue
+                  key = ((int(m[1]), int(m[2])), d["name"].endswith(" Pro"), d["name"])
+                  if best is None or key > best[0]: best = (key, d["udid"], d["name"] + " iOS " + m[1] + "." + m[2])
+          print(best[1], best[2])')"
+          echo "Simulator: $NAME ($UDID)"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl ui "$UDID" appearance light
+          xcrun simctl install "$UDID" "$APP"
+
+          running() { xcrun simctl spawn "$UDID" launchctl list | awk -v b="UIKitApplication:$BUNDLE" 'index($3, b) == 1 && $1 ~ /^[0-9]+$/ { print $1 }'; }
+          start() { # start <log> [args...]: launch with the app's console output in <log>
+            local log=$1; shift
+            xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$BUNDLE" "$@" > "$log" 2>&1 &
+          }
+          STATUS=ok
+
+          # 1. first launch, light mode
+          start out/console-light.txt
+          sleep 25
+          xcrun simctl io "$UDID" screenshot out/1-light.png
+          PID=$(running); echo "running pid: ${PID:-none}"; [ -n "$PID" ] || STATUS="not running after launch"
+          # 2. dark mode, same run (the page and the status bar follow the system)
+          xcrun simctl ui "$UDID" appearance dark
+          sleep 5
+          xcrun simctl io "$UDID" screenshot out/2-dark.png
+          [ -n "$(running)" ] || STATUS="not running after dark mode"
+          xcrun simctl terminate "$UDID" "$BUNDLE" || true
+          xcrun simctl ui "$UDID" appearance light
+
+          # 3. a phone set to Dutch: the app should pick Dutch by itself
+          start out/console-nl.txt -AppleLanguages "(nl)" -AppleLocale nl_NL
+          sleep 15
+          xcrun simctl io "$UDID" screenshot out/3-dutch.png
+          [ -n "$(running)" ] || STATUS="not running in Dutch"
+          xcrun simctl terminate "$UDID" "$BUNDLE" || true
+
+          # 4. self-test: the same build plus .github/ios-selftest/selftest.js (CI only)
+          rm -rf out/selftest && mkdir -p out/selftest && cp -R "$APP" out/selftest/
+          cp .github/ios-selftest/selftest.js out/selftest/App.app/public/
+          sed -i '' 's#<script src="native.js"></script>#<script src="native.js"></script><script src="selftest.js"></script>#' out/selftest/App.app/public/index.html
+          grep -c 'selftest.js' out/selftest/App.app/public/index.html
+          xcrun simctl install "$UDID" out/selftest/App.app
+          start out/console-selftest.txt
+          sleep 30
+          xcrun simctl io "$UDID" screenshot out/4-selftest-share-sheet.png
+          [ -n "$(running)" ] || STATUS="not running during the self-test"
+          xcrun simctl terminate "$UDID" "$BUNDLE" || true
+          sleep 2
+
+          # crash reports for the app, if any
+          ls -t ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i '^App[-_.]' && STATUS="crash report found" || true
+          {
+            echo "## iOS Simulator: $NAME"
+            echo "Status: $STATUS"
+            echo '```'
+            grep -h "SELFTEST" out/console-selftest.txt || echo "(no self-test output)"
+            echo '```'
+            echo "JavaScript errors in the clean runs:"
+            echo '```'
+            grep -hE "\[error\]|STARTUP JS ERROR|JS Eval error" out/console-light.txt out/console-nl.txt || echo "(none)"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY" out/summary.md
+          enc() { perl -pe 's/%/%25/g; s/\r//g; s/\n/%0A/g'; }
+          echo "::notice title=Simulator run::$(echo "$NAME / $STATUS" | enc)%0A$(grep -h 'SELFTEST' out/console-selftest.txt | cut -c1-300 | enc)"
+          ERRS=$(grep -hE "\[error\]|STARTUP JS ERROR|JS Eval error" out/console-light.txt out/console-nl.txt | head -n 20)
+          [ -z "$ERRS" ] || echo "::warning title=JavaScript errors in the app console::$(echo "$ERRS" | cut -c1-300 | enc)"
+          [ "$STATUS" = ok ] || { echo "::error title=Simulator run::$STATUS"; exit 1; }
+          if grep -q "SELFTEST FAIL" out/console-selftest.txt; then echo "::error title=Self-test::$(grep -h 'SELFTEST FAIL' out/console-selftest.txt | enc)"; exit 1; fi
+          grep -q "SELFTEST done" out/console-selftest.txt || { echo "::error title=Self-test::did not finish"; exit 1; }
+          [ -z "$ERRS" ] || exit 1
+
+      - name: Build for devices (Release, no signing) and check what ships
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO build > out/xcodebuild-device.log 2>&1 \
+            || { echo "::error title=Device build failed::$(grep -E 'error:|fatal' out/xcodebuild-device.log | head -n 15 | perl -pe 's/%/%25/g; s/\n/%0A/g')"; tail -n 80 out/xcodebuild-device.log; exit 1; }
+          APP=build/device/Build/Products/Release-iphoneos/App.app
+          plutil -p "$APP/Info.plist" | tee out/Info-release.txt
+          test -f "$APP/PrivacyInfo.xcprivacy"
+          plutil -p "$APP/PrivacyInfo.xcprivacy" > out/PrivacyInfo-release.txt
+          find "$APP" -name '*.xcprivacy' | sed "s#$APP/##" | tee out/privacy-manifests.txt
+          (cd "$APP/public" && find . -type f | sort) | tee out/public-files.txt
+          if grep -E '/(tests|src|node_modules|\.github)/|package(-lock)?\.json|\.md$|\.rules$' out/public-files.txt; then
+            echo "::error title=Unexpected files in the app::see the list above"; exit 1
+          fi
+          python3 - "$APP/capacitor.config.json" <<'EOF'
+          import json, sys
+          c = json.load(open(sys.argv[1]))
+          s = c.get("server", {})
+          assert not any(k in s for k in ("url", "cleartext", "allowNavigation")), s
+          assert c.get("ios", {}).get("webContentsDebuggingEnabled") is not True
+          print("release config ok:", json.dumps(c))
+          EOF
+          echo "::notice title=Release build::$(du -sh "$APP" | cut -f1) app, $(wc -l < out/public-files.txt | tr -d ' ') web files, privacy manifests: $(tr '\n' ' ' < out/privacy-manifests.txt)"
+
+      - name: Keep screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-simulator
+          path: |
+            out/*.png
+            out/*.txt
+            out/*.md
+            out/*.log
+          retention-days: 30
