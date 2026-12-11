@@ -1,7 +1,7 @@
 // Café Lab service worker: keeps the app on the phone so it opens without internet.
 // Pages: network first (so fixes arrive straight away), falling back to the saved copy when offline or slow.
 // Other files: saved copy first, refreshed in the background.
-const VERSION = "secure-4";
+const VERSION = "secure-5";
 const CACHE="bica-"+VERSION;
 const SHELL=["./","./index.html","./app.js","./pwa.js","./compat.js","./chips.js","./dots.js","./knowledge.js","./milk.js","./ui-kit.js","./config.js","./fonts.css","./manifest.webmanifest","./icon-v5-192.png","./icon-v5-512.png","./icon-v5-maskable-512.png","./apple-touch-icon-v5.png","./favicon-v5-48.png","./fonts/fraunces-latin-500-normal.woff2","./fonts/fraunces-latin-700-normal.woff2","./fonts/work-sans-latin-400-normal.woff2","./fonts/work-sans-latin-500-normal.woff2","./fonts/work-sans-latin-600-normal.woff2","./fonts/ibm-plex-mono-latin-500-normal.woff2","./privacy.html","./terms.html","./contact.html","./licenses.html"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});

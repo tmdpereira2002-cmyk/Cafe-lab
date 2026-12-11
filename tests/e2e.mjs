@@ -44,7 +44,10 @@ async function device(name, seed) {
   await page.waitForTimeout(1200);
   return { ctx, page, requests };
 }
-const setup = { grinder: "custom", machine: "custom", drink: "espresso", dose: 18, done: true, mode: "pro", units: "C", lang: "en", cg: {}, cm: {}, sec: {}, simple: {} };
+const setup = { grinder: "custom", machine: "custom", drink: "espresso", dose: 18, done: true, mode: "pro", units: "C", lang: "en", cg: {}, cm: {}, sec: {}, simple: {},
+  // your-own gear with hostile names and a hostile key (they reach option lists and chips)
+  myG: { u_evil: { brand: PAYLOAD, name: PAYLOAD, short: PAYLOAD, hand: false, min: 1, max: 30, step: 1, start: "10" }, ['u_x"><b id=inj>']: { brand: "B", name: "K", short: "K", min: 1, max: 9, step: 1 } },
+  myM: { u_m: { brand: PAYLOAD, name: PAYLOAD, short: PAYLOAD, kind: "boiler", temp: true, tmin: 90, tmax: 94 } } };
 const evil = {
   setup,
   beans: [{ id: "b1", roaster: PAYLOAD, name: PAYLOAD, roast: "medium", notes: PAYLOAD, blend: PAYLOAD, robusta: null, startTemp: 92, src: [["evil", "javascript:window.__pwned=99"], ["ok", "https://example.com/coffee"]] }],
@@ -57,7 +60,10 @@ try {
   await A.page.evaluate(() => { try { setMode("simple"); show("journal") } catch (e) {} });
   await A.page.waitForTimeout(300);
   await A.page.evaluate(() => { try { setMode("pro") } catch (e) {} });
+  await A.page.evaluate(() => { try { $("setupDlg").showModal(); fillSetupForm(true); $("setupDlg").close() } catch (e) {} });
+  await A.page.waitForTimeout(300);
   assert.equal(await A.page.evaluate(() => window.__pwned || 0), 0, "stored HTML must not execute");
+  assert.equal(await A.page.evaluate(() => !!document.getElementById("inj")), false, "hostile object keys are dropped");
   assert.equal(await A.page.evaluate(() => document.querySelectorAll("img[onerror]").length), 0, "no injected elements");
   assert.equal(await A.page.evaluate(() => document.querySelectorAll('a[href^="javascript:"]').length), 0, "no javascript: links");
   assert.ok(!A.requests.some(u => /:9299|:8282|googleapis|fb\.js/.test(u)), "no sync traffic or sync library without an account");

@@ -277,11 +277,13 @@ nav button::before{display:none}
 .jico{animation:uiFloat 7s ease-in-out infinite}
 }
 .eqShow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;background:var(--crema-soft);border-radius:14px;padding:8px 12px}.eqShow svg{width:120px;height:90px}.eqShow div{display:flex;flex-direction:column;gap:2px}
+@media (max-width:420px){.eqShow{grid-template-columns:84px minmax(0,1fr);gap:10px}.eqShow svg{width:84px;height:63px}}
 .byShape summary{font-size:14px;color:var(--crema);padding:4px 0}.shapeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
 .shapeTile{flex-direction:column;gap:4px;background:var(--crema-soft);color:var(--ink);border:1px solid var(--line);padding:8px;font-weight:500;font-size:12px;line-height:1.3;text-align:center}.shapeTile svg{width:100%;height:auto}.shapeTile[aria-pressed="true"]{border:2px solid var(--crema);padding:7px}.shapeTile:hover{box-shadow:none;border-color:var(--crema)}
 .shapeModels{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.shapeModels .hint{width:100%}
 .feat{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--sunk);color:var(--ink)}.feat.off{color:var(--muted);text-decoration:line-through}
 #setupDlg .sheetBody{gap:14px}
+#gearDlg .sheetBody{gap:14px}.gaSec{display:flex;flex-direction:column;gap:10px}.mineNote{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.mineNote .linkBtn{padding:4px 0;min-height:0}
 .equip{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .equip button{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;min-height:60px}
 .equip button[aria-pressed="true"]{border:2px solid var(--crema);background:var(--crema-soft)}
@@ -616,10 +618,10 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 
 <dialog id="sheet" aria-labelledby="sheetTitle"><div style="position:relative"><div class="sheetArt" id="sheetArt"></div><button class="close" type="button" id="closeSheet" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheetBody" id="sheetBody"></div></dialog>
 <dialog id="setupDlg" aria-labelledby="setupTitle"><form class="sheetBody" id="setupForm" method="dialog" novalidate>
-  <div class="row spread"><h2 id="setupTitle">Your setup</h2><button class="close" style="position:static" type="button" id="closeSetup" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="row spread" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><h2 id="setupTitle" style="flex:1;min-width:0;margin:0">Your setup</h2><button class="close" style="position:static" type="button" id="closeSetup" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="hint">Pick your gear. The grind dial, advice, temperature and pre-infusion controls change to match what it can do.</p>
-  <label class="field"><span>Grinder</span><select id="suGrinder" data-picker></select></label>
-  <p class="hint" id="suGrinderHow"></p>
+  <label class="field"><span>Grinder</span><select id="suGrinder" data-picker data-picker-add></select></label>
+  <p class="hint" id="suGrinderHow"></p><p class="hint mineNote" id="suMineG" hidden></p>
   <div class="eqShow" id="suGrinderArt"></div>
   <details class="byShape" id="suGrinderShape"><summary>Not sure of the name? Pick by shape</summary><div class="shapeGrid" data-for="suGrinder"></div><div class="shapeModels" data-for="suGrinder"></div></details>
   <div class="grid" id="suCustomG">
@@ -629,8 +631,8 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
     <label class="field"><span>Typical espresso setting</span><input id="cgStart" class="num"></label>
   </div>
   <label class="field"><span>Seconds one step changes the shot</span><input id="suSec" type="number" inputmode="decimal" step="0.1" class="num"><span class="sub" id="suSecHint"></span></label>
-  <label class="field"><span>Machine</span><select id="suMachine" data-picker></select></label>
-  <div class="eqShow" id="suMachineArt"></div>
+  <label class="field"><span>Machine</span><select id="suMachine" data-picker data-picker-add></select></label>
+  <p class="hint mineNote" id="suMineM" hidden></p><div class="eqShow" id="suMachineArt"></div>
   <details class="byShape" id="suMachineShape"><summary>Not sure of the name? Pick by shape</summary><div class="shapeGrid" data-for="suMachine"></div><div class="shapeModels" data-for="suMachine"></div></details>
   <div id="suCustomM" style="display:flex;flex-direction:column;gap:10px">
     <label class="row" style="gap:8px"><input type="checkbox" id="cmTemp" style="width:22px;height:22px">Brew temperature can be set</label>
@@ -649,6 +651,31 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
   <p class="hint">Brand and product names belong to their owners. Café Lab isn't affiliated with or endorsed by them.</p>
   <button type="button" class="ghost danger" id="eraseDevice">Erase all Café Lab data on this device</button></div>
   <p class="hint appLink" hidden>Want it offline? <a href="https://tmdpereira2002-cmyk.github.io/Cafe-lab/" target="_blank" rel="noopener">Install the Café Lab app</a>. It opens without internet.</p>
+</form></dialog>
+<dialog id="gearDlg" aria-labelledby="gearTitle"><form class="sheetBody" id="gearForm" method="dialog" novalidate>
+  <div class="row spread" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><h2 id="gearTitle" style="flex:1;min-width:0;margin:0">Add your grinder</h2><button class="close" style="position:static" type="button" id="closeGear" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="hint">It goes into your list and syncs with your other devices. You can change it later.</p>
+  <div class="grid"><label class="field"><span>Brand</span><input id="gaBrand" list="gaBrands" autocomplete="off" autocapitalize="words"></label><label class="field"><span>Model</span><input id="gaName" autocomplete="off" autocapitalize="words"></label></div>
+  <datalist id="gaBrands"></datalist>
+  <div id="gaG" class="gaSec">
+    <label class="field"><span>Kind</span><select id="gaGKind"><option value="electric">Electric grinder</option><option value="hand">Hand grinder (count clicks)</option></select></label>
+    <p class="hint">Read the numbers on the dial. For a hand grinder, count clicks from fully closed.</p>
+    <div class="grid">
+      <label class="field"><span>Finest setting</span><input id="gaMin" type="number" inputmode="decimal" class="num"></label>
+      <label class="field"><span>Coarsest setting</span><input id="gaMax" type="number" inputmode="decimal" class="num"></label>
+      <label class="field"><span>Smallest step</span><input id="gaStep" type="number" inputmode="decimal" step="0.1" class="num"></label>
+      <label class="field"><span>Espresso setting to start at</span><input id="gaStart" type="number" inputmode="decimal" class="num"></label>
+    </div>
+  </div>
+  <div id="gaM" class="gaSec">
+    <label class="field"><span>Kind</span><select id="gaMKind"><option value="thermoblock">Compact, heats in about a minute (thermoblock)</option><option value="boiler">Single boiler</option><option value="hx">Heat exchanger (HX)</option><option value="dual">Dual boiler</option><option value="lever">Manual lever</option><option value="super">Bean-to-cup (grinds and brews for you)</option></select></label>
+    <label class="row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" id="gaTemp" style="width:22px;height:22px;flex:none"><span>Brew temperature can be set</span></label>
+    <div class="grid" id="gaTempRange"><label class="field"><span>Lowest °C</span><input id="gaTmin" type="number" class="num"></label><label class="field"><span>Highest °C</span><input id="gaTmax" type="number" class="num"></label></div>
+    <label class="row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" id="gaPre" style="width:22px;height:22px;flex:none"><span>Has pre-infusion</span></label>
+    <label class="row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" id="gaPress" style="width:22px;height:22px;flex:none"><span>Uses a pressurized (dual-wall) basket</span></label>
+  </div>
+  <button type="submit" id="gaSave">Add to my list</button>
+  <button type="button" class="linkBtn" id="gaDel" hidden>Remove from my list</button>
 </form></dialog>
 <dialog id="zoomDlg" class="zoomDlg" aria-label="Enlarged picture"><button class="close" type="button" id="closeZoom" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="zoomArt"></div><p class="hint">Tap anywhere to close</p></dialog>
 <dialog id="whoDlg" aria-labelledby="whoTitle"><div class="sheetBody"><div class="row spread" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><h2 id="whoTitle" style="flex:1;min-width:0;margin:0">Account and sync</h2><button class="close" style="position:static" type="button" id="closeWho" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="whoBody" style="display:flex;flex-direction:column;gap:12px"></div></div></dialog>
