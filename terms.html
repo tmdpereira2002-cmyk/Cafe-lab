@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f4ede6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17110d" media="(prefers-color-scheme: dark)">
+<title>Terms of use · Café Lab</title>
+<meta name="description" content="Terms of use for Café Lab, including safety and caffeine information.">
+<link rel="icon" href="favicon-v5-48.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#f4ede6;--surface:#fffaf4;--sunk:#efe5da;--ink:#2a1d16;--muted:#6b5a50;--line:#e2d4c7;--accent:#b8732a;--link:#8a4f14;--mark:#ffe3a3;--mark-ink:#2a1d16;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#17110d;--surface:#211812;--sunk:#1b140f;--ink:#f2e6db;--muted:#ab968a;--line:#3a2c23;--accent:#e09a4a;--link:#eab06c;--mark:#6b4a12;--mark-ink:#fff4e6}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 'Work Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-wrap:break-word}
+.wrap{max-width:46rem;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.top{border-bottom:1px solid var(--line);background:var(--surface)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-top:10px;padding-bottom:10px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;color:var(--ink)}
+.back:hover{color:var(--link)}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:500;font-size:.9375rem}
+.langs a:hover{border-color:var(--accent)}
+main{padding-top:8px;padding-bottom:40px}
+section{padding-top:16px}
+hr.lang-sep{border:0;border-top:2px solid var(--line);margin:40px 0 8px}
+h1,h2,h3,h4,h5{font-family:'Fraunces',Georgia,'Times New Roman',serif;font-weight:700;line-height:1.25;scroll-margin-top:12px}
+h1{font-size:2rem;margin:.6em 0 .2em}
+h2{font-size:1.375rem;margin:1.8em 0 .5em;padding-top:.2em;border-top:1px solid var(--line)}
+h3{font-size:1.1875rem;margin:1.6em 0 .5em}
+h4{font-size:1.0625rem;margin:1.4em 0 .4em;font-weight:500}
+h5{font-family:'Work Sans',system-ui,sans-serif;font-size:1rem;font-weight:600;margin:1.1em 0 .3em}
+p,ul,ol,dl{margin:.6em 0}
+li{margin:.3em 0}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:2px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.updated{color:var(--muted);margin-top:0}
+.small{font-size:.875rem;color:var(--muted)}
+code{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.875em;font-weight:500;background:var(--sunk);padding:.05em .3em;border-radius:4px}
+mark{background:var(--mark);color:var(--mark-ink);padding:0 .2em;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:4px 18px;margin:18px 0}
+.toc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 18px;margin:18px 0}
+.toc ol{padding-left:1.4em}
+.table-wrap{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:34rem;font-size:.9375rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--sunk);font-weight:600}
+tr:last-child td{border-bottom:0}
+td[rowspan]{border-left:1px solid var(--line)}
+dl.facts{display:grid;grid-template-columns:minmax(9rem,max-content) 1fr;gap:6px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+dl.facts dt{color:var(--muted)}
+dl.facts dd{margin:0}
+@media (max-width:30rem){dl.facts{grid-template-columns:1fr}dl.facts dd{margin-bottom:8px}}
+dl.toms dt{font-weight:600;margin-top:.9em}
+dl.toms dd{margin:.2em 0 0 0}
+.scc{border-left:3px solid var(--line);padding-left:14px}
+.scc p.cl{padding-left:2.2em;text-indent:-2.2em}
+.scc p.cl2{padding-left:4.4em;text-indent:-2.2em}
+.scc .n{display:inline-block;min-width:2.2em;text-indent:0}
+.template{background:var(--surface);border:1px dashed var(--accent);border-radius:12px;padding:4px 18px;margin:14px 0}
+.blank{background:var(--sunk);border-bottom:1px dotted var(--accent);padding:0 .2em}
+.foot{border-top:1px solid var(--line);color:var(--muted);font-size:.875rem;padding:18px 0 calc(18px + env(safe-area-inset-bottom))}
+.foot a{color:var(--muted)}
+.foot nav{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+.foot nav a{display:inline-flex;align-items:center;min-height:32px}
+@media print{.top,.foot,.langs{display:none}body{background:#fff;color:#000}.card,.toc,.table-wrap,dl.facts,.template{background:#fff}mark{background:none;border:1px solid #000}a{color:#000}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="back" href="./">← Café Lab</a><nav class="langs" aria-label="Language / Taal / Língua"><a href="#en" hreflang="en" lang="en">English</a><a href="#nl" hreflang="nl" lang="nl">Nederlands</a><a href="#pt" hreflang="pt" lang="pt">Português</a></nav></div></header>
+<main class="wrap">
+<section id="en" lang="en">
+<h1>Terms of use</h1>
+<p class="updated">Café Lab · Last updated: <time datetime="2026-12-11">11 December 2026</time></p>
+
+<div class="card">
+<p><strong>The short version.</strong> Café Lab is free to use. You can use it without an account; a sync account is optional and for people aged 16 and over. Your coffee data stays yours. Espresso machines, steam and hot water can burn you: follow your machine’s manual and the safety notes in the app. Caffeine information is general and not medical advice. The brands mentioned in the app belong to their owners and are not connected to Café Lab. Your rights as a consumer under the law always apply.</p>
+</div>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#en-about">About these terms</a></li>
+<li><a href="#en-use">Using Café Lab</a></li>
+<li><a href="#en-account">Sync accounts</a></li>
+<li><a href="#en-content">Your data and content</a></li>
+<li><a href="#en-rules">Fair use</a></li>
+<li><a href="#en-safety">Safety: hot water, steam and machines</a></li>
+<li><a href="#en-caffeine">Caffeine and health</a></li>
+<li><a href="#en-brands">Brands and general advice</a></li>
+<li><a href="#en-availability">Availability, updates and changes to the app</a></li>
+<li><a href="#en-liability">Liability</a></li>
+<li><a href="#en-ending">Ending your use or account</a></li>
+<li><a href="#en-apple">If you use the iOS app</a></li>
+<li><a href="#en-paid">Paid features (not yet available)</a></li>
+<li><a href="#en-law">Law and disputes</a></li>
+<li><a href="#en-changes">Changes to these terms</a></li>
+<li><a href="#en-contact">Contact and complaints</a></li>
+</ol>
+</nav>
+
+<h2 id="en-about">1. About these terms</h2>
+<p>These terms apply to the Café Lab app: the web version and the iOS app. Café Lab is made by <mark>[YOUR FULL NAME]</mark> (trading as <mark>[TRADE NAME]</mark>), <mark>[BUSINESS ADDRESS]</mark>, the Netherlands, KvK <mark>[KVK NUMBER]</mark> (“we”, “us”). All contact details are on our <a href="contact.html">contact page</a>.</p>
+<p>By using Café Lab you agree to these terms. Our <a href="privacy.html">privacy notice</a> explains how we handle personal data. If you use the iOS app, section 12 also applies.</p>
+
+<h2 id="en-use">2. Using Café Lab</h2>
+<ul>
+<li>Café Lab is free. You may use it for your own, non-commercial purposes. For use in a café or other business, see Café Lab Business.</li>
+<li>You do not need an account. Without one, your data stays on your device (see the <a href="privacy.html">privacy notice</a>). Keep in mind that removing the app or clearing your browser data also removes that data. Use <strong>Download backup</strong> (in History) now and then to keep a copy.</li>
+<li>We give you a personal, non-transferable right to use the app under these terms. The app’s design, texts and code are ours or are used under licence (see <a href="licenses.html">licences</a>). Open-source parts are covered by their own licences, which these terms do not limit.</li>
+</ul>
+
+<h2 id="en-account">3. Sync accounts</h2>
+<ul>
+<li>A sync account is optional and is for people aged 16 and over.</li>
+<li>Use an email address that is yours and that you can read, so you can reset your password and receive important notices.</li>
+<li>An account is for one person. Keep your password to yourself and use one you do not use elsewhere. If you think someone else is using your account, change your password and let us know.</li>
+<li>You can delete your account at any time in the app (account button at the top of the screen → <strong>Delete account</strong>). This deletes your synced data as described in the privacy notice. Use <strong>Download my data</strong> first if you want to keep a copy.</li>
+</ul>
+
+<h2 id="en-content">4. Your data and content</h2>
+<ul>
+<li>Your coffee data, notes and other things you enter remain yours. With a sync account, you allow us to store and copy them only as needed to sync them between your devices and to keep the service running. We do not use them for anything else and we do not show them to other users.</li>
+<li>Do not store anything illegal in Café Lab, and do not use it to store or share other people’s personal data or content you are not allowed to use.</li>
+<li>If you believe something stored in Café Lab is illegal, you can tell us using the details on our <a href="contact.html">contact page</a>. If we remove content or restrict an account, we will tell the person affected what we did and why, unless the law does not allow this, and they can ask us to look at it again by replying to our message.</li>
+</ul>
+
+<h2 id="en-rules">5. Fair use</h2>
+<p>Please do not:</p>
+<ul>
+<li>try to get into other people’s accounts or data, or into parts of the service that are not meant for you;</li>
+<li>overload, disrupt or attack the service, for example with automated mass sign-ups or requests;</li>
+<li>use the service to spread malware or spam, or to break the law.</li>
+</ul>
+<p>Security research in good faith is welcome under the conditions in our <a href="SECURITY.md">security policy</a>. If someone seriously or repeatedly breaks these rules, we may suspend or close their sync account (see section 11).</p>
+
+<h2 id="en-safety">6. Safety: hot water, steam and machines</h2>
+<p>Making coffee involves water close to boiling point, pressurised steam and electrical equipment. Burns and scalds can happen quickly.</p>
+<ul>
+<li><strong>Your machine’s manual comes first.</strong> Café Lab gives general guidance. Follow the manufacturer’s instructions and safety warnings for your machine, grinder and accessories. If they differ from the app, follow the manual.</li>
+<li><strong>Steam wands:</strong> purge the wand into a cloth or the drip tray, pointed away from you and others. Never point the wand or hot water outlet at anyone. Keep the tip under the surface of the milk while steaming. The wand and the jug get very hot: hold the jug by the handle and wipe the wand with a damp cloth, not your hand.</li>
+<li><strong>Hot water and portafilters:</strong> the group head, portafilter, kettle and brewers get hot. Be careful when removing a portafilter or pouring water, and do not open a pressurised moka pot or machine before it has cooled down or released its pressure.</li>
+<li><strong>Children:</strong> keep children away from machines, steam, hot drinks and kettles.</li>
+<li><strong>Cleaning and descaling products:</strong> use them only as the label and your machine’s manual say. Keep them away from children, do not mix products, and rinse the machine thoroughly afterwards.</li>
+<li><strong>Electrical safety:</strong> unplug equipment before cleaning or opening it, keep water away from plugs and cables, and have faults repaired by a qualified person.</li>
+</ul>
+
+<h2 id="en-caffeine">7. Caffeine and health</h2>
+<p>Café Lab shows general information about caffeine, based on the European Food Safety Authority (<a href="https://www.efsa.europa.eu/en/topics/topic/caffeine">EFSA</a>). In short, EFSA concluded that for healthy adults:</p>
+<ul>
+<li>up to <strong>400 mg</strong> of caffeine a day from all sources does not raise safety concerns;</li>
+<li>single doses of up to <strong>200 mg</strong> (about 3 mg per kg of body weight) do not raise safety concerns;</li>
+<li>during <strong>pregnancy and breastfeeding</strong>, up to <strong>200 mg</strong> a day does not raise safety concerns for the child;</li>
+<li>about <strong>100 mg</strong> close to bedtime may affect sleep in some people.</li>
+</ul>
+<p>For children and teenagers, EFSA uses about 3 mg per kg of body weight a day as a guide. Coffee drinks are not meant for young children. If you have a health condition, take medication, or are pregnant or breastfeeding, ask your doctor, midwife or pharmacist what is right for you.</p>
+<p>Caffeine figures in the app are estimates. The real amount varies a lot with the beans, the dose and the brewing method. Decaf coffee still contains a small amount of caffeine. This information is not medical advice and does not replace advice from a health professional.</p>
+
+<h2 id="en-brands">8. Brands and general advice</h2>
+<ul>
+<li>Café Lab mentions brands of coffee, machines, grinders and brewers (for example AeroPress®, Breville, Sage, Baratza, De’Longhi, Gaggia, La Marzocco, Lavazza and Delta Cafés) only to say what something is or what it fits. These names and trademarks belong to their owners. Café Lab is independent: it is not affiliated with, sponsored by or endorsed by any of them.</li>
+<li>Recipes, grind settings, ratios and other tips are starting points. Results depend on your beans, equipment and taste, so expect to adjust them.</li>
+</ul>
+
+<h2 id="en-availability">9. Availability, updates and changes to the app</h2>
+<ul>
+<li>We work to keep Café Lab and sync running well, but we cannot promise that they will always be available or free of errors. Sync depends on Google’s services and on your internet connection. The app keeps working offline.</li>
+<li>We keep the app up to date, including security updates, and we will tell you in the app or release notes when an update matters. Install updates when they are offered: older versions may stop working properly with sync.</li>
+<li>We may improve, change or remove features. If we plan to stop the sync service, we will tell account holders at least <mark>[2 months]</mark> in advance, so you have time to export your data. Data stored only on your device keeps working without sync.</li>
+</ul>
+
+<h2 id="en-liability">10. Liability</h2>
+<ul>
+<li>We are liable to you as the law provides. Nothing in these terms limits or excludes your rights as a consumer under mandatory law, including your rights under product liability law (which also covers software, and the loss or corruption of data you do not use for work), or our liability for death or personal injury, or for intent or gross negligence.</li>
+<li>We are not liable for events we could not reasonably prevent or foresee (force majeure), such as large-scale outages at Google, Apple or your internet provider.</li>
+<li>Café Lab gives general guidance (sections 6 to 8). You decide how you use your equipment. Following your machine’s manual and the safety notes is the best way to avoid accidents.</li>
+<li>Keep a copy of data that matters to you, using <strong>Download backup</strong>. This helps in any case of loss, whatever the cause.</li>
+</ul>
+
+<h2 id="en-ending">11. Ending your use or account</h2>
+<ul>
+<li>You can stop using Café Lab at any time, and delete your sync account in the app at any time.</li>
+<li>We may suspend or close a sync account if its holder seriously or repeatedly breaks these terms, or if the law requires it. Unless there is an urgent reason (such as an attack on the service), we will first warn you and give you the chance to export your data. We will always tell you the reason, and you can ask us to look at the decision again by replying to our message.</li>
+<li>If we close an account, the app keeps working on your device without sync.</li>
+</ul>
+
+<h2 id="en-apple">12. If you use the iOS app</h2>
+<p>If you downloaded Café Lab from the Apple App Store, Apple’s <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Licensed Application End User License Agreement</a> (the standard EULA) also applies, together with these terms. In addition:</p>
+<ul>
+<li>This agreement is between you and us, not Apple. We, not Apple, are responsible for the app and its content.</li>
+<li>Apple has no obligation to provide maintenance or support for the app. For support, contact us.</li>
+<li>If the app does not conform to an applicable warranty, you may notify Apple, and Apple will refund the purchase price, if any, of the app. To the extent the law allows, Apple has no other warranty obligation for the app.</li>
+<li>Apple is not responsible for handling claims about the app, such as product liability claims, claims that the app does not meet legal or regulatory requirements, consumer protection claims, or claims that the app infringes someone else’s intellectual property rights. We handle those, as far as these terms and the law make us responsible.</li>
+<li>You confirm that you are not located in a country subject to a US government embargo or designated as a “terrorist supporting” country, and that you are not on a US government list of prohibited or restricted parties.</li>
+<li>Apple and its subsidiaries are third-party beneficiaries of these terms and, once you accept them, may enforce them against you.</li>
+</ul>
+<p>None of this limits your mandatory rights as a consumer.</p>
+
+<h2 id="en-paid">13. Paid features (not yet available)</h2>
+<p><em>Café Lab is currently free and has no paid features. This section only applies once we offer paid features in the app; we will tell you before that happens.</em></p>
+<ul>
+<li>Paid features in the iOS app are sold through Apple’s in-app purchase system. Apple handles payment, billing and receipts. The price, including VAT, is shown before you buy.</li>
+<li>A subscription renews automatically until you cancel it. You can cancel it in your Apple account settings; cancel at least 24 hours before the end of the current period to avoid being charged for the next one.</li>
+<li>Refunds and your right to cancel a purchase are handled by Apple, under Apple’s terms and consumer law. Your legal rights as a consumer apply in full.</li>
+<li>All free features that exist when paid features are introduced will stay free.</li>
+</ul>
+
+<h2 id="en-law">14. Law and disputes</h2>
+<ul>
+<li>Dutch law applies to these terms. If you live in another EU country, you also keep the protection of the mandatory consumer law of your country.</li>
+<li>If you have a complaint, please contact us first (section 16): most problems can be solved quickly.</li>
+<li>If we cannot solve it together, you can take the dispute to the competent court in the Netherlands, or to the court where you live.</li>
+</ul>
+
+<h2 id="en-changes">15. Changes to these terms</h2>
+<p>We may update these terms, for example when the app or the law changes. If a change matters for you, we will tell you in the app or by email at least 30 days before it takes effect, unless the law requires a faster change. If you do not agree, you can stop using Café Lab and delete your account before the change takes effect. The date at the top shows when these terms were last updated.</p>
+
+<h2 id="en-contact">16. Contact and complaints</h2>
+<p>Questions or complaints: email <mark>[CONTACT EMAIL]</mark> or use the other details on our <a href="contact.html">contact page</a>. We confirm receipt within 5 working days and aim to give you a full answer within 14 days. If that takes longer, we will tell you when you can expect an answer.</p>
+</section>
+<hr class="lang-sep">
+<section id="nl" lang="nl">
+<h1>Gebruiksvoorwaarden</h1>
+<p class="updated">Café Lab · Laatst bijgewerkt: <time datetime="2026-12-11">11 december 2026</time></p>
+
+<div class="card">
+<p><strong>In het kort.</strong> Café Lab is gratis. Je kunt het zonder account gebruiken; een syncaccount is optioneel en bedoeld voor mensen van 16 jaar en ouder. Je koffiegegevens blijven van jou. Espressomachines, stoom en heet water kunnen brandwonden veroorzaken: volg de handleiding van je machine en de veiligheidstips in de app. Informatie over cafeïne is algemeen en geen medisch advies. De merken die in de app worden genoemd, zijn van hun eigenaren en hebben niets met Café Lab te maken. Je rechten als consument volgens de wet gelden altijd.</p>
+</div>
+
+<nav class="toc" aria-label="Inhoud">
+<ol>
+<li><a href="#nl-about">Over deze voorwaarden</a></li>
+<li><a href="#nl-use">Café Lab gebruiken</a></li>
+<li><a href="#nl-account">Syncaccounts</a></li>
+<li><a href="#nl-content">Je gegevens en inhoud</a></li>
+<li><a href="#nl-rules">Redelijk gebruik</a></li>
+<li><a href="#nl-safety">Veiligheid: heet water, stoom en machines</a></li>
+<li><a href="#nl-caffeine">Cafeïne en gezondheid</a></li>
+<li><a href="#nl-brands">Merken en algemene adviezen</a></li>
+<li><a href="#nl-availability">Beschikbaarheid, updates en wijzigingen van de app</a></li>
+<li><a href="#nl-liability">Aansprakelijkheid</a></li>
+<li><a href="#nl-ending">Stoppen met gebruik of account</a></li>
+<li><a href="#nl-apple">Als je de iOS-app gebruikt</a></li>
+<li><a href="#nl-paid">Betaalde functies (nog niet beschikbaar)</a></li>
+<li><a href="#nl-law">Recht en geschillen</a></li>
+<li><a href="#nl-changes">Wijzigingen van deze voorwaarden</a></li>
+<li><a href="#nl-contact">Contact en klachten</a></li>
+</ol>
+</nav>
+
+<h2 id="nl-about">1. Over deze voorwaarden</h2>
+<p>Deze voorwaarden gelden voor de app Café Lab: de webversie en de iOS-app. Café Lab wordt gemaakt door <mark>[YOUR FULL NAME]</mark> (handelend onder de naam <mark>[TRADE NAME]</mark>), <mark>[BUSINESS ADDRESS]</mark>, Nederland, KvK <mark>[KVK NUMBER]</mark> (“wij”, “ons”). Alle contactgegevens staan op onze <a href="contact.html#nl">contactpagina</a>.</p>
+<p>Door Café Lab te gebruiken ga je akkoord met deze voorwaarden. In onze <a href="privacy.html#nl">privacyverklaring</a> lees je hoe we met persoonsgegevens omgaan. Gebruik je de iOS-app, dan geldt ook hoofdstuk 12.</p>
+
+<h2 id="nl-use">2. Café Lab gebruiken</h2>
+<ul>
+<li>Café Lab is gratis. Je mag de app gebruiken voor eigen, niet-commerciële doeleinden. Voor gebruik in een café of ander bedrijf is er Café Lab Business.</li>
+<li>Je hebt geen account nodig. Zonder account blijven je gegevens op je apparaat (zie de <a href="privacy.html#nl">privacyverklaring</a>). Let op: als je de app verwijdert of je browsergegevens wist, zijn die gegevens ook weg. Gebruik af en toe <strong>Back-up downloaden</strong> (in Geschiedenis) om een kopie te bewaren.</li>
+<li>Je krijgt een persoonlijk, niet-overdraagbaar recht om de app volgens deze voorwaarden te gebruiken. Het ontwerp, de teksten en de code van de app zijn van ons of worden onder licentie gebruikt (zie <a href="licenses.html#nl">licenties</a>). Opensourceonderdelen vallen onder hun eigen licenties; deze voorwaarden beperken die niet.</li>
+</ul>
+
+<h2 id="nl-account">3. Syncaccounts</h2>
+<ul>
+<li>Een syncaccount is optioneel en bedoeld voor mensen van 16 jaar en ouder.</li>
+<li>Gebruik een e-mailadres dat van jou is en dat je leest, zodat je je wachtwoord kunt resetten en belangrijke berichten ontvangt.</li>
+<li>Een account is voor één persoon. Houd je wachtwoord voor jezelf en gebruik er een dat je nergens anders gebruikt. Denk je dat iemand anders je account gebruikt? Wijzig dan je wachtwoord en laat het ons weten.</li>
+<li>Je kunt je account op elk moment in de app verwijderen (accountknop bovenaan het scherm → <strong>Account verwijderen</strong>). Daarmee worden je gesynchroniseerde gegevens verwijderd zoals beschreven in de privacyverklaring. Gebruik eerst <strong>Mijn gegevens downloaden</strong> als je een kopie wilt bewaren.</li>
+</ul>
+
+<h2 id="nl-content">4. Je gegevens en inhoud</h2>
+<ul>
+<li>Je koffiegegevens, notities en andere dingen die je invoert, blijven van jou. Met een syncaccount geef je ons toestemming om ze op te slaan en te kopiëren voor zover nodig om ze tussen je apparaten te synchroniseren en de dienst draaiende te houden. We gebruiken ze nergens anders voor en laten ze niet aan andere gebruikers zien.</li>
+<li>Sla niets onrechtmatigs op in Café Lab, en gebruik de app niet om persoonsgegevens van anderen of inhoud die je niet mag gebruiken op te slaan of te delen.</li>
+<li>Denk je dat iets wat in Café Lab is opgeslagen illegaal is, dan kun je dat melden via de gegevens op onze <a href="contact.html#nl">contactpagina</a>. Als we inhoud verwijderen of een account beperken, laten we de betrokkene weten wat we hebben gedaan en waarom, tenzij de wet dat niet toestaat. Die kan ons vragen het besluit opnieuw te bekijken door op ons bericht te reageren.</li>
+</ul>
+
+<h2 id="nl-rules">5. Redelijk gebruik</h2>
+<p>Doe alsjeblieft niet het volgende:</p>
+<ul>
+<li>proberen binnen te komen in accounts of gegevens van anderen, of in delen van de dienst die niet voor jou bedoeld zijn;</li>
+<li>de dienst overbelasten, verstoren of aanvallen, bijvoorbeeld met geautomatiseerde massale registraties of verzoeken;</li>
+<li>de dienst gebruiken om malware of spam te verspreiden of om de wet te overtreden.</li>
+</ul>
+<p>Beveiligingsonderzoek te goeder trouw is welkom onder de voorwaarden in ons <a href="SECURITY.md">beveiligingsbeleid</a> (in het Engels). Als iemand deze regels ernstig of herhaaldelijk overtreedt, kunnen we diens syncaccount blokkeren of opheffen (zie hoofdstuk 11).</p>
+
+<h2 id="nl-safety">6. Veiligheid: heet water, stoom en machines</h2>
+<p>Bij koffiezetten heb je te maken met water van bijna kookpunt, stoom onder druk en elektrische apparaten. Brandwonden ontstaan snel.</p>
+<ul>
+<li><strong>De handleiding van je machine gaat voor.</strong> Café Lab geeft algemene aanwijzingen. Volg de instructies en veiligheidswaarschuwingen van de fabrikant van je machine, molen en accessoires. Wijken die af van de app, volg dan de handleiding.</li>
+<li><strong>Stoompijpjes:</strong> blaas het stoompijpje door in een doek of de lekbak, van jezelf en anderen af gericht. Richt het stoompijpje of de heetwaterkraan nooit op iemand. Houd de punt tijdens het opschuimen onder het melkoppervlak. Het stoompijpje en de kan worden erg heet: pak de kan bij het handvat en veeg het pijpje af met een vochtige doek, niet met je hand.</li>
+<li><strong>Heet water en filterhouders:</strong> de zetgroep, filterhouder, waterkoker en zetapparaten worden heet. Wees voorzichtig bij het uitnemen van een filterhouder of het schenken van water, en open een mokapot of machine onder druk pas als die is afgekoeld of de druk eraf is.</li>
+<li><strong>Kinderen:</strong> houd kinderen uit de buurt van machines, stoom, hete dranken en waterkokers.</li>
+<li><strong>Reinigings- en ontkalkingsmiddelen:</strong> gebruik ze alleen zoals het etiket en de handleiding van je machine aangeven. Bewaar ze buiten bereik van kinderen, meng geen middelen en spoel de machine daarna goed door.</li>
+<li><strong>Elektrische veiligheid:</strong> haal de stekker uit het stopcontact voordat je een apparaat schoonmaakt of opent, houd water weg van stekkers en snoeren, en laat storingen repareren door een vakkundig persoon.</li>
+</ul>
+
+<h2 id="nl-caffeine">7. Cafeïne en gezondheid</h2>
+<p>Café Lab geeft algemene informatie over cafeïne, gebaseerd op de Europese Autoriteit voor voedselveiligheid (<a href="https://www.efsa.europa.eu/en/topics/topic/caffeine">EFSA</a>). Kort gezegd concludeerde EFSA voor gezonde volwassenen:</p>
+<ul>
+<li>tot <strong>400 mg</strong> cafeïne per dag uit alle bronnen geeft geen reden tot zorg over de veiligheid;</li>
+<li>losse hoeveelheden tot <strong>200 mg</strong> (ongeveer 3 mg per kg lichaamsgewicht) geven geen reden tot zorg;</li>
+<li>tijdens <strong>zwangerschap en borstvoeding</strong> geeft tot <strong>200 mg</strong> per dag geen reden tot zorg voor het kind;</li>
+<li>ongeveer <strong>100 mg</strong> vlak voor het slapengaan kan bij sommige mensen de slaap beïnvloeden.</li>
+</ul>
+<p>Voor kinderen en tieners gaat EFSA uit van ongeveer 3 mg per kilo lichaamsgewicht per dag. Koffiedranken zijn niet bedoeld voor jonge kinderen. Heb je een aandoening, gebruik je medicijnen, of ben je zwanger of geef je borstvoeding, vraag dan je huisarts, verloskundige of apotheker wat voor jou verstandig is.</p>
+<p>Cafeïnegetallen in de app zijn schattingen. De werkelijke hoeveelheid hangt sterk af van de bonen, de dosis en de zetmethode. Cafeïnevrije koffie bevat nog een kleine hoeveelheid cafeïne. Deze informatie is geen medisch advies en vervangt geen advies van een zorgverlener.</p>
+
+<h2 id="nl-brands">8. Merken en algemene adviezen</h2>
+<ul>
+<li>Café Lab noemt merken van koffie, machines, molens en zetapparaten (bijvoorbeeld AeroPress®, Breville, Sage, Baratza, De’Longhi, Gaggia, La Marzocco, Lavazza en Delta Cafés) alleen om aan te geven wat iets is of waar het bij past. Deze namen en merken zijn van hun eigenaren. Café Lab is onafhankelijk: het is niet verbonden aan, gesponsord door of goedgekeurd door een van hen.</li>
+<li>Recepten, maalinstellingen, verhoudingen en andere tips zijn een startpunt. Het resultaat hangt af van je bonen, apparatuur en smaak, dus reken erop dat je moet bijstellen.</li>
+</ul>
+
+<h2 id="nl-availability">9. Beschikbaarheid, updates en wijzigingen van de app</h2>
+<ul>
+<li>We doen ons best om Café Lab en de synchronisatie goed te laten werken, maar we kunnen niet beloven dat ze altijd beschikbaar of foutloos zijn. Synchronisatie hangt af van de diensten van Google en van je internetverbinding. De app blijft offline werken.</li>
+<li>We houden de app up-to-date, ook met beveiligingsupdates, en laten in de app of de release notes weten als een update belangrijk is. Installeer updates als ze worden aangeboden: oudere versies werken mogelijk niet meer goed met synchronisatie.</li>
+<li>We kunnen functies verbeteren, wijzigen of verwijderen. Als we van plan zijn de syncdienst te stoppen, laten we accounthouders dat minstens <mark>[2 maanden]</mark> van tevoren weten, zodat je je gegevens kunt exporteren. Gegevens die alleen op je apparaat staan, blijven zonder synchronisatie werken.</li>
+</ul>
+
+<h2 id="nl-liability">10. Aansprakelijkheid</h2>
+<ul>
+<li>Wij zijn aansprakelijk zoals de wet bepaalt. Niets in deze voorwaarden beperkt of sluit je rechten als consument onder dwingend recht uit, ook niet je rechten onder de regels voor productaansprakelijkheid (die ook gelden voor software, en voor verlies of beschadiging van gegevens die je niet voor je werk gebruikt), of onze aansprakelijkheid voor overlijden of letsel, of voor opzet of grove nalatigheid.</li>
+<li>We zijn niet aansprakelijk voor gebeurtenissen die we redelijkerwijs niet konden voorkomen of voorzien (overmacht), zoals grote storingen bij Google, Apple of je internetprovider.</li>
+<li>Café Lab geeft algemene aanwijzingen (hoofdstuk 6 tot en met 8). Jij beslist hoe je je apparatuur gebruikt. De handleiding van je machine en de veiligheidstips volgen is de beste manier om ongelukken te voorkomen.</li>
+<li>Bewaar een kopie van gegevens die belangrijk voor je zijn, met <strong>Back-up downloaden</strong>. Dat helpt bij verlies, wat de oorzaak ook is.</li>
+</ul>
+
+<h2 id="nl-ending">11. Stoppen met gebruik of account</h2>
+<ul>
+<li>Je kunt op elk moment stoppen met Café Lab, en je syncaccount op elk moment in de app verwijderen.</li>
+<li>We kunnen een syncaccount blokkeren of opheffen als de houder deze voorwaarden ernstig of herhaaldelijk overtreedt, of als de wet dat vereist. Tenzij er een dringende reden is (zoals een aanval op de dienst), waarschuwen we eerst en geven we je de gelegenheid je gegevens te exporteren. We vertellen altijd de reden, en je kunt ons vragen het besluit opnieuw te bekijken door op ons bericht te reageren.</li>
+<li>Als we een account opheffen, blijft de app op je apparaat werken, zonder synchronisatie.</li>
+</ul>
+
+<h2 id="nl-apple">12. Als je de iOS-app gebruikt</h2>
+<p>Heb je Café Lab uit de Apple App Store gedownload, dan geldt naast deze voorwaarden ook Apples <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Licensed Application End User License Agreement</a> (de standaard-EULA). Verder geldt:</p>
+<ul>
+<li>Deze overeenkomst is tussen jou en ons, niet Apple. Wij, en niet Apple, zijn verantwoordelijk voor de app en de inhoud ervan.</li>
+<li>Apple is niet verplicht onderhoud of ondersteuning voor de app te bieden. Neem voor ondersteuning contact met ons op.</li>
+<li>Voldoet de app niet aan een toepasselijke garantie, dan kun je Apple dat laten weten en betaalt Apple de eventuele aankoopprijs van de app terug. Voor zover de wet dat toestaat, heeft Apple geen andere garantieverplichting voor de app.</li>
+<li>Apple is niet verantwoordelijk voor het afhandelen van claims over de app, zoals claims op grond van productaansprakelijkheid, claims dat de app niet voldoet aan wettelijke eisen, consumentenclaims of claims dat de app inbreuk maakt op intellectuele-eigendomsrechten van anderen. Die handelen wij af, voor zover deze voorwaarden en de wet ons daarvoor verantwoordelijk maken.</li>
+<li>Je bevestigt dat je je niet bevindt in een land waartegen de Amerikaanse overheid een embargo heeft of dat zij aanmerkt als land dat terrorisme steunt, en dat je niet op een lijst van de Amerikaanse overheid met verboden of beperkte partijen staat.</li>
+<li>Apple en haar dochterondernemingen zijn derde-begunstigden van deze voorwaarden en kunnen ze, zodra je ze hebt aanvaard, tegenover jou afdwingen.</li>
+</ul>
+<p>Niets hiervan beperkt je dwingende rechten als consument.</p>
+
+<h2 id="nl-paid">13. Betaalde functies (nog niet beschikbaar)</h2>
+<p><em>Café Lab is nu gratis en heeft geen betaalde functies. Dit hoofdstuk geldt pas als we betaalde functies in de app aanbieden; dat laten we je vooraf weten.</em></p>
+<ul>
+<li>Betaalde functies in de iOS-app worden verkocht via het in-app-aankoopsysteem van Apple. Apple regelt de betaling, facturering en bonnen. De prijs, inclusief btw, zie je voordat je koopt.</li>
+<li>Een abonnement wordt automatisch verlengd totdat je het opzegt. Je kunt het opzeggen in de instellingen van je Apple-account; zeg minstens 24 uur voor het einde van de lopende periode op om te voorkomen dat de volgende periode in rekening wordt gebracht.</li>
+<li>Terugbetalingen en je recht om een aankoop te annuleren worden door Apple afgehandeld, volgens de voorwaarden van Apple en het consumentenrecht. Je wettelijke rechten als consument gelden volledig.</li>
+<li>Alle gratis functies die er zijn op het moment dat betaalde functies worden ingevoerd, blijven gratis.</li>
+</ul>
+
+<h2 id="nl-law">14. Recht en geschillen</h2>
+<ul>
+<li>Op deze voorwaarden is Nederlands recht van toepassing. Woon je in een ander EU-land, dan houd je ook de bescherming van het dwingende consumentenrecht van jouw land.</li>
+<li>Heb je een klacht, neem dan eerst contact met ons op (hoofdstuk 16): de meeste problemen zijn snel op te lossen.</li>
+<li>Komen we er samen niet uit, dan kun je het geschil voorleggen aan de bevoegde rechter in Nederland, of aan de rechter van je woonplaats.</li>
+</ul>
+
+<h2 id="nl-changes">15. Wijzigingen van deze voorwaarden</h2>
+<p>We kunnen deze voorwaarden aanpassen, bijvoorbeeld als de app of de wet verandert. Is een wijziging van belang voor jou, dan laten we dat minstens 30 dagen voordat ze ingaat weten in de app of per e-mail, tenzij de wet een snellere wijziging vereist. Ben je het er niet mee eens, dan kun je voor de ingangsdatum stoppen met Café Lab en je account verwijderen. De datum bovenaan laat zien wanneer deze voorwaarden voor het laatst zijn bijgewerkt.</p>
+
+<h2 id="nl-contact">16. Contact en klachten</h2>
+<p>Vragen of klachten: mail <mark>[CONTACT EMAIL]</mark> of gebruik de andere gegevens op onze <a href="contact.html#nl">contactpagina</a>. We bevestigen de ontvangst binnen 5 werkdagen en streven ernaar je binnen 14 dagen een volledig antwoord te geven. Duurt dat langer, dan laten we je weten wanneer je een antwoord kunt verwachten.</p>
+</section>
+<hr class="lang-sep">
+<section id="pt" lang="pt">
+<h1>Termos de utilização</h1>
+<p class="updated">Café Lab · Última atualização: <time datetime="2026-12-11">11 de dezembro de 2026</time></p>
+
+<div class="card">
+<p><strong>Em resumo.</strong> O Café Lab é gratuito. Pode usá-lo sem conta; a conta de sincronização é opcional e destina-se a pessoas com 16 anos ou mais. Os seus dados de café continuam a ser seus. Máquinas de espresso, vapor e água quente podem queimar: siga o manual da sua máquina e as notas de segurança da app. A informação sobre cafeína é geral e não é aconselhamento médico. As marcas referidas na app pertencem aos seus donos e não têm ligação ao Café Lab. Os seus direitos de consumidor previstos na lei aplicam-se sempre.</p>
+</div>
+
+<nav class="toc" aria-label="Índice">
+<ol>
+<li><a href="#pt-about">Sobre estes termos</a></li>
+<li><a href="#pt-use">Usar o Café Lab</a></li>
+<li><a href="#pt-account">Contas de sincronização</a></li>
+<li><a href="#pt-content">Os seus dados e conteúdos</a></li>
+<li><a href="#pt-rules">Utilização correta</a></li>
+<li><a href="#pt-safety">Segurança: água quente, vapor e máquinas</a></li>
+<li><a href="#pt-caffeine">Cafeína e saúde</a></li>
+<li><a href="#pt-brands">Marcas e conselhos gerais</a></li>
+<li><a href="#pt-availability">Disponibilidade, atualizações e alterações da app</a></li>
+<li><a href="#pt-liability">Responsabilidade</a></li>
+<li><a href="#pt-ending">Deixar de usar a app ou a conta</a></li>
+<li><a href="#pt-apple">Se usa a app iOS</a></li>
+<li><a href="#pt-paid">Funções pagas (ainda não disponíveis)</a></li>
+<li><a href="#pt-law">Lei aplicável e litígios</a></li>
+<li><a href="#pt-changes">Alterações a estes termos</a></li>
+<li><a href="#pt-contact">Contacto e reclamações</a></li>
+</ol>
+</nav>
+
+<h2 id="pt-about">1. Sobre estes termos</h2>
+<p>Estes termos aplicam-se à app Café Lab: a versão web e a app iOS. O Café Lab é feito por <mark>[YOUR FULL NAME]</mark> (com o nome comercial <mark>[TRADE NAME]</mark>), <mark>[BUSINESS ADDRESS]</mark>, Países Baixos, KvK <mark>[KVK NUMBER]</mark> (“nós”). Todos os contactos estão na nossa <a href="contact.html#pt">página de contacto</a>.</p>
+<p>Ao usar o Café Lab, aceita estes termos. O nosso <a href="privacy.html#pt">aviso de privacidade</a> explica como tratamos os dados pessoais. Se usa a app iOS, aplica-se também a secção 12.</p>
+
+<h2 id="pt-use">2. Usar o Café Lab</h2>
+<ul>
+<li>O Café Lab é gratuito. Pode usá-lo para fins pessoais e não comerciais. Para uso num café ou noutro negócio, existe o Café Lab Business.</li>
+<li>Não precisa de conta. Sem conta, os seus dados ficam no seu dispositivo (ver o <a href="privacy.html#pt">aviso de privacidade</a>). Tenha em conta que remover a app ou limpar os dados do navegador também apaga esses dados. Use de vez em quando <strong>Descarregar cópia</strong> (no Histórico) para guardar uma cópia.</li>
+<li>Damos-lhe um direito pessoal e intransmissível de usar a app de acordo com estes termos. O design, os textos e o código da app são nossos ou são usados ao abrigo de licenças (ver <a href="licenses.html#pt">licenças</a>). As partes de código aberto têm as suas próprias licenças, que estes termos não limitam.</li>
+</ul>
+
+<h2 id="pt-account">3. Contas de sincronização</h2>
+<ul>
+<li>A conta de sincronização é opcional e destina-se a pessoas com 16 anos ou mais.</li>
+<li>Use um endereço de email que seja seu e que leia, para poder recuperar a palavra-passe e receber avisos importantes.</li>
+<li>Cada conta é para uma pessoa. Não partilhe a sua palavra-passe e use uma que não use noutros sítios. Se achar que outra pessoa está a usar a sua conta, mude a palavra-passe e avise-nos.</li>
+<li>Pode apagar a sua conta a qualquer momento na app (botão da conta no topo do ecrã → <strong>Apagar conta</strong>). Isto apaga os seus dados sincronizados, como descrito no aviso de privacidade. Use antes <strong>Descarregar os meus dados</strong> se quiser guardar uma cópia.</li>
+</ul>
+
+<h2 id="pt-content">4. Os seus dados e conteúdos</h2>
+<ul>
+<li>Os seus dados de café, notas e tudo o que introduz continuam a ser seus. Com uma conta de sincronização, autoriza-nos a guardá-los e copiá-los apenas na medida necessária para os sincronizar entre os seus dispositivos e manter o serviço a funcionar. Não os usamos para mais nada e não os mostramos a outros utilizadores.</li>
+<li>Não guarde nada ilegal no Café Lab, e não o use para guardar ou partilhar dados pessoais de outras pessoas ou conteúdos que não tem direito a usar.</li>
+<li>Se achar que algo guardado no Café Lab é ilegal, pode avisar-nos através dos contactos da nossa <a href="contact.html#pt">página de contacto</a>. Se removermos conteúdos ou limitarmos uma conta, dizemos à pessoa afetada o que fizemos e porquê, salvo se a lei não o permitir, e ela pode pedir-nos que voltemos a analisar a decisão respondendo à nossa mensagem.</li>
+</ul>
+
+<h2 id="pt-rules">5. Utilização correta</h2>
+<p>Por favor, não:</p>
+<ul>
+<li>tente entrar em contas ou dados de outras pessoas, ou em partes do serviço que não se destinam a si;</li>
+<li>sobrecarregue, perturbe ou ataque o serviço, por exemplo com registos ou pedidos automáticos em massa;</li>
+<li>use o serviço para espalhar malware ou spam, ou para infringir a lei.</li>
+</ul>
+<p>A investigação de segurança de boa-fé é bem-vinda nas condições da nossa <a href="SECURITY.md">política de segurança</a> (em inglês). Se alguém infringir estas regras de forma grave ou repetida, podemos suspender ou encerrar a sua conta de sincronização (ver secção 11).</p>
+
+<h2 id="pt-safety">6. Segurança: água quente, vapor e máquinas</h2>
+<p>Fazer café envolve água perto do ponto de ebulição, vapor sob pressão e aparelhos elétricos. As queimaduras acontecem depressa.</p>
+<ul>
+<li><strong>O manual da sua máquina está em primeiro lugar.</strong> O Café Lab dá orientações gerais. Siga as instruções e os avisos de segurança do fabricante da sua máquina, moinho e acessórios. Se forem diferentes da app, siga o manual.</li>
+<li><strong>Lanças de vapor:</strong> purgue a lança para um pano ou para o tabuleiro de escorrimento, apontada para longe de si e de outras pessoas. Nunca aponte a lança ou a saída de água quente a ninguém. Mantenha a ponta debaixo da superfície do leite enquanto o aquece. A lança e o jarro ficam muito quentes: pegue no jarro pela pega e limpe a lança com um pano húmido, nunca com a mão.</li>
+<li><strong>Água quente e porta-filtros:</strong> o grupo, o porta-filtro, a chaleira e os outros métodos de preparação aquecem. Tenha cuidado ao retirar o porta-filtro ou ao verter água, e não abra uma cafeteira italiana ou uma máquina sob pressão antes de arrefecer ou de libertar a pressão.</li>
+<li><strong>Crianças:</strong> mantenha as crianças longe das máquinas, do vapor, das bebidas quentes e das chaleiras.</li>
+<li><strong>Produtos de limpeza e descalcificação:</strong> use-os apenas como indicado no rótulo e no manual da máquina. Guarde-os fora do alcance das crianças, não misture produtos e enxague bem a máquina depois.</li>
+<li><strong>Segurança elétrica:</strong> desligue o aparelho da tomada antes de o limpar ou abrir, mantenha a água longe de fichas e cabos, e mande reparar avarias por um profissional qualificado.</li>
+</ul>
+
+<h2 id="pt-caffeine">7. Cafeína e saúde</h2>
+<p>O Café Lab mostra informação geral sobre cafeína, com base na Autoridade Europeia para a Segurança dos Alimentos (<a href="https://www.efsa.europa.eu/en/topics/topic/caffeine">EFSA</a>). Em resumo, a EFSA concluiu que, para adultos saudáveis:</p>
+<ul>
+<li>até <strong>400 mg</strong> de cafeína por dia, de todas as fontes, não levanta preocupações de segurança;</li>
+<li>doses únicas até <strong>200 mg</strong> (cerca de 3 mg por kg de peso corporal) não levantam preocupações de segurança;</li>
+<li>na <strong>gravidez e na amamentação</strong>, até <strong>200 mg</strong> por dia não levanta preocupações de segurança para a criança;</li>
+<li>cerca de <strong>100 mg</strong> perto da hora de dormir pode afetar o sono de algumas pessoas.</li>
+</ul>
+<p>Para crianças e adolescentes, a EFSA usa como referência cerca de 3 mg por kg de peso corporal por dia. As bebidas de café não se destinam a crianças pequenas. Se tem algum problema de saúde, toma medicação, ou está grávida ou a amamentar, pergunte ao seu médico, enfermeiro ou farmacêutico o que é adequado para si.</p>
+<p>Os valores de cafeína na app são estimativas. A quantidade real varia muito com o grão, a dose e o método de preparação. O café descafeinado ainda contém uma pequena quantidade de cafeína. Esta informação não é aconselhamento médico e não substitui o conselho de um profissional de saúde.</p>
+
+<h2 id="pt-brands">8. Marcas e conselhos gerais</h2>
+<ul>
+<li>O Café Lab refere marcas de café, máquinas, moinhos e métodos de preparação (por exemplo AeroPress®, Breville, Sage, Baratza, De’Longhi, Gaggia, La Marzocco, Lavazza e Delta Cafés) apenas para dizer o que algo é ou com que é compatível. Estes nomes e marcas pertencem aos seus donos. O Café Lab é independente: não tem ligação a nenhum deles, nem é patrocinado ou aprovado por eles.</li>
+<li>Receitas, moagens, rácios e outras dicas são pontos de partida. O resultado depende do seu café, do seu equipamento e do seu gosto, por isso conte ter de os ajustar.</li>
+</ul>
+
+<h2 id="pt-availability">9. Disponibilidade, atualizações e alterações da app</h2>
+<ul>
+<li>Trabalhamos para que o Café Lab e a sincronização funcionem bem, mas não podemos prometer que estejam sempre disponíveis ou sem erros. A sincronização depende dos serviços da Google e da sua ligação à internet. A app continua a funcionar sem internet.</li>
+<li>Mantemos a app atualizada, incluindo atualizações de segurança, e avisamos na app ou nas notas da versão quando uma atualização é importante. Instale as atualizações quando lhe forem propostas: versões antigas podem deixar de sincronizar corretamente.</li>
+<li>Podemos melhorar, alterar ou retirar funções. Se planearmos acabar com o serviço de sincronização, avisamos os titulares de contas com pelo menos <mark>[2 meses]</mark> de antecedência, para terem tempo de exportar os dados. Os dados guardados apenas no seu dispositivo continuam a funcionar sem sincronização.</li>
+</ul>
+
+<h2 id="pt-liability">10. Responsabilidade</h2>
+<ul>
+<li>Somos responsáveis perante si nos termos da lei. Nada nestes termos limita ou exclui os seus direitos de consumidor previstos em normas imperativas, incluindo os seus direitos ao abrigo das regras de responsabilidade do produtor (que abrangem também o software e a perda ou corrupção de dados que não usa para fins profissionais), nem a nossa responsabilidade por morte ou danos pessoais, ou por dolo ou negligência grave.</li>
+<li>Não somos responsáveis por acontecimentos que não podíamos razoavelmente evitar ou prever (força maior), como grandes falhas da Google, da Apple ou do seu fornecedor de internet.</li>
+<li>O Café Lab dá orientações gerais (secções 6 a 8). É o utilizador que decide como usa o seu equipamento. Seguir o manual da máquina e as notas de segurança é a melhor forma de evitar acidentes.</li>
+<li>Guarde uma cópia dos dados importantes para si, com <strong>Descarregar cópia</strong>. Isso ajuda em caso de perda, seja qual for a causa.</li>
+</ul>
+
+<h2 id="pt-ending">11. Deixar de usar a app ou a conta</h2>
+<ul>
+<li>Pode deixar de usar o Café Lab a qualquer momento, e apagar a sua conta de sincronização na app a qualquer momento.</li>
+<li>Podemos suspender ou encerrar uma conta de sincronização se o seu titular infringir estes termos de forma grave ou repetida, ou se a lei o exigir. Salvo se houver um motivo urgente (como um ataque ao serviço), avisamos primeiro e damos-lhe a oportunidade de exportar os seus dados. Dizemos-lhe sempre o motivo, e pode pedir-nos que voltemos a analisar a decisão respondendo à nossa mensagem.</li>
+<li>Se encerrarmos uma conta, a app continua a funcionar no seu dispositivo, sem sincronização.</li>
+</ul>
+
+<h2 id="pt-apple">12. Se usa a app iOS</h2>
+<p>Se descarregou o Café Lab da App Store da Apple, aplica-se também, juntamente com estes termos, o <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Licensed Application End User License Agreement</a> da Apple (o EULA padrão). Além disso:</p>
+<ul>
+<li>Este acordo é entre si e nós, não com a Apple. Somos nós, e não a Apple, os responsáveis pela app e pelo seu conteúdo.</li>
+<li>A Apple não tem qualquer obrigação de prestar manutenção ou apoio para a app. Para apoio, contacte-nos.</li>
+<li>Se a app não cumprir uma garantia aplicável, pode avisar a Apple, e a Apple reembolsa o preço de compra da app, se tiver havido. Na medida em que a lei o permita, a Apple não tem outra obrigação de garantia relativa à app.</li>
+<li>A Apple não é responsável por tratar reclamações relativas à app, como reclamações de responsabilidade do produtor, de incumprimento de requisitos legais ou regulamentares, de proteção do consumidor ou de violação de direitos de propriedade intelectual de terceiros. Somos nós que as tratamos, na medida em que estes termos e a lei nos tornam responsáveis.</li>
+<li>Declara que não se encontra num país sujeito a embargo do governo dos EUA ou designado por este como país que apoia o terrorismo, e que não consta de nenhuma lista do governo dos EUA de partes proibidas ou restritas.</li>
+<li>A Apple e as suas filiais são terceiros beneficiários destes termos e, depois de os aceitar, podem exigir o seu cumprimento.</li>
+</ul>
+<p>Nada disto limita os seus direitos imperativos de consumidor.</p>
+
+<h2 id="pt-paid">13. Funções pagas (ainda não disponíveis)</h2>
+<p><em>O Café Lab é atualmente gratuito e não tem funções pagas. Esta secção só se aplica quando oferecermos funções pagas na app; avisaremos antes de isso acontecer.</em></p>
+<ul>
+<li>As funções pagas na app iOS são vendidas através do sistema de compras integradas da Apple. A Apple trata do pagamento, da faturação e dos recibos. O preço, com IVA, é mostrado antes de comprar.</li>
+<li>Uma assinatura renova-se automaticamente até a cancelar. Pode cancelá-la nas definições da sua conta Apple; cancele pelo menos 24 horas antes do fim do período em curso para não ser cobrado pelo período seguinte.</li>
+<li>Os reembolsos e o seu direito de cancelar uma compra são tratados pela Apple, segundo os termos da Apple e o direito do consumo. Os seus direitos legais de consumidor aplicam-se plenamente.</li>
+<li>Todas as funções gratuitas que existirem quando forem introduzidas funções pagas continuarão gratuitas.</li>
+</ul>
+
+<h2 id="pt-law">14. Lei aplicável e litígios</h2>
+<ul>
+<li>Estes termos regem-se pela lei neerlandesa. Se vive noutro país da UE, mantém também a proteção das normas imperativas de defesa do consumidor do seu país.</li>
+<li>Se tiver uma reclamação, contacte-nos primeiro (secção 16): a maioria dos problemas resolve-se depressa.</li>
+<li>Se não conseguirmos resolver juntos, pode levar o litígio ao tribunal competente nos Países Baixos ou ao tribunal do local onde vive.</li>
+</ul>
+
+<h2 id="pt-changes">15. Alterações a estes termos</h2>
+<p>Podemos atualizar estes termos, por exemplo quando a app ou a lei mudam. Se uma alteração for relevante para si, avisamos na app ou por email pelo menos 30 dias antes de entrar em vigor, salvo se a lei exigir uma alteração mais rápida. Se não concordar, pode deixar de usar o Café Lab e apagar a sua conta antes de a alteração entrar em vigor. A data no topo mostra quando estes termos foram atualizados pela última vez.</p>
+
+<h2 id="pt-contact">16. Contacto e reclamações</h2>
+<p>Perguntas ou reclamações: envie um email para <mark>[CONTACT EMAIL]</mark> ou use os outros contactos da nossa <a href="contact.html#pt">página de contacto</a>. Confirmamos a receção no prazo de 5 dias úteis e procuramos dar-lhe uma resposta completa no prazo de 14 dias. Se demorar mais, dizemos-lhe quando pode esperar uma resposta.</p>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><div>Café Lab</div><nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms / Voorwaarden</a><a href="contact.html">Contact</a><a href="licenses.html">Licences / Licenties</a></nav></div></footer>
+</body>
+</html>
