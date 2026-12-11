@@ -1,4 +1,452 @@
 {
+"m:sbexpressneo": [
+[
+"Sage UK",
+"https://www.sageappliances.com/en-gb/shop/espresso/the-barista-express-neo-bes871v1"
+]
+],
+"m:dlec9335": [
+[
+"De'Longhi",
+"https://www.delonghi.com/en/p/manual-espresso-makers-ec9335.m-la-specialista-manual-espresso-maker/EC9335.M.html?pid=0132126023"
+],
+[
+"Manual (Williams Sonoma)",
+"https://www.williams-sonoma.com/netstorage/pdf/DeLonghi-La-Specialista-Dual-Espresso-EC9335M-UserManual.pdf"
+]
+],
+"m:dlec9355": [
+[
+"De'Longhi",
+"https://www.delonghi.com/en/p/la-specialista-prestigio-ec9355.m-la-specialista-prestigio-manual-espresso-maker/EC9355.M.html?pid=0132126017"
+],
+[
+"Manual (Williams Sonoma)",
+"https://www.williams-sonoma.com/netstorage/pdf/DeLonghi-La-Specialista-Prestigio-EC9355M-User-Manual.pdf"
+]
+],
+"m:dlec9555": [
+[
+"De'Longhi US",
+"https://www.delonghi.com/en-us/p/la-specialista-opera-la-specialista-opera-espresso-machine-with-cold-brew/EC9555M.html?pid=0132126084"
+]
+],
+"m:dlec9665": [
+[
+"De'Longhi",
+"https://www.delonghi.com/en/p/la-specialista-maestro-ec9665.m-la-specialista-maestro-manual-coffee-maker/EC9665.M.html?pid=0132127000"
+]
+],
+"m:dlecp3420": [
+[
+"De'Longhi US",
+"https://www.delonghi.com/en-us/p/active-line-manual-espresso-machine--ecp3420/ECP3420.html"
+],
+[
+"Whole Latte Love",
+"https://www.wholelattelove.com/products/delonghi-pump-espresso-machine-ecp-3420-in-black"
+]
+],
+"m:dlec950": [
+[
+"De'Longhi CA",
+"https://www.delonghi.com/en-ca/p/dedica-maestro-dedica-maestro-plus-espresso-machine-with-automatic-steam-wand/EC950M.html?pid=0132106247"
+]
+],
+"m:dlmagstart": [
+[
+"De'Longhi",
+"https://www.delonghi.com/en/p/magnifica-start-magnifica-start-automatic-coffee-maker-ecam220.80.sb/ECAM220.80.SB.html?pid=0132217144"
+],
+[
+"Coolblue",
+"https://www.coolblue.nl/en/product/917735/de-longhi-magnifica-start-ecam220-30-sb.html"
+]
+],
+"m:dlmagevonext": [
+[
+"De'Longhi FAQ",
+"https://www.delonghi.com/en-gb/faqs/Magnifica-Evo-Next-grinder-settings/a/583894"
+],
+[
+"Manual",
+"https://dls.delonghigroup.com/files/docs/5/EN-57132C9063.pdf"
+]
+],
+"m:dldinamica": [
+[
+"De'Longhi",
+"https://www.delonghi.com/en/p/dinamica-ecam350.35.sb-dinamica-automatic-coffee-maker/ECAM350.35.SB.html?pid=0132220029"
+]
+],
+"m:dlpdsoul": [
+[
+"De'Longhi",
+"https://www.delonghi.com/en/p/primadonna-soul-ecam610.74.mb-primadonna-soul-automatic-coffee-maker/ECAM610.74.MB.html?pid=0132217054"
+]
+],
+"m:ph800": [
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/EP0820_00.specification"
+]
+],
+"m:ph1200": [
+[
+"Philips leaflet",
+"https://www.documents.philips.com/assets/20230106/e4625e87ecfc4303b5ccaf82010c4941.pdf"
+]
+],
+"m:ph2200": [
+[
+"Philips leaflet",
+"https://www.documents.philips.com/assets/20211224/987a5ff030c048739a99ae080101c0de.pdf"
+],
+[
+"Philips specs (en_GB)",
+"https://www.philips.co.uk/prx/product/B2C/en_GB/CONSUMER/products/EP2220_10.specification"
+],
+[
+"Philips manual",
+"https://m.media-amazon.com/images/I/B1VqabjUY0L.pdf"
+]
+],
+"m:ph2300": [
+[
+"Philips leaflet",
+"https://www.documents.philips.com/assets/20240131/84cb95d83c8948e383adb10800d17abf.pdf"
+]
+],
+"m:ph3300": [
+[
+"Philips specs (en_US)",
+"https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/EP3341_50.specification"
+],
+[
+"Philips specs (en_US)",
+"https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/EP3347_90.specification"
+]
+],
+"m:ph4300": [
+[
+"Philips leaflet",
+"https://www.documents.philips.com/assets/20211216/40a11f47a497481aa2eaae0000f850ae.pdf"
+],
+[
+"Philips leaflet",
+"https://www.documents.philips.com/assets/20210930/d963c2b9d2464aa5a6edadb3008cca88.pdf"
+]
+],
+"m:ph4400": [
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/EP4441_50.specification"
+],
+[
+"Philips manual (Series 4400/5500)",
+"https://m.media-amazon.com/images/I/C1MSZBoRspL.pdf"
+]
+],
+"m:ph5400": [
+[
+"Philips leaflet",
+"https://www.documents.philips.com/assets/20220428/29cfa4cc805040418ff3ae8500f2357f.pdf"
+]
+],
+"m:ph5500": [
+[
+"Philips specs (en_US)",
+"https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/EP5547_90.specification"
+],
+[
+"Philips specs (en_US)",
+"https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/EP5544_90.specification"
+],
+[
+"Philips manual (Series 4400/5500)",
+"https://m.media-amazon.com/images/I/C1MSZBoRspL.pdf"
+]
+],
+"m:saxelsis": [
+[
+"Philips specs (en_US)",
+"https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/SM7684_04.specification"
+],
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/SM7580_00.specification"
+]
+],
+"m:saxelsissuprema": [
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/SM8889_00.specification"
+]
+],
+"m:saxelsisdeluxe": [
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/SM8780_00.specification"
+]
+],
+"m:sapicobaristo": [
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/SM5470_10.specification"
+],
+[
+"Philips specs (en_US)",
+"https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/HD8927_47.specification"
+]
+],
+"m:sapicodeluxe": [
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/SM5573_10.specification"
+],
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/SM5570_10.specification"
+]
+],
+"m:sagranaroma": [
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/SM6580_00.specification"
+]
+],
+"m:sagranbaristo": [
+[
+"Philips specs (en_US)",
+"https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/HD8964_47.specification"
+]
+],
+"m:saincanto": [
+[
+"Philips specs (en_US)",
+"https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/HD8911_47.specification"
+]
+],
+"m:saminuto": [
+[
+"Philips specs (en_US)",
+"https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/HD8775_48.specification"
+],
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/HD8867_11.specification"
+]
+],
+"m:sapoemia": [
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/HD8325_01.specification"
+]
+],
+"m:jue4": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/e4-piano-black-naa-15466"
+]
+],
+"m:jue6": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/e6-platin-nac-15465"
+]
+],
+"m:jue10": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/e10-onyx-grey-naa-15720"
+]
+],
+"m:juena8": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/ena-8-full-metropolitan-black-nac-15496"
+]
+],
+"m:juc3": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/c3piano-black-naa-15711"
+]
+],
+"m:juc9": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/c9piano-black-naa-15739"
+]
+],
+"m:jus8": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/s8-chrome-nab-15653"
+]
+],
+"m:juz10": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/z10-diamond-black-naa-15464"
+]
+],
+"m:juj8": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/j8-twin-diamond-black-naa-15658"
+]
+],
+"m:juj10": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/j10-twin-diamond-black-naa-15794"
+]
+],
+"m:jugiga10": [
+[
+"JURA US",
+"https://us.jura.com/en/homeproducts/machines/giga-10-diamond-black-naa-15527"
+]
+],
+"m:sieq3s100": [
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TI301209RW"
+]
+],
+"m:sieq300": [
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TI351209RW"
+]
+],
+"m:sieq6s100": [
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TE651209RW"
+]
+],
+"m:sieq6s300": [
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TE653311RW"
+]
+],
+"m:sieq9s500": [
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TI9553X1RW"
+]
+],
+"m:sieq500": [
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TQ505GB9"
+],
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TQ513GB1"
+]
+],
+"m:sieq700": [
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TP705GB1"
+],
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TQ703GB7"
+]
+],
+"m:sieq900": [
+[
+"Siemens UK",
+"https://www.siemens-home.bsh-group.com/uk/en/mkt-product/TQ903GB9"
+]
+],
+"m:bovc100": [
+[
+"Bosch UK",
+"https://www.bosch-home.co.uk/en/product/TIS30129RW"
+]
+],
+"m:bovc300": [
+[
+"Bosch UK",
+"https://www.bosch-home.co.uk/en/product/TIS30321RW"
+]
+],
+"m:micm5310": [
+[
+"Miele AU",
+"https://shop.miele.com.au/en/kitchen/coffee-machines/freestanding-coffee-machines/cm-5310-silence-benchtop-coffee-machine-obsidian-black-zid11555710/"
+]
+],
+"m:micm6160": [
+[
+"Miele AU",
+"https://shop.miele.com.au/en/kitchen/coffee-machines/freestanding-coffee-machines/cm-6160-milkperfection-obsidian-black-benchtop-coffee-machine-zid11594700/"
+]
+],
+"m:micm6360": [
+[
+"Miele AU",
+"https://shop.miele.com.au/en/kitchen/coffee-machines/freestanding-coffee-machines/cm-6360-milkperfection-obsidian-black-benchtop-coffee-machine-zid11594730/"
+]
+],
+"m:krea894": [
+[
+"Krups DE",
+"https://www.krups.de/p/evidence-plus-ea894t/8010000431"
+]
+],
+"m:krea897": [
+[
+"Krups DE",
+"https://www.krups.de/p/evidence-up-kaffeevollautomat-fur-espresso-und-cappuccino-ea897b/8010001514"
+],
+[
+"Krups UK",
+"https://www.krups.co.uk/ESPRESSO-MACHINES/BEAN-TO-CUP-MACHINES/EVIDENCE-ECO-DESIGN---Black/p/8010001175"
+]
+],
+"m:krea898": [
+[
+"Krups DE",
+"https://www.krups.de/p/evidence-hot-cold-kaffeevollautomat-ea898gf/8010001375"
+]
+],
+"m:krea875": [
+[
+"Krups DE",
+"https://www.krups.de/p/intuition-preference-ea875e/8010000986"
+]
+],
+"m:krea877": [
+[
+"Krups DE",
+"https://www.krups.de/p/intuition-experience-bean-to-cup-coffee-machine/8010001245"
+]
+],
+"m:krea9129": [
+[
+"Krups DE",
+"https://www.krups.de/p/sensation-milk-kaffeevollautomat-ea9129/8010001438"
+]
+],
+"m:krea9138": [
+[
+"Krups DE",
+"https://www.krups.de/p/sensation-hot-cold-kaffeevollautomat-12-rezepte-cold-brew/8010001536"
+]
+],
+"m:krintensity": [
+[
+"Krups DE",
+"https://www.krups.de/p/intensity-kaffeevollautomat-4-getranke/7211419989"
+]
+],
 "m:nivnicr560": [
 [
 "NIVONA",
@@ -837,6 +1285,482 @@
 [
 "Espresso Outlet",
 "https://espressooutlet.com/products/izzo-vivi-pid-espresso-machine"
+]
+],
+"m:vbmdomobar": [
+[
+"Vibiemme Domobar/Junior brochure 2021",
+"https://cdn.shopify.com/s/files/1/0561/0805/6756/files/Brochure_DOMOBAR-JUNIOR_2021_WEB.pdf"
+]
+],
+"m:vbmdomobardig": [
+[
+"Vibiemme Domobar/Junior brochure 2021",
+"https://cdn.shopify.com/s/files/1/0561/0805/6756/files/Brochure_DOMOBAR-JUNIOR_2021_WEB.pdf"
+],
+[
+"1st-line (Domobar single boiler)",
+"https://www.1st-line.com/buy/vbm-domobar-single-boiler-espresso-machine/"
+]
+],
+"m:vbmjunior": [
+[
+"Vibiemme Domobar/Junior brochure 2021",
+"https://cdn.shopify.com/s/files/1/0561/0805/6756/files/Brochure_DOMOBAR-JUNIOR_2021_WEB.pdf"
+]
+],
+"m:vbmjuniordig": [
+[
+"Vibiemme Domobar/Junior brochure 2021",
+"https://cdn.shopify.com/s/files/1/0561/0805/6756/files/Brochure_DOMOBAR-JUNIOR_2021_WEB.pdf"
+],
+[
+"1st-line (Junior Digital HX)",
+"https://www.1st-line.com/buy/vbm-junior-digital-hx-espresso-machine/"
+]
+],
+"m:vbmsuper": [
+[
+"Vibiemme Domobar Super brochure 2021",
+"https://cdn.shopify.com/s/files/1/0561/0805/6756/files/Brochure_DOMOBAR-SUPER_2021_WEB.pdf"
+],
+[
+"Vibiemme manual (pressurestat)",
+"https://cdn.shopify.com/s/files/1/0534/7298/5259/files/VibiemmeCompleteManual.pdf"
+]
+],
+"m:vbmsuperdig": [
+[
+"Vibiemme Domobar Super brochure 2021",
+"https://cdn.shopify.com/s/files/1/0561/0805/6756/files/Brochure_DOMOBAR-SUPER_2021_WEB.pdf"
+]
+],
+"m:vbmsuperel": [
+[
+"Vibiemme Domobar Super brochure 2021",
+"https://cdn.shopify.com/s/files/1/0561/0805/6756/files/Brochure_DOMOBAR-SUPER_2021_WEB.pdf"
+]
+],
+"m:elektraleva": [
+[
+"1st-line",
+"https://1st-line.com/buy/elektra-microcasa-leva-espresso-machine/"
+]
+],
+"m:elektrasemiauto": [
+[
+"1st-line",
+"https://1st-line.com/buy/elektra-microcasa-semiautomatica-espresso-machine/"
+]
+],
+"m:elektraverve": [
+[
+"1st-line",
+"https://1st-line.com/buy/elektra-verve-dual-boiler-semi-automatic-espresso-machine/"
+],
+[
+"Alternative Brewing",
+"https://alternativebrewing.com.au/products/elektra-verve-coffee-machine"
+]
+],
+"m:elektraminivert": [
+[
+"1st-line",
+"https://www.1st-line.com/buy/elektra-mini-verticale-espresso-machine/"
+]
+],
+"m:elektrasixtiest1": [
+[
+"1st-line",
+"https://1st-line.com/buy/elektra-t1-sixties-deliziosa-commercial-espresso-machine-1-group/"
+]
+],
+"m:elektranivola": [
+[
+"1st-line",
+"https://www.1st-line.com/buy/rrnivolared/"
+]
+],
+"m:smegecf00": [
+[
+"Seattle Coffee Gear",
+"https://www.seattlecoffeegear.com/products/smeg-ecf00-espresso-machine"
+],
+[
+"Seattle Coffee Gear",
+"https://www.seattlecoffeegear.com/products/smeg-ecf02-espresso-machine"
+]
+],
+"m:smegecf02": [
+[
+"Smeg UK",
+"https://shop.smeguk.com/ECF02PKUK"
+],
+[
+"Seattle Coffee Gear",
+"https://www.seattlecoffeegear.com/products/smeg-ecf02-espresso-machine"
+]
+],
+"m:smegecf03": [
+[
+"Smeg",
+"https://www.smeg.com/products/ECF03PGEU"
+],
+[
+"Seattle Coffee Gear",
+"https://www.seattlecoffeegear.com/products/smeg-ecf03-espresso-machine"
+]
+],
+"m:smegecf12": [
+[
+"Smeg",
+"https://www.smeg.com/products/ECF12BLEU"
+]
+],
+"m:smegemc02": [
+[
+"Smeg",
+"https://www.smeg.com/nz/products/EMC02BLMAU"
+],
+[
+"Seattle Coffee Gear",
+"https://www.seattlecoffeegear.com/products/smeg-emc02-espresso-machine"
+]
+],
+"m:smegegf03": [
+[
+"Smeg UK",
+"https://shop.smeguk.com/EGF03BLUK"
+],
+[
+"Smeg",
+"https://www.smeg.com/in/products/EGF03RDEU"
+],
+[
+"Seattle Coffee Gear",
+"https://www.seattlecoffeegear.com/products/smeg-egf03-espresso-machine"
+],
+[
+"Ideal Home review",
+"https://www.idealhome.co.uk/kitchen/smeg-egf03-bean-to-cup-coffee-machine-review"
+]
+],
+"m:smegbcc01": [
+[
+"Smeg FAQ",
+"https://www.smeg.com/at/faq/bcc.html"
+]
+],
+"m:smegbcc02": [
+[
+"Smeg BCC02 manual",
+"https://www.williams-sonoma.com/netstorage/pdf/Smeg-Fully-Automatic-Coffee-Machine-BCC02-914779588-Manual.pdf"
+]
+],
+"m:smegbcc11": [
+[
+"Smeg",
+"https://www.smeg.com/products/BCC11BLMEU"
+]
+],
+"m:smegbcc12": [
+[
+"Smeg UK",
+"https://www.smeguk.com/products/BCC12SBMUK"
+],
+[
+"Smeg",
+"https://www.smeg.com/products/BCC12SBMEU"
+]
+],
+"m:smegbcc13": [
+[
+"Smeg",
+"https://www.smeg.com/products/BCC13SBMEU"
+],
+[
+"Smeg BCC13 manual",
+"https://www.williams-sonoma.com/netstorage/pdf/SMEG_Fully_Automatic_Coffee_Machine_w_Automatic_Frothing_BCC13_User_Manual.pdf"
+]
+],
+"m:kitchenaidkes6403": [
+[
+"KitchenAid 5KES6403/5KES6503 product guide",
+"https://cdn.shopify.com/s/files/1/0716/9140/3576/files/5KES6503_1.pdf"
+]
+],
+"m:kitchenaidkes6503": [
+[
+"KitchenAid 5KES6403/5KES6503 product guide",
+"https://cdn.shopify.com/s/files/1/0716/9140/3576/files/5KES6503_1.pdf"
+],
+[
+"Target",
+"https://www.target.com/p/kitchenaid-semi-automatic-espresso-machine-empire-red/-/A-85720176"
+]
+],
+"m:kitchenaidkes6551": [
+[
+"KitchenAid UK",
+"https://www.kitchenaid.co.uk/coffee-machines/859711671830/semi-automatic-espresso-machine-with-burr-grinder-5kes6551-stainless-steel"
+]
+],
+"m:kitchenaidkf6": [
+[
+"KitchenAid UK",
+"https://www.kitchenaid.co.uk/coffee-machines/859711671120/fully-automatic-espresso-machine-kf6-5kes8556-stainless-steel"
+]
+],
+"m:kitchenaidkf7": [
+[
+"KitchenAid UK",
+"https://www.kitchenaid.co.uk/coffee-machines/859711671190/fully-automatic-espresso-machine-kf7-5kes8557-stainless-steel"
+]
+],
+"m:kitchenaidkf8": [
+[
+"KitchenAid UK",
+"https://www.kitchenaid.co.uk/coffee-machines/859711671320/fully-automatic-espresso-machine-kf8-5kes8558-stainless-steel"
+]
+],
+"m:kitchenaidkf2": [
+[
+"KitchenAid UK",
+"https://www.kitchenaid.co.uk/coffee-machines/859711720850/fully-automatic-espresso-machine-kf2-with-iced-coffee-5kes8452-matte-black"
+]
+],
+"m:kitchenaidkf3": [
+[
+"KitchenAid UK",
+"https://www.kitchenaid.co.uk/coffee-machines/859711720920/fully-automatic-espresso-machine-kf3-with-iced-coffee-5kes8453-matte-black"
+]
+],
+"m:kitchenaidkf4": [
+[
+"KitchenAid UK",
+"https://www.kitchenaid.co.uk/coffee-machines/859711720950/fully-automatic-espresso-machine-kf4-with-iced-coffee-5kes8454-matte-black"
+]
+],
+"m:cuisinartem100": [
+[
+"ManualsLib (Cuisinart manual)",
+"https://www.manualslib.com/manual/3265743/Cuisinart-Em-100n-Series.html"
+]
+],
+"m:cuisinartem200": [
+[
+"ManualsLib (Cuisinart manual)",
+"https://www.manualslib.com/manual/3114043/Cuisinart-Em-200n-Series.html"
+]
+],
+"m:cuisinartem160": [
+[
+"ManualsLib (Cuisinart manual)",
+"https://www.manualslib.com/manual/3695023/Cuisinart-Espresso-Bar-Em-160-Series.html"
+]
+],
+"m:cuisinartem320": [
+[
+"ManualsLib (Cuisinart manual)",
+"https://www.manualslib.com/manual/3688557/Cuisinart-Espresso-Bar-Em-320-Series.html"
+]
+],
+"m:cuisinartem640": [
+[
+"ManualsLib (Cuisinart manual)",
+"https://www.manualslib.com/manual/3780003/Cuisinart-Espresso-Bar-Em-640-Series.html"
+]
+],
+"m:cuisinartem1000": [
+[
+"ManualsLib (Cuisinart manual)",
+"https://www.manualslib.com/manual/3108679/Cuisinart-Em-1000.html"
+]
+],
+"m:casabrews5418pro": [
+[
+"Casabrews",
+"https://www.casabrews.com/collections/espresso-machines/products/5418-pro"
+]
+],
+"m:casabrews3700": [
+[
+"Casabrews",
+"https://www.casabrews.com/collections/espresso-machines/products/casabrews-3700essential-20-bar-espresso-coffee-machine-with-space-saving-design"
+]
+],
+"m:casabrewsultra": [
+[
+"Casabrews",
+"https://www.casabrews.com/collections/espresso-machines/products/casabrews-ultra-espresso-machine"
+]
+],
+"m:casabrewsultrapro": [
+[
+"Casabrews",
+"https://www.casabrews.com/collections/espresso-machines/products/ultra-pro-semi-automatic-espresso-machine"
+]
+],
+"m:casabrewsultramax": [
+[
+"Casabrews",
+"https://www.casabrews.com/collections/espresso-machines/products/ultra-max%E2%84%A2"
+]
+],
+"m:casabrewsmarenza": [
+[
+"Casabrews",
+"https://www.casabrews.com/collections/espresso-machines/products/marenza-all-in-one-espresso-machine"
+]
+],
+"m:hibrewh10": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-h10-semi-automatic-espresso-machine-15bar-pump-1-8l-tank-adjustable-temperature-control"
+]
+],
+"m:hibrewh10plus": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-semi-automatic-espresso-coffee-machine-h10-plus"
+]
+],
+"m:hibrewh10b": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-espresso-h10b"
+]
+],
+"m:hibrewh10bplus": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-h10b-plus"
+]
+],
+"m:hibrewh13a": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-semi-automatic-coffee-machine-stainless-steels-h13a"
+]
+],
+"m:hibrewh21": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-h21-espresso-machine-professional-coffee-experience-at-home"
+]
+],
+"m:hibrewh21plus": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-h21-plus-espresso-machine-professional-coffee-experience-at-home"
+]
+],
+"m:hibrewh7a": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-h7a"
+]
+],
+"m:hibrewh7b": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-full-semi-automatic-milk-dual-heating-espresso-with-grinding-coffee-machine-h7b"
+]
+],
+"m:hibrewh7lite": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-h7-lite-semi-automatic-espresso-machine-with-grinder"
+]
+],
+"m:hibrewh5": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-h5"
+]
+],
+"m:hibrewh16": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-fully-automatic-espresso-machine-cappuccino-with-grinder-h16"
+]
+],
+"m:hibrewh16a": [
+[
+"HiBREW",
+"https://www.hibrew.com/products/hibrew-h16a"
+]
+],
+"m:ninjaes601": [
+[
+"SharkNinja AU",
+"https://sharkninja.com.au/products/ninja-luxe-cafe-premier-espresso-machine"
+],
+[
+"Ninja ES601 manual",
+"https://sharkninja.com.au/cdn/shop/files/ES601ANZ_IB_MP_Mv8_LR_1.pdf"
+]
+],
+"m:ninjaes701": [
+[
+"SharkNinja AU",
+"https://sharkninja.com.au/products/ninja-luxe-cafe-pro-espresso-machine"
+]
+],
+"m:ninjaae1051": [
+[
+"SharkNinja AU",
+"https://sharkninja.com.au/products/ninja-autobarista-pro-automatic-coffee-machine"
+],
+[
+"Ninja AE1051 manual",
+"https://sharkninja.com.au/cdn/shop/files/AE1051ANZ_IB_MP_Mv5_LR.pdf"
+]
+],
+"m:solis1170": [
+[
+"Solis CH",
+"https://swiss.solis.com/products/solis-barista-perfetta-plus-silber"
+],
+[
+"Solis DE",
+"https://solis.de/products/solis-barista-perfetta-plus-typ-1170-v2-halbautomatische-espressomaschine"
+]
+],
+"m:solis1019": [
+[
+"Solis CH",
+"https://swiss.solis.com/products/solis-grind-infuse-perfetta-silber"
+],
+[
+"Solis DE",
+"https://solis.de/products/grind-infuse-perfetta"
+],
+[
+"Whole Latte Love",
+"https://www.wholelattelove.com/products/solis-grind-and-infuse-perfetta"
+]
+],
+"m:solis1014": [
+[
+"Solis DE",
+"https://solis.de/products/barista-gran-gusto-silber"
+]
+],
+"m:soliscremabar": [
+[
+"Solis DE",
+"https://solis.de/products/crema-bar-silber"
+],
+[
+"Solis CH",
+"https://swiss.solis.com/products/solis-crema-bar-espressomaschine-mit-integriertem-mahlwerk-1"
+]
+],
+"m:soliscaffepiu": [
+[
+"Solis CH",
+"https://swiss.solis.com/products/solis-caffe-piu"
 ]
 ],
 "m:graefes1000": [
