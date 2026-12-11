@@ -1,0 +1,43 @@
+// Copies the web app into www/ for the iPhone app (Capacitor's webDir).
+// Allowlist only: tests, sources, build files, rules, docs and the repo's own config never ship.
+// Run: npm run ios:www   (npm run ios:sync also copies www/ into the Xcode project)
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const out = join(root, "www");
+
+// Every file the app needs at run time. A missing one stops the build.
+const REQUIRED = [
+  "index.html", "app.js", "native.js", "pwa.js", "compat.js", "chips.js", "dots.js",
+  "knowledge.js", "milk.js", "ui-kit.js", "config.js", "fb.js", "sw.js",
+  "fonts.css", "fonts", "manifest.webmanifest",
+  "icon-v5-192.png", "icon-v5-512.png", "icon-v5-maskable-512.png", "apple-touch-icon-v5.png", "favicon-v5-48.png"
+];
+// Legal pages: copied when they exist.
+const OPTIONAL = ["privacy.html", "terms.html", "contact.html", "licenses.html", "licenses"];
+// Inside folders, only these kinds of file are copied.
+const FOLDER_FILES = /\.(woff2|html|txt|css|png|svg)$/i;
+
+const missing = REQUIRED.filter(f => !existsSync(join(root, f)));
+if (missing.length) { console.error("build-www: missing " + missing.join(", ")); process.exit(1); }
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out);
+const copied = [];
+for (const f of [...REQUIRED, ...OPTIONAL.filter(f => existsSync(join(root, f)))]) {
+  const src = join(root, f);
+  if (statSync(src).isDirectory()) {
+    cpSync(src, join(out, f), { recursive: true, filter: s => statSync(s).isDirectory() || FOLDER_FILES.test(s) });
+  } else {
+    cpSync(src, join(out, f));
+  }
+  copied.push(f);
+}
+
+// The page must load native.js, or the app has no native glue.
+if (!/<script src="native\.js"><\/script>/.test(readFileSync(join(out, "index.html"), "utf8"))) {
+  console.error("build-www: index.html does not load native.js"); process.exit(1);
+}
+console.log(`build-www: ${copied.length} entries copied to www/: ${copied.join(", ")}`);
