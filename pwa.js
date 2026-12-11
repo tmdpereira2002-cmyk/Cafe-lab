@@ -9,10 +9,10 @@
    else if(ios)b.innerHTML=`<p class="hint"><b>Install on iPhone:</b> tap the Share button in Safari, then "Add to Home Screen". It then works without internet.</p>`;
    else b.innerHTML=`<p class="hint"><b>Install:</b> open your browser menu and choose "Install app" or "Add to Home screen". It then works without internet.</p>`}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;paint()});addEventListener("appinstalled",()=>{deferred=null;try{toast("Installed. Café Lab now works offline.")}catch{}});
- document.addEventListener("DOMContentLoaded",paint);if(document.readyState!=="loading")paint();
+ if(!window.Capacitor?.isNativePlatform?.()){document.addEventListener("DOMContentLoaded",paint);if(document.readyState!=="loading")paint()} // the iPhone app is installed already
  /* Install bar: one clear way to install, or to get to Chrome when this browser can't install. */
  function installBar(o){
-   const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;if(standalone)return;
+   const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone||window.Capacitor?.isNativePlatform?.();if(standalone)return;
    try{if(localStorage.getItem("cafeLabInstallHide")==="1")return}catch(e){}
    const ua=navigator.userAgent,android=/android/i.test(ua),ios=/iphone|ipad|ipod/i.test(ua);
    const intent="intent://"+o.url.replace(/^https:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";
