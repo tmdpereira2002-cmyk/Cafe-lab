@@ -2348,6 +2348,7 @@ function wireForm(kind){
     try{await ensureDB();await DB.resetPassword(email)}catch(e){if(!navigator.onLine){acctErr(authMsg(e));return}}
     acctErr("If there's an account for this email, we've sent a link to reset the password.")}}
 function downloadData(){const data={app:"bica-lab",v:1,at:new Date().toISOString(),account:who?{email:whoName}:null,setup,beans,shots,path:pathDone};
+  if(window.cafeNative?.saveFile(`cafe-lab-data-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(data,null,1)))return; // iPhone app: share sheet (native.js)
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
   a.download=`cafe-lab-data-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   toast("Downloaded. You can restore it from this file in History.")}
