@@ -1,13 +1,20 @@
 // CI only (never shipped): runs inside the iOS Simulator build, after native.js, and writes
-// "SELFTEST" lines to the console, which Capacitor copies to the app's output in Debug builds.
+// "SELFTEST" lines to the console, which Capacitor copies to the app's output in Debug builds,
+// and to Documents/selftest-log.txt in the app's own folder (the workflow reads both).
 // It checks the real native bridge: plugins, files, haptics, status bar, the shot timer hook,
 // the backup share sheet (left open for the screenshot) and whether Firebase Auth accepts
 // requests from the app's origin (one sign-in attempt with an address that cannot exist).
 (async () => {
-  const log = (...a) => console.log("SELFTEST " + a.join(" "));
-  const fail = (...a) => console.log("SELFTEST FAIL " + a.join(" "));
-  const wait = ms => new Promise(r => setTimeout(r, ms));
   const C = window.Capacitor, P = (C && C.Plugins) || {};
+  const lines = []; let saving = Promise.resolve();
+  const keep = line => {
+    console.log(line); lines.push(line);
+    const data = lines.join("\n") + "\n";
+    saving = saving.then(() => P.Filesystem && P.Filesystem.writeFile({ path: "selftest-log.txt", data, directory: "DOCUMENTS", encoding: "utf8" })).catch(() => {});
+  };
+  const log = (...a) => keep("SELFTEST " + a.join(" "));
+  const fail = (...a) => keep("SELFTEST FAIL " + a.join(" "));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
   log("origin", location.href, "native", !!(C && C.isNativePlatform && C.isNativePlatform()), "platform", C && C.getPlatform && C.getPlatform());
   log("plugins", Object.keys(P).sort().join(","));
   for (const p of ["Haptics", "Share", "Filesystem", "Browser", "SystemBars"]) if (!P[p]) fail("missing plugin", p);
@@ -18,6 +25,9 @@
   const lesson = LEARN.find(l => l[0] === "phone")[1];
   (lesson === "Keep your log safe" ? log : fail)("lesson", lesson);
   log("cafeNative", typeof window.cafeNative);
+  // the page starts below the status bar (native.js): more than the web's 20px on a phone with a notch
+  const top = parseFloat(getComputedStyle(document.body).paddingTop);
+  (top > 20 ? log : fail)("page top padding", top + "px", "status bar strip", getComputedStyle(document.body, "::before").height);
 
   try {
     const r = await P.Filesystem.writeFile({ path: "selftest.txt", data: "ok", directory: "CACHE", encoding: "utf8" });

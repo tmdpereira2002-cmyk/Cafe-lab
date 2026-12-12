@@ -3,7 +3,7 @@
 // Run: npm run test:native   (needs Playwright, like the e2e test)
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 
@@ -56,6 +56,7 @@ try {
   // 1. On the web, native.js does nothing
   const W = await open(browser, "web", { native: false });
   assert.equal(await W.page.evaluate(() => typeof window.cafeNative), "undefined");
+  assert.equal(await W.page.evaluate(() => !!document.getElementById("nativeBar")), false, "no status bar strip on the web");
   assert.equal(await W.page.evaluate(() => LEARN.find(l => l[0] === "phone")[1]), "Use it like an app");
   assert.ok(await W.page.evaluate(() => !!document.querySelector(".instBar:not([hidden])")), "web on iPhone still shows the install hint");
   await W.ctx.close();
@@ -68,6 +69,8 @@ try {
   assert.equal(await A.page.evaluate(() => [...document.querySelectorAll(".appLink")].every(e => e.hidden)), true, "no 'install the app' link");
   assert.equal(await A.page.evaluate(() => LEARN.find(l => l[0] === "phone")[1]), "Keep your log safe");
   assert.ok(!(await A.page.textContent("#learnCards")).includes("Use it like an app"));
+  // the page starts below the status bar, with a strip in the page colour behind it
+  assert.deepEqual(await A.page.evaluate(() => { const b = getComputedStyle(document.body, "::before"); return [b.position, b.top, b.pointerEvents, getComputedStyle(document.body).paddingTop]; }), ["fixed", "0px", "none", "20px"]);
   let c = await A.calls();
   assert.deepEqual(c.filter(x => x[0] === "SystemBars.setStyle").map(x => x[1].style), ["LIGHT"]);
   await A.page.emulateMedia({ colorScheme: "dark" });
@@ -120,15 +123,24 @@ try {
   await A.calls();
   console.log("✔ backups open the share sheet; cancel is quiet; errors are explained (PT checked)");
 
-  // 5. Legal pages open from the published site in the in-app browser; the app page stays
+  // 5. Legal pages open from the published site in the in-app browser; the app page stays.
+  //    Offline, the copy inside the app opens if there is one (a stand-in page here), else the site.
   await A.page.evaluate(() => document.querySelector('a[href="privacy.html"]').click());
   await A.page.waitForTimeout(300);
   assert.deepEqual(await A.calls(), [["Browser.open", { url: "https://tmdpereira2002-cmyk.github.io/Cafe-lab/privacy.html" }]]);
   assert.equal(A.page.url(), URL0);
   const csp = await A.page.evaluate(() => window.__csp);
   assert.deepEqual(csp, [], "no CSP violations");
+  await A.page.evaluate(() => Object.defineProperty(navigator, "onLine", { get: () => false, configurable: true })); // offline, but the app's own files still load
+  await A.page.evaluate(() => { const a = document.createElement("a"); a.href = "no-such-page.html"; document.body.append(a); a.click(); });
+  await A.page.waitForTimeout(300);
+  assert.deepEqual(await A.calls(), [["Browser.open", { url: "https://tmdpereira2002-cmyk.github.io/Cafe-lab/no-such-page.html" }]]);
+  writeFileSync(www + "native-test-page.html", "<!doctype html><title>local</title><p>local copy</p>");
+  await A.page.evaluate(() => { const a = document.createElement("a"); a.href = "native-test-page.html"; document.body.append(a); a.click(); });
+  await A.page.waitForURL(/native-test-page\.html$/, { timeout: 5000 });
+  assert.deepEqual(await A.calls(), []);
   await A.ctx.close();
-  console.log("✔ legal pages open in the in-app browser");
+  console.log("✔ legal pages open in the in-app browser, or from the app's own copy when offline");
 
   // 6. A bridge without the plugins: everything falls back to the web behaviour
   const B = await open(browser, "app without plugins", { native: true, plugins: false });
@@ -145,5 +157,5 @@ try {
 } catch (e) {
   console.error("✖", e.stack || e.message); if (problems.length) console.log(problems.join("\n")); process.exitCode = 1;
 } finally {
-  await browser.close(); server.kill();
+  await browser.close(); server.kill(); rmSync(www + "native-test-page.html", { force: true });
 }

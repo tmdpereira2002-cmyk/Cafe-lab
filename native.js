@@ -49,6 +49,12 @@ document.querySelectorAll(".appLink").forEach(e=>{e.hidden=true});
 try{const i=LEARN.findIndex(l=>l[0]==="phone");if(i>=0){LEARN[i]=ARTICLE;renderLearn()}}catch{}
 
 // ---------- Status bar: dark text on the light theme, light text on the dark theme ----------
+// The app fills the whole screen, so the page starts below the status bar, and a strip in the page
+// colour sits behind the clock so scrolled content never shows through it. (A home-screen web app
+// gets this from iOS; here the page has to do it.)
+document.head.append(Object.assign(document.createElement("style"),{id:"nativeBar",textContent:
+  "html body{padding-top:calc(20px + env(safe-area-inset-top,0px))}"+
+  "html body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:38;pointer-events:none}"}));
 const darkMQ=matchMedia("(prefers-color-scheme: dark)");
 const isDark=()=>{const t=document.documentElement.getAttribute("data-theme");return t==="dark"||(t!=="light"&&darkMQ.matches)};
 let barStyle="";
@@ -91,8 +97,10 @@ window.cafeNative=Object.freeze({
 });
 
 // ---------- Legal pages: an in-app Safari sheet with a Done button ----------
-// Inside the app a local page has no back button, so privacy.html and friends open from the
-// published site instead. Every other link that leaves the app already opens in Safari.
+// privacy.html and friends open from the published site over the app, so the app keeps its place
+// (a running timer, an open form). Offline, the copy inside the app opens instead (its "← Café Lab"
+// link comes back). Every other link that leaves the app already opens in Safari.
+const hasLocal=page=>fetch(page,{method:"HEAD",cache:"no-store"}).then(r=>r.ok,()=>false);
 document.addEventListener("click",e=>{
   if(e.defaultPrevented||e.button>0)return;
   const a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;
@@ -101,8 +109,8 @@ document.addEventListener("click",e=>{
   const page=u.pathname.replace(/^\/+/,"");
   if(!/^[a-z0-9-]+\.html$/i.test(page)||page==="index.html")return;
   e.preventDefault();
-  const url=SITE+page;
-  call("Browser","open",{url}).catch(()=>window.open(url,"_blank"));
+  const url=SITE+page+u.hash,web=()=>call("Browser","open",{url}).catch(()=>window.open(url,"_blank"));
+  if(navigator.onLine)web();else hasLocal(page).then(ok=>{if(ok)location.href=page+u.hash;else web()});
 },true);
 
 console.info("Café Lab native: "+Object.keys(P).filter(k=>/^(Haptics|Share|Filesystem|Browser|SystemBars)$/.test(k)).sort().join(", "));
