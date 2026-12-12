@@ -25,9 +25,6 @@
   const lesson = LEARN.find(l => l[0] === "phone")[1];
   (lesson === "Keep your log safe" ? log : fail)("lesson", lesson);
   log("cafeNative", typeof window.cafeNative);
-  // the page starts below the status bar (native.js): more than the web's 20px on a phone with a notch
-  const top = parseFloat(getComputedStyle(document.body).paddingTop);
-  (top > 20 ? log : fail)("page top padding", top + "px", "status bar strip", getComputedStyle(document.body, "::before").height);
 
   try {
     const r = await P.Filesystem.writeFile({ path: "selftest.txt", data: "ok", directory: "CACHE", encoding: "utf8" });
@@ -45,15 +42,35 @@
     log("shot timer", document.getElementById("time").value, "s");
   } catch (e) { fail("shot timer", e.message); }
 
-  // Firebase Auth from capacitor://localhost: a wrong password must come back as "wrong credentials",
-  // not as a blocked origin, a blocked API key or a network error
+  // the page starts below the status bar (native.js): more than the web's 20px on a phone with a notch.
+  // Measured once the page is laid out (the safe area is 0 while the app is still starting).
+  if (document.readyState !== "complete") await new Promise(r => addEventListener("load", r, { once: true }));
+  await wait(1000);
+  const top = parseFloat(getComputedStyle(document.body).paddingTop);
+  (top > 20 ? log : fail)("page top padding", top + "px", "status bar strip", getComputedStyle(document.body, "::before").height);
+
+  // Firebase Auth from capacitor://localhost: a wrong password should come back as "wrong credentials",
+  // not as a blocked origin, a blocked API key or a network error. A refusal is a WARN, not a FAIL:
+  // it depends on the API key's settings in the Google Cloud console, not on the app (see README).
   try {
     await ensureDB();
     log("firebase sdk loaded", typeof window.cafeSync);
-    try { await DB.signIn("selftest-" + Date.now() + "@example.invalid", "not-the-password-" + Math.random()); fail("firebase", "sign-in unexpectedly worked"); }
+    const email = "selftest-" + Date.now() + "@example.invalid", password = "not-the-password-" + Math.random();
+    try { await DB.signIn(email, password); fail("firebase", "sign-in unexpectedly worked"); }
     catch (e) {
       const code = String(e && e.code || e && e.message || e);
-      (/invalid-credential|user-not-found|wrong-password|invalid-login-credentials|invalid-email/.test(code) ? log : fail)("firebase auth answer", code);
+      if (/invalid-credential|user-not-found|wrong-password|invalid-login-credentials|invalid-email/.test(code)) log("firebase auth answer", code);
+      else {
+        log("WARN firebase auth refused the app", code);
+        // the server's own reason, without project numbers (CI logs are public)
+        try {
+          const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + encodeURIComponent(window.BICA_FIREBASE.apiKey),
+            { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password, returnSecureToken: true }) });
+          const j = await r.json().catch(() => ({})), er = j.error || {};
+          const reasons = (er.details || []).map(d => d.reason).filter(Boolean).join(",");
+          log("WARN firebase raw answer", r.status, er.status || "", String(er.message || "").replace(/projects\/[^\s/]+/g, "projects/…").replace(/\d{6,}/g, "…"), reasons);
+        } catch (e2) { log("WARN firebase raw request failed", e2.message); }
+      }
     }
   } catch (e) { fail("firebase load", e && (e.code || e.message)); }
 

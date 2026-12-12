@@ -151,11 +151,12 @@ jobs:
           grep -c 'selftest.js' out/selftest/App.app/public/index.html
           xcrun simctl install "$UDID" out/selftest/App.app
           start selftest
-          sleep 30
-          xcrun simctl io "$UDID" screenshot out/4-selftest-share-sheet.png
-          running || STATUS="not running during the self-test"
           # selftest.js also keeps its lines in the app's Documents folder, in case the console output is cut short
           DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data || true)
+          for i in $(seq 1 30); do grep -qs "SELFTEST done" "$DATA/Documents/selftest-log.txt" out/console-selftest.txt && break; sleep 3; done
+          sleep 10   # the share sheet slides in
+          xcrun simctl io "$UDID" screenshot out/4-selftest-share-sheet.png
+          running || STATUS="not running during the self-test"
           [ -f "$DATA/Documents/selftest-log.txt" ] && cp "$DATA/Documents/selftest-log.txt" out/selftest-log.txt || echo "(no selftest-log.txt in the app's Documents)"
           cat out/selftest-log.txt out/console-selftest.txt 2>/dev/null | sed -n 's/^.*\(SELFTEST.*\)$/\1/p' | awk '!seen[$0]++' > out/selftest.txt || true
           xcrun simctl terminate "$UDID" "$BUNDLE" || true
@@ -179,6 +180,7 @@ jobs:
           ERRS=$(grep -hE "\[error\]|STARTUP JS ERROR|JS Eval error" out/console-light*.txt out/console-nl*.txt | head -n 20 || true)
           [ -z "$ERRS" ] || echo "::warning title=JavaScript errors in the app console::$(echo "$ERRS" | cut -c1-300 | enc)"
           [ "$STATUS" = ok ] || { echo "::error title=Simulator run::$STATUS"; exit 1; }
+          if grep -q "SELFTEST WARN" out/selftest.txt; then echo "::warning title=Self-test::$(grep -h 'SELFTEST WARN' out/selftest.txt | enc)"; fi
           if grep -q "SELFTEST FAIL" out/selftest.txt; then echo "::error title=Self-test::$(grep -h 'SELFTEST FAIL' out/selftest.txt | enc)"; exit 1; fi
           grep -q "SELFTEST done" out/selftest.txt || { echo "::error title=Self-test::did not finish"; exit 1; }
           [ -z "$ERRS" ] || exit 1
