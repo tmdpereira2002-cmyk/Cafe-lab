@@ -15,6 +15,46 @@ function scrub(x,depth){depth=depth||0;if(x===null||typeof x!=="object")return x
     if(k==="src"&&Array.isArray(x[k])){x[k]=x[k].filter(p=>Array.isArray(p)&&safeUrl(p[1])).map(p=>[fix(String(p[0]??"")),p[1]]);continue}
     x[k]=fix(x[k],k)}
   return x}
+// Shape guard: after scrub(), give every field the type the code expects, so no saved, restored or synced
+// data can stop the app from starting (an unknown lookup key, a string where a list belongs, a missing date).
+const isObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+const hasKey=(o,k)=>(typeof k==="string"||typeof k==="number")&&Object.prototype.hasOwnProperty.call(o,k);
+const txt=v=>typeof v==="string"?v:typeof v==="number"&&Number.isFinite(v)?String(v):"";
+function saneSetup(x){if(!isObj(x))return x;
+  for(const k of ["cg","cm","sec","simple","myG","myM"])if(!isObj(x[k]))x[k]={};
+  if(x.secManual!=null&&!isObj(x.secManual))x.secManual={};
+  for(const k of ["myG","myM"])for(const id of Object.keys(x[k])){const u=x[k][id];if(!isObj(u)){delete x[k][id];continue}
+    for(const f of ["brand","name","short","kind","start"])if(u[f]!=null&&typeof u[f]!=="string")u[f]=txt(u[f]);if(typeof u.name!=="string")u.name="";}
+  // your-own grinders: the same limits as the form (finest below coarsest, a step above 0, at most 2000 steps)
+  for(const u of Object.values(x.myG)){const mn=+u.min,mx=+u.max,st=+u.step;
+    if(!(Number.isFinite(mn)&&Number.isFinite(mx)&&mx>mn&&st>0&&(mx-mn)/st<=2000)){u.min=0;u.max=40;u.step=1;u.start="10"}}
+  for(const u of Object.values(x.myM))for(const f of ["tmin","tmax"])if(u[f]!=null&&!(typeof u[f]==="number"&&u[f]>=80&&u[f]<=100))delete u[f];
+  if(x.drink!=null&&!hasKey(STYLES,x.drink))x.drink="espresso";
+  if(x.lang!=null&&!["en","pt","nl"].includes(x.lang))x.lang=null;
+  if(x.units!=null&&x.units!=="C"&&x.units!=="F")x.units="C";
+  if(x.mode!=null&&x.mode!=="simple"&&x.mode!=="pro")x.mode="simple";
+  if(x.grinder!=null&&!(hasKey(GRINDERS,x.grinder)||hasKey(x.myG,x.grinder)))x.grinder="custom";
+  if(x.machine!=null&&!(hasKey(MACHINES,x.machine)||hasKey(x.myM,x.machine)))x.machine="custom";
+  if(x.dose!=null&&!(typeof x.dose==="number"&&x.dose>0&&x.dose<200))x.dose=18;
+  return x}
+function saneShots(a){if(!Array.isArray(a))return [];
+  return a.filter(v=>{if(!isObj(v)||!(typeof v.id==="number"||typeof v.id==="string"))return false;
+    if(typeof v.at==="number"&&Number.isFinite(v.at))v.at=new Date(v.at).toISOString().slice(0,16);
+    if(typeof v.at!=="string"||!v.at)return false;
+    if(v.style!=null&&!hasKey(STYLES,v.style))v.style="two";
+    if(v.bean!=null&&typeof v.bean!=="string"&&typeof v.bean!=="number")v.bean=null;
+    for(const k of ["grind","notes"])if(v[k]!=null&&typeof v[k]!=="string")v[k]=txt(v[k]);
+    for(const k of ["dose","yield","time","temp","taste"])if(v[k]!=null&&typeof v[k]!=="number"&&typeof v[k]!=="string")v[k]=null;
+    if(v.flavours!=null)v.flavours=Array.isArray(v.flavours)?v.flavours.map(txt).filter(Boolean):[];
+    return true})}
+function saneBeans(a){if(!Array.isArray(a))return null;
+  return a.filter(v=>{if(!isObj(v)||!(typeof v.id==="number"||typeof v.id==="string"))return false;
+    for(const k of ["src","fits"])if(v[k]!=null&&!Array.isArray(v[k]))delete v[k];
+    for(const k of ["name","roaster","notes","blend","roast","special","roastDate"])if(v[k]!=null&&typeof v[k]!=="string")v[k]=txt(v[k]);
+    if(typeof v.name!=="string")v.name="";if(typeof v.roast!=="string"||!v.roast)v.roast="medium";
+    if(v.robusta!=null&&!(typeof v.robusta==="number"&&v.robusta>=0&&v.robusta<=100))v.robusta=null;
+    for(const k of ["startTemp","rating","intensity"])if(v[k]!=null&&!(typeof v[k]==="number"&&Number.isFinite(v[k])))delete v[k];
+    return true})}
 // waits for the sync library (it is loaded with defer)
 
 const $=id=>document.getElementById(id);
@@ -629,6 +669,7 @@ const hadShots=(()=>{try{return (JSON.parse(localStorage.getItem("shots"))||[]).
 let firstRun=false;
 let setup=(()=>{try{const v=JSON.parse(localStorage.getItem("setup"));if(v&&typeof v==="object")return scrub(v)}catch{}firstRun=!hadShots;
   return hadShots?{grinder:"sette270",machine:"h10a",drink:"two",dose:17.5,done:true,cg:{},cm:{},sec:{}}:{grinder:"custom",machine:"custom",drink:"espresso",dose:18,done:false,cg:{},cm:{},sec:{}}})();
+saneSetup(setup);
 setup.drink=setup.drink||(hadShots?"two":"espresso");setup.dose=setup.dose||(hadShots?17.5:18);
 setup.cg=setup.cg||{};setup.cm=setup.cm||{};setup.sec=setup.sec||{};setup.myG=setup.myG||{};setup.myM=setup.myM||{};
 setup.units=setup.units||"C";if(!setup.langSet)setup.lang=null;setup.lang=setup.lang||(()=>{try{for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""])){const c=String(l).slice(0,2).toLowerCase();if(c==="pt"||c==="nl"||c==="en")return c}}catch(e){}return "en"})();
@@ -636,8 +677,8 @@ const fmtT=c=>c==null?"":setup.units==="F"?`${Math.round(c*9/5+32)} °F`:`${c} �
 const fmtR=(a,b)=>setup.units==="F"?`${Math.round(a*9/5+32)}–${Math.round(b*9/5+32)} °F`:`${a}–${b} °C`;
 const saveSetup=()=>{scrub(setup);try{localStorage.setItem("setup",JSON.stringify(setup))}catch{}if(typeof loading!=="undefined"&&!loading)setupRev=Date.now();syncSoon()};
 function byBrand(obj){const g0=new Map();for(const [k,v] of Object.entries(obj)){const b=v.brand||"Other";if(!g0.has(b))g0.set(b,[]);g0.get(b).push([k,v])}const oth=b=>/^Other\b/.test(b),g=new Map([...g0].sort((a,b)=>oth(a[0])-oth(b[0])||a[0].localeCompare(b[0],"en",{sensitivity:"base"})));const nm=(b,v)=>v.name.startsWith(b+" ")?v.name.slice(b.length+1):b.includes(" / ")&&v.name.startsWith(b.split(" / ")[0]+" ")?v.name.slice(b.split(" / ")[0].length+1):v.name;return [...g].map(([b,xs])=>`<optgroup label="${escH(b)}">${xs.map(([k,v])=>`<option value="${escH(k)}" data-full="${escH(v.name)}"${v.aka?` data-alias="${escH(v.aka)}"`:""}>${escH(nm(b,v))}</option>`).join("")}</optgroup>`).join("")}
-function G(id=setup.grinder){const base=GRINDERS[id]||mineG(id)||GRINDERS.custom,g={...base,...(id==="custom"?setup.cg:{}),id};const ls=setup.secManual?.[id]?null:learnedSec(id);if(ls){g.sec=ls.sec;g.learned=ls.n}else if(setup.sec[id])g.sec=setup.sec[id];return g}
-function M(id=setup.machine){const base=MACHINES[id]||mineM(id)||MACHINES.custom;return {...base,...(id==="custom"?setup.cm:{}),id}}
+function G(id=setup.grinder){const base=(hasKey(GRINDERS,id)&&GRINDERS[id])||mineG(id)||GRINDERS.custom,g={...base,...(id==="custom"?setup.cg:{}),id};const ls=setup.secManual?.[id]?null:learnedSec(id);if(ls){g.sec=ls.sec;g.learned=ls.n}else if(setup.sec[id])g.sec=setup.sec[id];return g}
+function M(id=setup.machine){const base=(hasKey(MACHINES,id)&&MACHINES[id])||mineM(id)||MACHINES.custom;return {...base,...(id==="custom"?setup.cm:{}),id}}
 function EM(styleKey,machineId){const m=M(machineId),st=STYLES[styleKey];return isBrew(st)?{...m,temp:true,tmin:85,tmax:96,pre:false,pressurized:false,short:"kettle",name:"kettle",kind:"kettle"}:m}
 const L=g=>g.type==="mm"?g.letters.length:1;
 const maxIdx=g=>g.type==="mm"?(g.max-g.min+1)*L(g)-1:Math.round((g.max-g.min)/g.step);
@@ -880,10 +921,10 @@ function beanInfo(id){const b=beans.find(x=>x.id==id)||groundById(id)||LIBRARY.f
 const LIBRARY=BRANDS.flatMap(B=>B.bags.map(b=>({...b,roaster:B.brand==="Generic profiles"?"":B.brand,startTemp:b.startTemp??T0[b.roast]??92,src:b.src||B.src})));
 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let beans=scrub(store.get("beans",null))||[{id:"mybeans",roaster:"",name:"My beans",roast:"medium",robusta:null,startTemp:92}];
+let beans=saneBeans(scrub(store.get("beans",null)))||[{id:"mybeans",roaster:"",name:"My beans",roast:"medium",robusta:null,startTemp:92}];
 if(!beans.length)beans.push({id:"mybeans",roaster:"",name:"My beans",roast:"medium",robusta:null,startTemp:92});
 beans.forEach(b=>{const p=LIBRARY.find(x=>x.id===b.id);if(p)Object.assign(b,p,{id:b.id})}); // refresh library facts
-let shots=scrub(store.get("shots",[])).filter(s=>s&&!s.example);
+let shots=saneShots(scrub(store.get("shots",[]))).filter(s=>!s.example);
 shots.forEach(s=>{if(!s.style)s.style="two";if(s.temp==null&&!s.machine)s.temp=92;});
 // Ask the browser to keep this device's data (Safari and others may otherwise clear site data that
 // hasn't been used for a while). Asked once, after the first real save, so it never pops up on first open.
@@ -1411,7 +1452,7 @@ const PATH=[
  ["Prep the puck","Try WDT and a level tamp, and see if the shot gets more even.","channel2",()=>false],
  ["Fine-tune with temperature","Change the temperature by 1 °C once timing is right.","temp",()=>new Set(shots.filter(s=>s.temp!=null).map(s=>s.temp)).size>=2],
  ["Steam milk","Make a flat white or cappuccino with silky microfoam.","milk",()=>false]];
-let pathDone=(()=>{try{return scrub(JSON.parse(localStorage.getItem("path")))||{}}catch{return {}}})();
+let pathDone=(()=>{try{const v=scrub(JSON.parse(localStorage.getItem("path")));return isObj(v)?v:{}}catch{return {}}})();
 function renderPath(){let n=0;$("path").innerHTML=PATH.map(([t,d,lesson,auto],i)=>{const done=pathDone[i]||auto();if(done)n++;
   return `<li class="${done?"done":""}"><span class="n">${done?"✓":i+1}</span><div style="min-width:0"><b>${t}</b><p>${d}</p></div><div class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="ghost" data-lesson="${lesson}">Lesson</button>${auto()?"":`<button type="button" class="${done?"ghost":""}" data-tick="${i}" aria-pressed="${!!pathDone[i]}">${pathDone[i]?"Undo":"Done"}</button>`}</div></li>`}).join("");
   $("pathCount").textContent=`${n} of ${PATH.length}`;requestAnimationFrame(()=>$("pathBar").style.width=n/PATH.length*100+"%")}
@@ -1459,10 +1500,11 @@ $("backupBtn").onclick=async()=>{const txt=JSON.stringify({app:"bica-lab",v:1,at
 let pending=null;
 function checkBackup(txt){let d;try{d=scrub(JSON.parse(txt))}catch{toast("That isn't a Café Lab backup. Copy the whole text and try again.");return}
   if(!d||d.app!=="bica-lab"||!Array.isArray(d.shots)||!Array.isArray(d.beans)){toast("That isn't a Café Lab backup. Copy the whole text and try again.");return}
+  d.shots=saneShots(d.shots);d.beans=saneBeans(d.beans)||[];if(!isObj(d.setup))d.setup=null;if(typeof d.at!=="string"&&typeof d.at!=="number")d.at="";
   pending=d;const c=$("restoreConfirm");c.hidden=false;
   c.innerHTML=`<b>Replace what's on this device?</b><p>This device has ${shots.length} shots and ${beans.length} bags. The backup from ${new Date(d.at).toLocaleDateString()} has ${d.shots.length} shots and ${d.beans.length} bags.</p><div class="row"><button type="button" id="restoreYes">Replace with backup</button><button type="button" class="ghost" id="restoreNo">Cancel</button></div>`;
   $("restoreNo").onclick=()=>{pending=null;c.hidden=true};
-  $("restoreYes").onclick=()=>{shots=pending.shots;beans=pending.beans.length?pending.beans:beans;if(pending.setup)setup=Object.assign(setup,pending.setup);pending=null;c.hidden=true;save();saveSetup();fillBeans();refreshSetup();renderHist();toast("Backup restored")}}
+  $("restoreYes").onclick=()=>{shots=pending.shots;beans=pending.beans.length?pending.beans:beans;if(pending.setup){setup=Object.assign(setup,pending.setup);saneSetup(setup)}pending=null;c.hidden=true;save();saveSetup();fillBeans();refreshSetup();renderHist();toast("Backup restored")}}
 $("restoreFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>checkBackup(r.result);r.readAsText(f);e.target.value=""};
 $("restorePaste").onclick=()=>checkBackup($("restoreText").value);
 
@@ -1510,7 +1552,7 @@ const eqSrc=k=>k==="suGrinder"?GRINDERS:MACHINES;
 const eqFamOf=(sel,id)=>{const fam=(eqSrc(sel)[id]||{}).fam;return EQFAM[sel].find(f=>f[2].includes(id))||(fam&&EQFAM[sel].find(f=>f[0]===fam))||EQFAM[sel][0]};
 const eqFamIds=(k,f)=>{const src=eqSrc(k);return [...f[2].filter(id=>src[id]),...Object.keys(src).filter(id=>src[id].fam===f[0]&&!f[2].includes(id)).sort((a,b)=>src[a].name.localeCompare(src[b].name))]};
 function eqArtUpd(){["suGrinder","suMachine"].forEach(k=>{const sel=$(k),f=eqFamOf(k,sel.value),src=k==="suGrinder"?GRINDERS:MACHINES;
-  $(k+"Art").innerHTML=`${EQART[f[0]]()}<div><b>${(src[sel.value]||{}).name||""}</b><span class="hint">${f[1]}</span></div>`;
+  $(k+"Art").innerHTML=`${EQART[f[0]]()}<div><b>${escH((hasKey(src,sel.value)&&src[sel.value].name)||"")}</b><span class="hint">${f[1]}</span></div>`;
   const grid=document.querySelector(`.shapeGrid[data-for="${k}"]`);if(!grid.dataset.done){grid.innerHTML=EQFAM[k].map(x=>`<button type="button" class="shapeTile" data-fam="${x[0]}">${EQART[x[0]]()}<span>${x[1]}</span></button>`).join("");grid.dataset.done=1}})}
 document.addEventListener("click",e=>{const t=e.target.closest(".shapeTile");if(t){const k=t.parentElement.dataset.for,f=EQFAM[k].find(x=>x[0]===t.dataset.fam),src=k==="suGrinder"?GRINDERS:MACHINES;
   t.parentElement.querySelectorAll(".shapeTile").forEach(b=>b.setAttribute("aria-pressed",b===t));
@@ -1870,6 +1912,8 @@ Object.assign(NL,{"100% arabica from Brazil.": "100% arabica uit Brazilië.", "1
 
 // one translator for every language
 const LANGS={pt:{D:PT,RX:PT_RX,T:PT_T,Q:ptQ,html:"pt-PT"},nl:{D:NL,RX:NL_RX,T:NL_T,Q:nlQ,html:"nl"}};
+// no prototype: a bean or note called "valueOf" or "constructor" must look up nothing
+for(const d of [PT,NL,PT_T,NL_T,PT_MORE,NL_MORE,LANGS])Object.setPrototypeOf(d,null);
 trText=function(t){const L=LANGS[setup.lang];if(!L)return null;const k=t.trim();if(!k)return null;if(L.D[k])return t.replace(k,L.D[k]);for(const [r,f] of L.RX)if(r.test(k))return t.replace(k,k.replace(r,f));if(!/\d/.test(k))return null;const qs=[];const tpl=k.replace(Q_RX,q=>{qs.push(q);return "{}"});const tr=L.T[tpl];if(!tr)return null;let i=0;return t.replace(k,tr.replace(/\{\}/g,()=>L.Q(qs[i++])))};
 
 new MutationObserver(ms=>{if(!LANGS[setup.lang])return;for(const m of ms){if(m.type==="characterData")trOne(m.target);else m.addedNodes.forEach(n=>n.nodeType===3?trOne(n):n.nodeType===1&&trTree(n))}}).observe(document.body,{childList:true,subtree:true,characterData:true});
@@ -2180,7 +2224,8 @@ function stampLocal(){const now=Date.now();
   for(const id of [...known.shots])if(!shots.some(s=>s.id==id)){gone.shots[id]=now;known.shots.delete(id)}}
 function learnKnown(){known.shots=new Set(shots.map(s=>s.id));known.beans=new Map(beans.map(b=>[b.id,beanKey(b)]))}
 // fold a remote copy into local state; returns true if anything visible changed
-function mergeIn(r){scrub(r);let changed=false;const rg=r.gone||{};
+function mergeIn(r){scrub(r);if(!isObj(r))return false;r.shots=saneShots(r.shots);r.beans=saneBeans(r.beans)||[];if(!isObj(r.setup))r.setup=null;if(!isObj(r.path))r.path=null;if(!isObj(r.gone))r.gone={};
+  let changed=false;const rg=r.gone;for(const t of ["shots","beans"])if(!isObj(rg[t]))rg[t]={};
   for(const t of ["shots","beans"])for(const [id,ts] of Object.entries(rg[t]||{}))if(!(gone[t][id]>=ts))gone[t][id]=ts;
   const alive=(x,t)=>!(gone[t][x.id]>((t==="shots"?x._t:x.upd)||0));
   const sMap=new Map(shots.map(s=>[String(s.id),s]));
@@ -2190,7 +2235,7 @@ function mergeIn(r){scrub(r);let changed=false;const rg=r.gone||{};
   const bMap=new Map(beans.map(b=>[String(b.id),b]));
   for(const b of r.beans||[]){const mine=bMap.get(String(b.id));if(!mine){if(alive(b,"beans")){bMap.set(String(b.id),b);changed=true}}else if((b.upd||0)>(mine.upd||0)){bMap.set(String(b.id),b);changed=true}}
   let nb=[...bMap.values()].filter(b=>{const ok=alive(b,"beans");if(!ok)changed=true;return ok});if(!nb.length)nb=beans;beans=nb;
-  if((r.setupRev||0)>setupRev&&r.setup){const mode=setup.mode;setup=Object.assign(setup,r.setup);for(const k of ["cg","cm","sec","simple","myG","myM"])setup[k]=setup[k]||{};setupRev=r.setupRev;changed=true;if(mode!==setup.mode)changed="mode"}
+  if((r.setupRev||0)>setupRev&&r.setup){const mode=setup.mode;setup=Object.assign(setup,r.setup);saneSetup(setup);setupRev=r.setupRev;changed=true;if(mode!==setup.mode)changed="mode"}
   if((r.pathRev||0)>pathRev&&r.path){pathDone=r.path;pathRev=r.pathRev;changed=changed||true}
   learnKnown();return changed}
 function persistLocal(){try{localStorage.setItem("setup",JSON.stringify(setup));localStorage.setItem("path",JSON.stringify(pathDone))}catch{}store.set("beans",beans);store.set("shots",shots)}
@@ -2213,12 +2258,13 @@ window.addEventListener("online",()=>{if(DB&&who){dirty=true;clearTimeout(syncT)
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&dirty){clearTimeout(syncT);doSync()}});
 function setWhoState(st){$("whoBtn").dataset.state=st}
 function updateWhoBtn(){$("whoName").textContent=who?(whoName.split("@")[0]||"Account"):"Sign in";$("whoBtn").setAttribute("aria-label",who?`Signed in as ${whoName}. Account and sync`:"Account and sync")}
-function applyState(d){scrub(d);loading=true;
+function applyState(d){scrub(d);if(!isObj(d))d={};if(!isObj(d.setup))d.setup={};loading=true;
   setup=Object.assign({grinder:"custom",machine:"custom",drink:"espresso",dose:18,done:false,mode:"simple",units:"C",lang:"en"},d.setup||{});
-  for(const k of ["cg","cm","sec","simple","myG","myM"])setup[k]=setup[k]||{};
-  beans=(d.beans&&d.beans.length)?d.beans:[{id:"mybeans",roaster:"",name:"My beans",roast:"medium",robusta:null,startTemp:92}];
-  shots=Array.isArray(d.shots)?d.shots:[];pathDone=d.path||{};
-  gone={shots:{...(d.gone?.shots||{})},beans:{...(d.gone?.beans||{})}};setupRev=d.setupRev||0;pathRev=d.pathRev||0;learnKnown();
+  saneSetup(setup);
+  {const sb=saneBeans(d.beans);d.beans=sb&&sb.length?sb:null}
+  beans=d.beans?d.beans:[{id:"mybeans",roaster:"",name:"My beans",roast:"medium",robusta:null,startTemp:92}];
+  shots=saneShots(d.shots);pathDone=isObj(d.path)?d.path:{};
+  gone={shots:{...(isObj(d.gone?.shots)?d.gone.shots:{})},beans:{...(isObj(d.gone?.beans)?d.gone.beans:{})}};setupRev=d.setupRev||0;pathRev=d.pathRev||0;learnKnown();
   persistLocal();sm=null;fillBeans();{const last=shots[shots.length-1];if(last&&beans.some(b=>b.id==last.bean))$("bean").value=last.bean}
   applyDefaults();refreshSetup();setMode(setup.mode);applyLang();loading=false}
 // ----- account screens -----
@@ -2308,11 +2354,21 @@ function downloadData(){const data={app:"bica-lab",v:1,at:new Date().toISOString
 $("whoBtn").onclick=openWho;$("closeWho").onclick=()=>$("whoDlg").close();
 if($("backupFile"))$("backupFile").onclick=downloadData;
 if($("eraseDevice"))$("eraseDevice").onclick=async()=>{if(!confirm(trText?.("Erase every shot, bag and setting saved on this device? This can't be undone. Data synced to your account isn't touched.")||"Erase every shot, bag and setting saved on this device? This can't be undone. Data synced to your account isn't touched."))return;
-  // only Café Lab's own data: Café Lab Business may share this web address
-  try{await DB?.signOut()}catch{}
+  // Only Café Lab's own data: Café Lab Business may share this web address (its keys start with cafeWork, clb or
+  // cafeLabBusiness, and its Firebase app is named "clb"). Every step is awaited, so nothing is left when the page reloads.
+  $("eraseDevice").disabled=true;
+  const done=p=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
+  const delDB=n=>new Promise(r=>{try{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>r()}catch{r()}});
+  await done(window.cafeSync?.wipeLocal?.());   // signs out, stops Firestore, clears its offline cache
   try{for(const k of Object.keys(localStorage))if(!/^(cafeWork|clb|cafeLabBusiness)/.test(k))localStorage.removeItem(k)}catch{}
-  try{for(const k of await caches.keys())if(k.startsWith("bica-"))await caches.delete(k)}catch{}
-  try{const dbs=await indexedDB.databases?.();for(const d of dbs||[])if(d.name&&d.name.includes("[DEFAULT]"))indexedDB.deleteDatabase(d.name)}catch{}
+  await done((async()=>{for(const k of await caches.keys())if(k.startsWith("bica-"))await caches.delete(k)})());
+  await done((async()=>{const dbs=await indexedDB.databases?.();for(const d of dbs||[])if(d.name&&d.name.startsWith("firestore/[DEFAULT]/"))await delDB(d.name)})());
+  // the shared sign-in store keeps one entry per Firebase app: remove Café Lab's ([DEFAULT]) and leave Business's
+  await done(new Promise(r=>{try{const o=indexedDB.open("firebaseLocalStorageDb");o.onerror=()=>r();o.onupgradeneeded=()=>{o.transaction.abort();r()};
+    o.onsuccess=()=>{const db=o.result;try{const t=db.transaction("firebaseLocalStorage","readwrite"),st=t.objectStore("firebaseLocalStorage");
+      st.openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return;if(String(c.key).endsWith(":[DEFAULT]"))c.delete();c.continue()};
+      t.oncomplete=t.onerror=t.onabort=()=>{db.close();r()}}catch{db.close();r()}}}catch{r()}}));
+  try{for(const k of Object.keys(localStorage))if(!/^(cafeWork|clb|cafeLabBusiness)/.test(k))localStorage.removeItem(k)}catch{}
   location.reload()};
 updateWhoBtn();learnKnown();
 (async()=>{
@@ -2330,3 +2386,4 @@ updateWhoBtn();learnKnown();
     else{dirty=true;doSync()}
     listen()}
   catch{setWhoState("local");try{if(DB)listen()}catch{}}})();
+window.cafeLabReady=true; // rescue.js: the app started

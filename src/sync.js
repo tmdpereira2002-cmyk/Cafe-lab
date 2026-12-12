@@ -9,7 +9,7 @@ import {
 } from "firebase/auth";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache,
-  connectFirestoreEmulator, doc, getDoc, setDoc, deleteDoc, onSnapshot
+  connectFirestoreEmulator, doc, getDoc, setDoc, deleteDoc, onSnapshot, terminate, clearIndexedDbPersistence
 } from "firebase/firestore";
 
 const cfg = window.BICA_FIREBASE;
@@ -54,6 +54,14 @@ window.cafeSync = {
   async signIn(email, password) { await need(); return toUser((await signInWithEmailAndPassword(auth, email, password)).user); },
   async resetPassword(email) { await need(); await sendPasswordResetEmail(auth, email); },
   async signOut() { if (auth) await signOut(auth); },
+  // "Erase this device": sign out, stop Firestore and delete its offline copy (this app's only).
+  async wipeLocal() {
+    if (!ready) return;
+    try { await ready; } catch { /* not started */ }
+    try { if (auth) await signOut(auth); } catch { /* already out */ }
+    try { if (db) { await terminate(db); await clearIndexedDbPersistence(db); } } catch { /* page reload clears the rest */ }
+    db = null; auth = null; ready = null;
+  },
   // deletes the synced data first, then the login itself
   async deleteAccount(password) {
     await need();

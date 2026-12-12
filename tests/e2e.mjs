@@ -23,20 +23,28 @@ await new Promise(r => setTimeout(r, 800));
 const URL0 = "http://127.0.0.1:8765/index.html";
 const PAYLOAD = `"'><img src=x onerror="window.__pwned=(window.__pwned||0)+1">`;
 
-const problems = [];
-async function device(name, seed) {
+const problems = [], open = [];
+async function device(name, seed, prep) {
   const ctx = await engine.launchPersistentContext("", { serviceWorkers: "block", ...(BROWSER === "webkit" ? PHONE : {}) });
+  open.push(ctx);
+  if (prep) await prep(ctx);
   await ctx.addInitScript(s => {
     window.__csp = [];
     document.addEventListener("securitypolicyviolation", e => window.__csp.push(e.violatedDirective + " " + e.blockedURI));
-    if (!localStorage.getItem("__seeded")) {
-      localStorage.setItem("__seeded", "1");
+    // seed once per tab (sessionStorage survives reloads, and "Erase this device" doesn't touch it)
+    if (!sessionStorage.getItem("__seeded")) {
+      sessionStorage.setItem("__seeded", "1");
       localStorage.setItem("tourDone", "1");
       for (const [k, v] of Object.entries(s || {})) localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
     }
   }, seed);
   const page = await ctx.newPage();
-  page.on("pageerror", e => problems.push(`${name} pageerror: ${e.message}`));
+  page.on("pageerror", e => {
+    if (/test crash/.test(e.message)) return; // step 9 breaks app.js on purpose
+    // Safari reports the open sync connection that a reload cuts off as "... due to access control checks"
+    if (page.__reloading && /Firestore\/(Listen|Write)\/channel.*due to access control checks/.test(e.message)) return;
+    problems.push(`${name} pageerror: ${e.message}`);
+  });
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource|ERR_|WebChannel|Firestore \(/.test(m.text())) problems.push(`${name} console: ${m.text()}`); });
   const requests = [];
   page.on("request", r => requests.push(r.url()));
@@ -53,6 +61,55 @@ const evil = {
   beans: [{ id: "b1", roaster: PAYLOAD, name: PAYLOAD, roast: "medium", notes: PAYLOAD, blend: PAYLOAD, robusta: null, startTemp: 92, src: [["evil", "javascript:window.__pwned=99"], ["ok", "https://example.com/coffee"]] }],
   shots: [{ id: 1, at: "2026-12-10T08:00", bean: "b1", style: "espresso", dose: PAYLOAD, yield: 36, time: PAYLOAD, temp: 93, grind: PAYLOAD, taste: 0, notes: PAYLOAD }]
 };
+// Valid JSON with the wrong types and names that clash with built-in object properties. Earlier versions crashed
+// on every launch with data like this, from a backup file, from sync or from storage.
+const damagedSetup = { ...setup, drink: "constructor", lang: "pt", grinder: "__proto__", machine: "constructor", mode: "constructor", units: "toString", cg: [], sec: "x", dose: 1e308, myG: "x", myM: [1] };
+const damaged = {
+  setup: damagedSetup,
+  beans: [null, "x", { id: "b1", name: "valueOf", roaster: 5, src: "see website", fits: "abc", robusta: null, startTemp: 92 }, { id: {} }],
+  shots: [{ id: 1, at: 12345, bean: { x: 1 }, style: "constructor", dose: 18, yield: 36, time: 28, temp: 93, grind: {}, taste: 0 }, { id: {}, at: {} }, "x", null],
+  path: "x"
+};
+const reload = async (page, ms) => { page.__reloading = true; await page.reload(); await page.waitForTimeout(ms); page.__reloading = false; };
+const appWorks = async (page, label) => {
+  const r = await page.evaluate(() => {
+    const bad = [];
+    if (window.cafeLabReady !== true) bad.push("did not finish starting");
+    if (document.getElementById("rescue")) bad.push("rescue screen shown");
+    for (const t of ["hist", "dial", "log", "journal"]) { try { show(t) } catch (e) { bad.push(t + ": " + e.message) } }
+    try { show("log") } catch (e) {}
+    return bad;
+  });
+  assert.deepEqual(r, [], `${label}: the app works`);
+};
+// Reads every IndexedDB database the page can see: names, sign-in keys, and whether any store holds the marker text.
+const scanIDB = page => page.evaluate(async marker => {
+  const out = { dbs: [], hits: [], authKeys: [] };
+  for (const d of (await indexedDB.databases?.()) || []) {
+    out.dbs.push(d.name);
+    await new Promise(res => {
+      const rq = indexedDB.open(d.name);
+      rq.onerror = () => res();
+      rq.onupgradeneeded = () => { rq.transaction.abort(); res(); };
+      rq.onsuccess = () => {
+        const db = rq.result, stores = [...db.objectStoreNames]; let n = stores.length;
+        const end = () => { clearTimeout(t); db.close(); res(); };
+        const t = setTimeout(end, 3000);
+        if (!n) return end();
+        for (const s of stores) {
+          const g = db.transaction(s).objectStore(s).getAll();
+          g.onsuccess = () => {
+            if (JSON.stringify(g.result).includes(marker)) out.hits.push(d.name + " / " + s);
+            if (d.name === "firebaseLocalStorageDb") out.authKeys.push(...g.result.map(x => x.fbase_key));
+            if (--n === 0) end();
+          };
+          g.onerror = () => { if (--n === 0) end(); };
+        }
+      };
+    });
+  }
+  return out;
+}, "MARKER-4242");
 try {
   // 1. A device with hostile data stored locally: nothing executes, nothing is sent anywhere
   const A = await device("A", evil);
@@ -101,11 +158,34 @@ try {
   console.log("✔ second device signs in and gets the data; wrong password is refused");
 
   // 4. Live sync B -> A
-  await B.page.evaluate(() => { shots.push({ id: Date.now(), at: "2026-12-11T09:00", bean: "b1", style: "espresso", dose: 18, yield: 38, time: 28, temp: 93, grind: "12", taste: 0 }); save(); });
+  await B.page.evaluate(() => { shots.push({ id: Date.now(), at: "2026-12-11T09:00", bean: "b1", style: "espresso", dose: 18, yield: 38, time: 28, temp: 93, grind: "12", taste: 0, notes: "MARKER-4242" }); save(); });
   await A.page.waitForFunction(() => JSON.parse(localStorage.getItem("shots") || "[]").length === 2, null, { timeout: 15000 });
   console.log("✔ a shot logged on B appears on A");
 
-  // 5. Account screen, download, then delete the account from A
+  // 5. "Erase this device" on B removes everything Café Lab keeps there (storage, offline sync copy, sign-in),
+  //    and leaves Café Lab Business's data alone (both apps can share one web address)
+  await B.page.waitForTimeout(1500);
+  const before = await scanIDB(B.page);
+  assert.ok(before.hits.length > 0, "the offline sync copy holds the shot before erasing");
+  assert.ok(before.authKeys.some(k => String(k).endsWith(":[DEFAULT]")), "B is signed in before erasing");
+  await B.page.evaluate(() => new Promise(r => {
+    localStorage.setItem("cafeWorkTest", "keep");
+    const o = indexedDB.open("firebaseLocalStorageDb");
+    o.onsuccess = () => { const t = o.result.transaction("firebaseLocalStorage", "readwrite"); t.objectStore("firebaseLocalStorage").put({ fbase_key: "firebase:authUser:demo-key:clb", value: { uid: "business" } }); t.oncomplete = () => { o.result.close(); r(); }; };
+  }));
+  B.page.once("dialog", d => d.accept());
+  await Promise.all([B.page.waitForEvent("load", { timeout: 30000 }), B.page.evaluate(() => document.getElementById("eraseDevice").click())]);
+  await B.page.waitForTimeout(1500);
+  const after = await scanIDB(B.page);
+  assert.deepEqual(after.hits, [], "no shot data left in any database");
+  assert.ok(!after.dbs.some(n => String(n).startsWith("firestore/[DEFAULT]/")), "the offline sync copy is deleted");
+  assert.ok(!after.authKeys.some(k => String(k).endsWith(":[DEFAULT]")), "Café Lab's sign-in is removed");
+  assert.ok(after.authKeys.includes("firebase:authUser:demo-key:clb"), "Café Lab Business's sign-in is kept");
+  assert.deepEqual(await B.page.evaluate(() => [localStorage.getItem("cafeWorkTest"), localStorage.getItem("acctUid"), JSON.parse(localStorage.getItem("shots") || "[]").length]), ["keep", null, 0]);
+  await appWorks(B.page, "after erasing");
+  console.log("✔ erasing a device removes all its Café Lab data, offline copy and sign-in, and keeps Business data");
+
+  // 6. Account screen, download, then delete the account from A
   await A.page.click("#whoBtn");
   const [dl] = await Promise.all([A.page.waitForEvent("download"), A.page.click("#acctDownload")]);
   const exported = JSON.parse(readFileSync(await dl.path(), "utf8"));
@@ -121,7 +201,7 @@ try {
   assert.equal(await A.page.evaluate(() => JSON.parse(localStorage.getItem("shots")).length), 2, "device keeps its copy");
   console.log("✔ export works; account deletion removes the data and the login, device keeps its copy");
 
-  // 6. A device from the name-only era is moved over and its anonymous login removed
+  // 7. A device from the name-only era is moved over and its anonymous login removed
   const C = await device("C", { setup, who: "ana", whoName: "Ana" });
   await C.page.waitForTimeout(1500);
   assert.equal(await C.page.evaluate(() => localStorage.getItem("who")), null);
@@ -129,16 +209,66 @@ try {
   assert.match(await C.page.textContent("#whoBody"), /Signing in with just a name has ended/);
   console.log("✔ old name-only devices see the move notice");
 
-  // 7. Content Security Policy: no violations anywhere
-  for (const [n, d] of [["A", A], ["B", B], ["C", C]]) {
+  // 8. Damaged data in storage, in a backup file and in the synced copy can't stop the app
+  const D = await device("D", damaged);
+  await appWorks(D.page, "damaged local data");
+  await reload(D.page, 1200);
+  await appWorks(D.page, "damaged local data, reopened");
+  const bad = join(dir, "damaged-backup.json");
+  writeFileSync(bad, JSON.stringify({ app: "bica-lab", v: 1, at: 5, setup: { drink: "toString", lang: "constructor", myG: [1] },
+    shots: [{ id: 7, at: {}, bean: "b1", style: "constructor", dose: 18, yield: 36, time: 28, temp: 93, grind: "12", taste: 0 }],
+    beans: [{ id: "b1", roaster: "R", name: "hasOwnProperty", roast: "medium", src: "see website", robusta: null, startTemp: 92 }, null] }));
+  await D.page.evaluate(() => show("hist"));
+  await D.page.setInputFiles("#restoreFile", bad);
+  await D.page.waitForTimeout(400);
+  await D.page.click("#restoreYes");
+  await D.page.waitForTimeout(500);
+  await reload(D.page, 1200);
+  await appWorks(D.page, "after restoring a damaged backup");
+  const su = await (await fetch("http://127.0.0.1:9299/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: "damaged@example.com", password: "a long enough password", returnSecureToken: true }) })).json();
+  const json = JSON.stringify({ setup: { drink: "toString", lang: "nl", grinder: "constructor", myG: "x", myM: [1], cg: "x" }, setupRev: 1, beans: { a: 1 }, shots: { a: 1 }, path: [true], gone: "x", dev: "x", updatedAt: "2026-12-12T00:00:00.000Z" });
+  const put = await fetch(`http://127.0.0.1:8282/v1/projects/demo-cafelab/databases/(default)/documents/users/${su.localId}`, { method: "PATCH", headers: { Authorization: "Bearer owner", "content-type": "application/json" },
+    body: JSON.stringify({ fields: { v: { integerValue: "1" }, name: { stringValue: "" }, updatedAt: { stringValue: "2026-12-12T00:00:00.000Z" }, json: { stringValue: json } } }) });
+  assert.equal(put.status, 200);
+  const E = await device("E", { setup });
+  await E.page.click("#whoBtn");
+  await E.page.click("#acctIn");
+  await E.page.fill("#acctEmail", "damaged@example.com");
+  await E.page.fill("#acctPw", "a long enough password");
+  await E.page.click("#acctGo");
+  await E.page.waitForFunction(() => localStorage.getItem("acctUid"), null, { timeout: 15000 });
+  await E.page.waitForTimeout(2500);
+  await E.page.evaluate(() => { try { $("whoDlg").close() } catch (e) {} });
+  await appWorks(E.page, "damaged synced data");
+  await reload(E.page, 2500);
+  await appWorks(E.page, "damaged synced data, reopened");
+  console.log("✔ damaged data from storage, a backup file or sync can't stop the app");
+
+  // 9. If the app ever fails to start anyway, the rescue screen lets people save their data and start fresh
+  const F = await device("F", { setup, shots: [{ id: 1, at: "2026-12-10T08:00", bean: "b1", style: "espresso", dose: 18, yield: 36, time: 28, temp: 93, grind: "12", taste: 0 }], cafeWorkTest: "keep" },
+    ctx => ctx.route("**/app.js", r => r.fulfill({ contentType: "text/javascript", body: "throw new Error('test crash')" })));
+  await F.page.waitForSelector("#rescue", { timeout: 5000 });
+  const [rdl] = await Promise.all([F.page.waitForEvent("download"), F.page.click("#rescue button >> nth=0")]);
+  const rescued = JSON.parse(readFileSync(await rdl.path(), "utf8"));
+  assert.equal(rescued.app, "bica-lab-rescue");
+  assert.equal(JSON.parse(rescued.localStorage.shots).length, 1, "the saved copy has the shots");
+  assert.equal(rescued.localStorage.cafeWorkTest, undefined, "the saved copy leaves out Business data");
+  F.page.once("dialog", d => d.accept());
+  await Promise.all([F.page.waitForEvent("load", { timeout: 15000 }), F.page.click("#rescue button >> nth=1")]);
+  await F.page.waitForTimeout(800);
+  assert.deepEqual(await F.page.evaluate(() => [localStorage.getItem("shots"), localStorage.getItem("cafeWorkTest")]), [null, "keep"], "start fresh clears Café Lab data only");
+  console.log("✔ the rescue screen saves a copy of the data and starts fresh");
+
+  // 10. Content Security Policy: no violations anywhere
+  for (const [n, d] of [["A", A], ["B", B], ["C", C], ["D", D], ["E", E], ["F", F]]) {
     const v = await d.page.evaluate(() => window.__csp);
     if (v.length) problems.push(`${n} CSP: ${v.join(" | ")}`);
   }
-  await A.ctx.close(); await B.ctx.close(); await C.ctx.close();
   if (problems.length) { console.log("Problems:\n" + problems.join("\n")); process.exitCode = 1; }
   else console.log("✔ no CSP violations, page errors or console errors");
 } catch (e) {
   console.error("✖", e.message); if (problems.length) console.log(problems.join("\n")); process.exitCode = 1;
 } finally {
+  for (const c of open) await c.close().catch(() => {}); // an open browser would keep the test (and the emulators) running
   server.kill(); rmSync(dir, { recursive: true, force: true });
 }
