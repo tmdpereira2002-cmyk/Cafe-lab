@@ -68,3 +68,29 @@ test("the old name-only profiles are closed to everyone", async () => {
     await assertFails(deleteDoc(doc(db, "profiles/ana")));
   }
 });
+
+// The rules file is shared with Café Lab Business (same Firebase project). A home-app account must not
+// reach any café's data.
+test("a Café Lab account can't read or change Café Lab Business data", async () => {
+  await env.withSecurityRulesDisabled(async c => {
+    const f = c.firestore();
+    await setDoc(doc(f, "bizCafes/boss"), { owner: "boss", members: ["boss", "staff1"], staff: { staff1: { u: "ana-k3f9x", n: "Ana", at: 1 } }, data: "{}", updatedAt: 1, v: 3 });
+    await setDoc(doc(f, "bizCafes/boss/work/staff1"), { data: "{}", updatedAt: 1, v: 1 });
+    await setDoc(doc(f, "bizUsers/boss"), { cafe: "boss", kind: "owner" });
+    await setDoc(doc(f, "bizAccounts/alice"), { x: 1 });
+  });
+  const apple = { firebase: { sign_in_provider: "apple.com" }, email: "alice@example.com", email_verified: true };
+  for (const db of [as("alice", pw("alice")), as("alice", apple), as("anon1", anon), env.unauthenticatedContext().firestore()]) {
+    await assertFails(getDoc(doc(db, "bizCafes/boss")));
+    await assertFails(getDocs(collection(db, "bizCafes")));
+    await assertFails(setDoc(doc(db, "bizCafes/boss"), { owner: "alice", members: ["alice"] }));
+    await assertFails(deleteDoc(doc(db, "bizCafes/boss")));
+    await assertFails(getDoc(doc(db, "bizCafes/boss/work/staff1")));
+    await assertFails(getDocs(collection(db, "bizCafes/boss/work")));
+    await assertFails(getDoc(doc(db, "bizUsers/boss")));
+    await assertFails(getDocs(collection(db, "bizUsers")));
+    await assertFails(getDoc(doc(db, "bizAccounts/alice")));
+  }
+  // an Apple sign-in (home app only) can't start a café
+  await assertFails(setDoc(doc(as("alice", apple), "bizCafes/alice"), { owner: "alice", members: ["alice"], updatedAt: 1, v: 3 }));
+});
