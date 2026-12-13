@@ -310,7 +310,7 @@ button.chip[aria-pressed="true"]{background:var(--crema);color:var(--on-crema);b
 @keyframes ripple{to{transform:scale(1);opacity:0}}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .spread{justify-content:space-between}
-.hint{font-size:13px;color:var(--muted)}.predHint{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--good) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--good) 35%,var(--line));font-size:14px;line-height:1.4;overflow-wrap:anywhere}.predHint span:first-child{font-weight:700}.predHint[hidden]{display:none}
+.hint{font-size:13px;color:var(--muted)}.bodyQ{margin-top:12px}.bodyQ .chips{display:flex;flex-wrap:wrap;gap:8px}.predHint{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--good) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--good) 35%,var(--line));font-size:14px;line-height:1.4;overflow-wrap:anywhere}.predHint span:first-child{font-weight:700}.predHint[hidden]{display:none}
 /* taste meter */
 .meter{display:flex;flex-direction:column;gap:10px}
 .tasteReadout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--sunk);border-radius:12px;padding:10px 12px}
@@ -491,6 +491,7 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
           <div class="q"><b>How does it feel in the mouth?</b><div class="row" data-q="1"><button type="button" class="chip" data-v="-1">Thin, watery</button><button type="button" class="chip" data-v="0">Round, syrupy</button><button type="button" class="chip" data-v="1">Dry, like strong tea</button></div></div>
           <div class="q"><b>What's left after you swallow?</b><div class="row" data-q="2"><button type="button" class="chip" data-v="-1">Sharp, fades fast</button><button type="button" class="chip" data-v="0">Sweet, chocolatey (even if a bit bitter)</button><button type="button" class="chip" data-v="1">Harsh, ashy, drying</button></div></div>
         </div>
+        <div class="field bodyQ" id="bodyField"><span>Strength in the cup (optional)</span><div class="chips" id="bodyChips" role="group" aria-label="Strength in the cup"><button type="button" class="chip" data-body="-1" aria-pressed="false">Thin, weak</button><button type="button" class="chip" data-body="1" aria-pressed="false">Too strong, heavy</button></div></div>
       </div>
       <div class="field"><span>Flavours you notice (optional)</span><div class="chips" id="flavChips"></div></div>
       <label class="field"><span>Notes</span><textarea id="notes" rows="2" placeholder="Crema colour, body, anything odd"></textarea></label>

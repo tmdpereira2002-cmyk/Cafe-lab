@@ -219,6 +219,10 @@
 [
 "Philips specs (en_US)",
 "https://www.usa.philips.com/prx/product/B2C/en_US/CONSUMER/products/HD8964_47.specification"
+],
+[
+"Philips specs (de_DE)",
+"https://www.philips.de/prx/product/B2C/de_DE/CONSUMER/products/HD8964_01.specification"
 ]
 ],
 "m:saincanto": [
@@ -381,21 +385,37 @@
 [
 "Miele AU",
 "https://shop.miele.com.au/en/kitchen/coffee-machines/freestanding-coffee-machines/cm-5310-silence-benchtop-coffee-machine-obsidian-black-zid11555710/"
+],
+[
+"Miele CM 5300/5310/5410/5510/5710 operating instructions",
+"https://media.miele.com/downloads/82/07/02_7CED8D23BC481FD1BBE40735985A8207.pdf"
 ]
 ],
 "m:micm6160": [
 [
 "Miele AU",
 "https://shop.miele.com.au/en/kitchen/coffee-machines/freestanding-coffee-machines/cm-6160-milkperfection-obsidian-black-benchtop-coffee-machine-zid11594700/"
+],
+[
+"Miele CM 6160/6360/6560 operating instructions",
+"https://media.miele.com/downloads/c2/58/02_C7F13838699B1FD0809910EDB250C258.pdf"
 ]
 ],
 "m:micm6360": [
 [
 "Miele AU",
 "https://shop.miele.com.au/en/kitchen/coffee-machines/freestanding-coffee-machines/cm-6360-milkperfection-obsidian-black-benchtop-coffee-machine-zid11594730/"
+],
+[
+"Miele CM 6160/6360/6560 operating instructions",
+"https://media.miele.com/downloads/c2/58/02_C7F13838699B1FD0809910EDB250C258.pdf"
 ]
 ],
 "m:krea894": [
+[
+"Krups DE",
+"https://www.krups.de/p/evidence-plus-ea894t/8010000431"
+],
 [
 "Krups DE",
 "https://www.krups.de/p/evidence-plus-ea894t/8010000431"
@@ -409,9 +429,17 @@
 [
 "Krups UK",
 "https://www.krups.co.uk/ESPRESSO-MACHINES/BEAN-TO-CUP-MACHINES/EVIDENCE-ECO-DESIGN---Black/p/8010001175"
+],
+[
+"Krups DE",
+"https://www.krups.de/p/evidence-up-kaffeevollautomat-fur-espresso-und-cappuccino-ea897b/8010001514"
 ]
 ],
 "m:krea898": [
+[
+"Krups DE",
+"https://www.krups.de/p/evidence-hot-cold-kaffeevollautomat-ea898gf/8010001375"
+],
 [
 "Krups DE",
 "https://www.krups.de/p/evidence-hot-cold-kaffeevollautomat-ea898gf/8010001375"
@@ -421,9 +449,17 @@
 [
 "Krups DE",
 "https://www.krups.de/p/intuition-preference-ea875e/8010000986"
+],
+[
+"Krups DE",
+"https://www.krups.de/p/intuition-preference-ea875e/8010000986"
 ]
 ],
 "m:krea877": [
+[
+"Krups DE",
+"https://www.krups.de/p/intuition-experience-bean-to-cup-coffee-machine/8010001245"
+],
 [
 "Krups DE",
 "https://www.krups.de/p/intuition-experience-bean-to-cup-coffee-machine/8010001245"
@@ -433,15 +469,27 @@
 [
 "Krups DE",
 "https://www.krups.de/p/sensation-milk-kaffeevollautomat-ea9129/8010001438"
+],
+[
+"Krups DE",
+"https://www.krups.de/p/sensation-milk-kaffeevollautomat-ea9129/8010001438"
 ]
 ],
 "m:krea9138": [
 [
 "Krups DE",
 "https://www.krups.de/p/sensation-hot-cold-kaffeevollautomat-12-rezepte-cold-brew/8010001536"
+],
+[
+"Krups DE",
+"https://www.krups.de/p/sensation-hot-cold-kaffeevollautomat-12-rezepte-cold-brew/8010001536"
 ]
 ],
 "m:krintensity": [
+[
+"Krups DE",
+"https://www.krups.de/p/intensity-kaffeevollautomat-4-getranke/7211419989"
+],
 [
 "Krups DE",
 "https://www.krups.de/p/intensity-kaffeevollautomat-4-getranke/7211419989"
@@ -1599,9 +1647,17 @@
 [
 "Casabrews",
 "https://www.casabrews.com/collections/espresso-machines/products/ultra-pro-semi-automatic-espresso-machine"
+],
+[
+"Casabrews",
+"https://www.casabrews.com/collections/espresso-machines/products/ultra-pro-semi-automatic-espresso-machine"
 ]
 ],
 "m:casabrewsultramax": [
+[
+"Casabrews",
+"https://www.casabrews.com/collections/espresso-machines/products/ultra-max%E2%84%A2"
+],
 [
 "Casabrews",
 "https://www.casabrews.com/collections/espresso-machines/products/ultra-max%E2%84%A2"
@@ -1698,6 +1754,10 @@
 ],
 [
 "Ninja ES601 manual",
+"https://sharkninja.com.au/cdn/shop/files/ES601ANZ_IB_MP_Mv8_LR_1.pdf"
+],
+[
+"Ninja ES601 instructions",
 "https://sharkninja.com.au/cdn/shop/files/ES601ANZ_IB_MP_Mv8_LR_1.pdf"
 ]
 ],
@@ -2157,6 +2217,204 @@
 "https://bestbuy.com/site/mr-coffee-cafe-barista-single-serve-3-in-1-espresso-machine-with-15-with-bars-of-pressure-with-milk-frother-stainless-steel/5396814.p"
 ]
 ],
+"m:melbaristasmart": [
+[
+"Alternate.de",
+"https://www.alternate.de/Melitta/Barista-TS-Smart-F850-101-Vollautomat/html/product/1872631"
+],
+[
+"Melitta Barista T/TS Smart manual (MaxiCoffee)",
+"https://www.maxicoffee.com/images/pdf/notice_melitta_barista_smart.pdf"
+]
+],
+"m:melsolo": [
+[
+"Melitta Caffeo Solo manual (ManualsLib)",
+"https://www.manualslib.de/manual/368993/Melitta-Caffeo-Solo.html?page=58"
+],
+[
+"Melitta Caffeo Solo manual (ManualsLib)",
+"https://www.manualslib.de/manual/368993/Melitta-Caffeo-Solo.html?page=56"
+],
+[
+"Alternate.de",
+"https://www.alternate.de/Melitta/Caffeo-Solo-E950-201-Vollautomat/html/product/934860"
+]
+],
+"m:melsolomilk": [
+[
+"Melitta Caffeo Solo & Milk manual (ManualsLib)",
+"https://manualslib.es/manual/81995/Melitta-Caffeo-Soloandmilk.html?page=70"
+]
+],
+"m:melsoloperfectmilk": [
+[
+"Alternate.de",
+"https://www.alternate.de/Melitta/Caffeo-Solo-Perfect-Milk-Vollautomat/html/product/1075130"
+]
+],
+"m:melpassione": [
+[
+"Melitta Passione manual",
+"https://www.melitta.de/media/d6/05/ac/1695402979/passione_total_web_eu.pdf"
+]
+],
+"m:melpassioneot": [
+[
+"Melitta Passione OT manual",
+"https://www.melitta.de/media/69/87/d5/1695396451/manual_passione-ot_eu_web.pdf"
+],
+[
+"Alternate.de",
+"https://www.alternate.de/Melitta/Caffeo-Passione-F53-1-102-Vollautomat/html/product/1235276"
+]
+],
+"m:melpurista": [
+[
+"Melitta Purista manual (MaxiCoffee)",
+"https://www.maxicoffee.com/images/pdf/purista_notice.pdf"
+]
+],
+"m:mellatticiaot": [
+[
+"Alternate.de",
+"https://www.alternate.de/Melitta/Latticia-OT-F300-100-Vollautomat/html/product/1876033"
+]
+],
+"m:melcitouch": [
+[
+"Alternate.de",
+"https://www.alternate.de/Melitta/CI-Touch-F-630-111-Vollautomat/html/product/100166772"
+]
+],
+"m:melavanza": [
+[
+"Alternate.de",
+"https://www.alternate.de/Melitta/Avanza-F270-100-Vollautomat/html/product/100231561"
+]
+],
+"m:bos2verocafe": [
+[
+"Bosch TIE20301IN manual",
+"https://media3.bosch-home.com/Documents/8001321499_A.pdf"
+],
+[
+"Bosch",
+"https://www.bosch-home.com/ww/en/category-page/coffee-machines/fully-automatic-coffee-machines"
+]
+],
+"m:bos4verocafe": [
+[
+"Bosch",
+"https://www.bosch-home.com/ww/en/category-page/coffee-machines/fully-automatic-coffee-machines"
+],
+[
+"Bosch",
+"https://www.bosch-home.com/kw/en/products/coffee-machines/fully-automatic-coffee-machines/series-4-verocafe-fully-automatic-coffee-machine"
+]
+],
+"m:bos6verocafe": [
+[
+"Bosch",
+"https://www.bosch-home.com/ww/en/category-page/coffee-machines/fully-automatic-coffee-machines"
+]
+],
+"m:bos8verocafe": [
+[
+"Bosch",
+"https://www.bosch-home.com/ww/en/category-page/coffee-machines/fully-automatic-coffee-machines"
+],
+[
+"Bosch",
+"https://www.bosch-home.com/kw/en/products/coffee-machines/fully-automatic-coffee-machines/series-8-verocafe-fully-automatic-coffee-machine"
+]
+],
+"m:bo300verocafe": [
+[
+"Bosch US spec sheet",
+"https://media3.bosch-home.com/Documents/24474895_TIU20508_Spec_Sheet.pdf"
+]
+],
+"m:bo800verocafe": [
+[
+"Bosch US spec sheet",
+"https://media3.bosch-home.com/Documents/24474898_TPU60309_Spec_Sheet.pdf"
+],
+[
+"Bosch US spec sheet",
+"https://media3.bosch-home.com/Documents/24475281_TQU60705_Spec_Sheet.pdf"
+]
+],
+"m:boverobarista400": [
+[
+"Bosch spec sheet",
+"https://media3.bosch-home.com/Documents/specsheet/en-EG/TIS65429RW.pdf"
+]
+],
+"m:boverobarista600": [
+[
+"Bosch",
+"https://www.bosch-home.com/ne/en/mkt-product/coffee-machines/fully-automatic-coffee-machines/TIS65621RW"
+]
+],
+"m:micm5300": [
+[
+"Miele CM 5300/5310/5410/5510/5710 operating instructions",
+"https://media.miele.com/downloads/82/07/02_7CED8D23BC481FD1BBE40735985A8207.pdf"
+]
+],
+"m:micm5410": [
+[
+"Miele CM 5300/5310/5410/5510/5710 operating instructions",
+"https://media.miele.com/downloads/82/07/02_7CED8D23BC481FD1BBE40735985A8207.pdf"
+]
+],
+"m:micm5510": [
+[
+"Miele CM 5300/5310/5410/5510/5710 operating instructions",
+"https://media.miele.com/downloads/82/07/02_7CED8D23BC481FD1BBE40735985A8207.pdf"
+]
+],
+"m:micm5710": [
+[
+"Miele CM 5300/5310/5410/5510/5710 operating instructions",
+"https://media.miele.com/downloads/82/07/02_7CED8D23BC481FD1BBE40735985A8207.pdf"
+]
+],
+"m:micm6150": [
+[
+"Miele CM 6150/6350 operating instructions (Winnings)",
+"https://www.winnings.com.au/public/manuals/CM6150-User-Manual.pdf"
+]
+],
+"m:micm6350": [
+[
+"Miele CM 6150/6350 operating instructions (Winnings)",
+"https://www.winnings.com.au/public/manuals/CM6150-User-Manual.pdf"
+],
+[
+"Miele USA spec sheet",
+"https://us.mieleusa.com/MieleMedia/docs/products/specs/pdf/cva/CM 6350 GRGR Spec File_FINAL.pdf"
+]
+],
+"m:micm6560": [
+[
+"Miele CM 6160/6360/6560 operating instructions",
+"https://media.miele.com/downloads/c2/58/02_C7F13838699B1FD0809910EDB250C258.pdf"
+]
+],
+"m:micm7500": [
+[
+"Miele CM 7500 operating instructions (Winnings)",
+"https://www.winnings.com.au/public/manuals/CM7500-Miele-Installation-and-Operation-Guide.pdf"
+]
+],
+"m:micm7750": [
+[
+"Miele CM 7750 owner's manual (P.C. Richard)",
+"https://static.pcrichard.com/docs/CM7750OB_Owners-Manual_01.pdf"
+]
+],
 "g:barpreciso": [
 [
 "Seattle Coffee Gear review",
@@ -2329,6 +2587,14 @@
 [
 "Mazzer Philos spec sheet",
 "https://cdn11.bigcommerce.com/s-qrf15f56rk/content/pdfs/Mazzer-Philos-Spec-Sheet.pdf"
+],
+[
+"Mazzer Philos FAQ (notched by default, 6 micron per notch, convertible to stepless)",
+"https://www.mazzer.com/en/?p=22432"
+],
+[
+"Mazzer Philos operating manual (10-40 espresso)",
+"https://lamarzoccousa.com/documents/mazzer-philos-operating-manual/"
 ]
 ],
 "g:mazzm": [
@@ -2395,6 +2661,18 @@
 [
 "X64 SD quick start",
 "https://ep-shopify.s3.amazonaws.com/related-documents/mahlkonig/x64sd/x64-sd-quick-start.pdf"
+],
+[
+"Mahlkönig X64 SD quick start (0 = finest, 12 = coarsest)",
+"https://ep-shopify.s3.amazonaws.com/related-documents/mahlkonig/x64sd/x64-sd-quick-start.pdf"
+],
+[
+"Mahlkönig X64 SD (stepless 0-12 scale)",
+"https://www.mahlkoenig.com/products/x64-sd-single-dose-home-grinder"
+],
+[
+"Everyday People Coffee & Tea (X64 SD grind guide: espresso 0-2, start 1)",
+"https://www.everydaypeoplecoffeeandtea.com/products/mahlkonig-x64-sd-the-single-dose-home-grinder-built-for-bean-hoppers-who-cant-commit-to-one-coffee"
 ]
 ],
 "g:mahek43": [
@@ -2515,6 +2793,14 @@
 [
 "Seattle Coffee Gear",
 "https://www.seattlecoffeegear.com/pages/product-resources/rancilio-stile-sd-espresso-grinder-product-guide"
+],
+[
+"Seattle Coffee Gear Stile SD guide (stepless micrometric collar)",
+"https://www.seattlecoffeegear.com/pages/product-resources/rancilio-stile-sd-espresso-grinder-product-guide"
+],
+[
+"CoffeeGeek first look (80+ clicks, rests between clicks)",
+"https://coffeegeek.com/reviews/firstlooks/rancilio-stile-grinder-first-look-review/"
 ]
 ],
 "g:rocketfaustino": [
@@ -2581,6 +2867,10 @@
 [
 "Whole Latte Love",
 "https://www.wholelattelove.com/blogs/reviews/profitec-pro-m54-coffee-grinder-review"
+],
+[
+"Whole Latte Love Pro M54 review (stepped adjustment wheel)",
+"https://www.wholelattelove.com/blogs/reviews/profitec-pro-m54-coffee-grinder-review"
 ]
 ],
 "g:profitect64": [
@@ -2607,6 +2897,10 @@
 [
 "Whole Latte Love",
 "https://www.wholelattelove.com/blogs/comparisons/compare-ecm-espresso-grinders"
+],
+[
+"ECM C-Manuale 54 user manual (stepwise adjustment, number scale)",
+"https://cdn.shopify.com/s/files/1/1201/3604/files/Bedienungsanleitung_C-Manuale_54_2018-02-05.pdf"
 ]
 ],
 "g:ecmsmanuale64": [
@@ -2725,6 +3019,10 @@
 [
 "Ditting (sheet)",
 "https://cdn.shopify.com/s/files/1/1566/4409/files/Ditting_807_LAB_SWEET_shop_grinder_product_sheet.pdf"
+],
+[
+"Ditting 807 instruction manual (finest setting is 1)",
+"https://cdn.shopify.com/s/files/1/0061/4583/5126/files/Ditting_807_Original_instruction_manual.pdf"
 ]
 ],
 "g:comc60": [
@@ -2735,6 +3033,10 @@
 [
 "Comandante - C60 Baracuda",
 "https://comandantegrinder.com/products/baracuda-c60-stone-washed"
+],
+[
+"Honest Coffee Guide - Comandante C60 Baracuda grind settings",
+"https://honestcoffeeguide.com/comandante-c60-baracuda-grind-settings/"
 ]
 ],
 "g:comx25": [
@@ -2745,6 +3047,10 @@
 [
 "Comandante - X25 Trailmaster",
 "https://comandantegrinder.com/products/x25-trailmaster-forest"
+],
+[
+"Honest Coffee Guide - Comandante X25 Trailmaster grind settings",
+"https://honestcoffeeguide.com/comandante-x25-trailmaster-grind-settings/"
 ]
 ],
 "g:x1zjmax": [
@@ -2799,6 +3105,14 @@
 [
 "Honest Coffee Guide - 1Zpresso comparison",
 "https://honestcoffeeguide.com/1zpresso-comparison-guide/"
+],
+[
+"Honest Coffee Guide - 1Zpresso JX-Pro grind settings",
+"https://honestcoffeeguide.com/1zpresso-jx-pro-grind-settings/"
+],
+[
+"1Zpresso - grind setting guide (clicks per rotation)",
+"https://1zpresso.coffee/grindsetting"
 ]
 ],
 "g:x1zxultra": [
@@ -2841,6 +3155,14 @@
 [
 "Honest Coffee Guide - 1Zpresso comparison",
 "https://honestcoffeeguide.com/1zpresso-comparison-guide/"
+],
+[
+"Honest Coffee Guide - 1Zpresso K-Max grind settings",
+"https://honestcoffeeguide.com/1zpresso-k-max-grind-settings/"
+],
+[
+"1Zpresso - K series manual (90 clicks per rotation)",
+"https://1zpresso.coffee/manual-k-en/"
 ]
 ],
 "g:x1zkplus": [
@@ -2855,6 +3177,14 @@
 [
 "Honest Coffee Guide - 1Zpresso comparison",
 "https://honestcoffeeguide.com/1zpresso-comparison-guide/"
+],
+[
+"Honest Coffee Guide - 1Zpresso K-Plus grind settings",
+"https://honestcoffeeguide.com/1zpresso-k-plus-grind-settings/"
+],
+[
+"1Zpresso - K series manual (90 clicks per rotation)",
+"https://1zpresso.coffee/manual-k-en/"
 ]
 ],
 "g:x1zkpro": [
@@ -2873,6 +3203,14 @@
 [
 "Honest Coffee Guide - 1Zpresso comparison",
 "https://honestcoffeeguide.com/1zpresso-comparison-guide/"
+],
+[
+"Honest Coffee Guide - 1Zpresso K-Pro grind settings",
+"https://honestcoffeeguide.com/1zpresso-k-pro-grind-settings/"
+],
+[
+"1Zpresso - K series manual (90 clicks per rotation)",
+"https://1zpresso.coffee/manual-k-en/"
 ]
 ],
 "g:x1zq2": [
@@ -2887,6 +3225,14 @@
 [
 "Honest Coffee Guide - 1Zpresso comparison",
 "https://honestcoffeeguide.com/1zpresso-comparison-guide/"
+],
+[
+"Honest Coffee Guide - 1Zpresso Q2 (heptagonal) grind settings",
+"https://honestcoffeeguide.com/1zpresso-q2-heptagonal-burrs-grind-settings/"
+],
+[
+"1Zpresso - Q series manual (30 clicks per rotation)",
+"https://1zpresso.coffee/manual-q-en/"
 ]
 ],
 "g:x1zzp6": [
@@ -2921,6 +3267,14 @@
 [
 "KINGrinder manual (interior adjustment)",
 "https://cdn.shopify.com/s/files/1/0294/5679/3675/files/Kingrinder_Manual_-_Interior_Adjustment_-_V2.pdf"
+],
+[
+"Honest Coffee Guide - KINGrinder K1 grind settings",
+"https://honestcoffeeguide.com/kingrinder-k1-grind-settings/"
+],
+[
+"KINGrinder manual - interior adjustment (K0-K5)",
+"https://cdn.shopify.com/s/files/1/0294/5679/3675/files/Kingrinder_Manual_-_Interior_Adjustment_-_V2.pdf"
 ]
 ],
 "g:kgk2": [
@@ -2930,6 +3284,14 @@
 ],
 [
 "KINGrinder manual (interior adjustment)",
+"https://cdn.shopify.com/s/files/1/0294/5679/3675/files/Kingrinder_Manual_-_Interior_Adjustment_-_V2.pdf"
+],
+[
+"Honest Coffee Guide - KINGrinder K2 grind settings",
+"https://honestcoffeeguide.com/kingrinder-k2-grind-settings/"
+],
+[
+"KINGrinder manual - interior adjustment (K0-K5)",
 "https://cdn.shopify.com/s/files/1/0294/5679/3675/files/Kingrinder_Manual_-_Interior_Adjustment_-_V2.pdf"
 ]
 ],
@@ -2941,12 +3303,28 @@
 [
 "KINGrinder manual (interior adjustment)",
 "https://cdn.shopify.com/s/files/1/0294/5679/3675/files/Kingrinder_Manual_-_Interior_Adjustment_-_V2.pdf"
+],
+[
+"Honest Coffee Guide - KINGrinder K3 grind settings",
+"https://honestcoffeeguide.com/kingrinder-k3-grind-settings/"
+],
+[
+"KINGrinder manual - interior adjustment (K0-K5)",
+"https://cdn.shopify.com/s/files/1/0294/5679/3675/files/Kingrinder_Manual_-_Interior_Adjustment_-_V2.pdf"
 ]
 ],
 "g:kgk4": [
 [
 "KINGrinder - grind setting chart",
 "https://www.kingrinder.com/"
+],
+[
+"KINGrinder K4/K6 manual",
+"https://m.media-amazon.com/images/I/C1DrZy5LZUL.pdf"
+],
+[
+"Honest Coffee Guide - KINGrinder K4 grind settings",
+"https://honestcoffeeguide.com/kingrinder-k4-grind-settings/"
 ],
 [
 "KINGrinder K4/K6 manual",
@@ -2960,6 +3338,14 @@
 ],
 [
 "KINGrinder manual (interior adjustment)",
+"https://cdn.shopify.com/s/files/1/0294/5679/3675/files/Kingrinder_Manual_-_Interior_Adjustment_-_V2.pdf"
+],
+[
+"Honest Coffee Guide - KINGrinder K5 grind settings",
+"https://honestcoffeeguide.com/kingrinder-k5-grind-settings/"
+],
+[
+"KINGrinder manual - interior adjustment (K0-K5)",
 "https://cdn.shopify.com/s/files/1/0294/5679/3675/files/Kingrinder_Manual_-_Interior_Adjustment_-_V2.pdf"
 ]
 ],
@@ -2979,6 +3365,10 @@
 [
 "KINGrinder - grind setting chart",
 "https://www.kingrinder.com/"
+],
+[
+"Honest Coffee Guide - KINGrinder P1 grind settings",
+"https://honestcoffeeguide.com/kingrinder-p1-grind-settings/"
 ]
 ],
 "g:kgp2": [
@@ -2989,6 +3379,10 @@
 [
 "CoffeeGeek - KINGrinder P2 review",
 "https://coffeegeek.com/reviews/snapshot/kingrinder-p2-manual-grinder-budget-coffee-clarity-that-surprises/"
+],
+[
+"Honest Coffee Guide - KINGrinder P2 grind settings",
+"https://honestcoffeeguide.com/kingrinder-p2-grind-settings/"
 ]
 ],
 "g:tmc2": [
@@ -3003,6 +3397,10 @@
 [
 "Honest Coffee Guide - Timemore C2",
 "https://honestcoffeeguide.com/timemore-c2-grind-settings"
+],
+[
+"Honest Coffee Guide - Timemore C2 grind settings",
+"https://honestcoffeeguide.com/timemore-c2-grind-settings/"
 ]
 ],
 "g:tmc3": [
@@ -3013,6 +3411,10 @@
 [
 "Slow Pour Supply - Timemore C series comparison",
 "https://www.slowpoursupply.co/pages/timemore-chestnut-c-series-model-comparison"
+],
+[
+"Honest Coffee Guide - Timemore C3 grind settings",
+"https://honestcoffeeguide.com/timemore-c3-grind-settings/"
 ]
 ],
 "g:tmc3esppro": [
@@ -3027,6 +3429,10 @@
 [
 "Honest Coffee Guide - espresso grind size",
 "https://honestcoffeeguide.com/espresso-grind-size"
+],
+[
+"Honest Coffee Guide - Timemore C3 ESP Pro grind settings",
+"https://honestcoffeeguide.com/timemore-c3-esp-pro-grind-settings/"
 ]
 ],
 "g:tmc5pro": [
@@ -3061,6 +3467,10 @@
 [
 "Prima Coffee - hand grinder grind size guide",
 "https://prima-coffee.com/hand-grinder-grind-size-guide/"
+],
+[
+"Honest Coffee Guide - Timemore Nano grind settings",
+"https://honestcoffeeguide.com/timemore-nano-grind-settings/"
 ]
 ],
 "g:tm064s": [
@@ -3075,6 +3485,14 @@
 [
 "Timemore - Sculptor series",
 "https://www.timemore.com/collections/all-products/products/timemore-electric-coffee-grinder-sculptor-series"
+],
+[
+"Coffee Chronicler review (range 16, 10 subdivisions per number, espresso zone marked 1-4, used 1-2)",
+"https://coffeechronicler.com/timemore-sculptor-review/"
+],
+[
+"Honest Coffee Guide (espresso 0-2.9)",
+"https://honestcoffeeguide.com/timemore-sculptor-064s-grind-settings/"
 ]
 ],
 "g:tm064s2": [
@@ -3121,6 +3539,10 @@
 [
 "Prima Coffee - hand grinder grind size guide",
 "https://prima-coffee.com/hand-grinder-grind-size-guide/"
+],
+[
+"Honest Coffee Guide - Hario Skerton Plus grind settings",
+"https://honestcoffeeguide.com/hario-skerton-plus-grind-settings/"
 ]
 ],
 "g:haslimplus": [
@@ -3147,6 +3569,10 @@
 [
 "Honest Coffee Guide - espresso grind size",
 "https://honestcoffeeguide.com/espresso-grind-size"
+],
+[
+"Honest Coffee Guide - Hario Smart-G grind settings",
+"https://honestcoffeeguide.com/hario-smart-g-grind-settings/"
 ]
 ],
 "g:pomini2": [
@@ -3161,24 +3587,40 @@
 [
 "Honest Coffee Guide - Porlex Mini II",
 "https://honestcoffeeguide.com/porlex-mini-ii-grind-settings"
+],
+[
+"Honest Coffee Guide - Porlex Mini II grind settings",
+"https://honestcoffeeguide.com/porlex-mini-ii-grind-settings/"
 ]
 ],
 "g:potall2": [
 [
 "Honest Coffee Guide - espresso grind size",
 "https://honestcoffeeguide.com/espresso-grind-size"
+],
+[
+"Honest Coffee Guide - Porlex Tall II grind settings",
+"https://honestcoffeeguide.com/porlex-tall-ii-grind-settings/"
 ]
 ],
 "g:pomini": [
 [
 "Honest Coffee Guide - espresso grind size",
 "https://honestcoffeeguide.com/espresso-grind-size"
+],
+[
+"Honest Coffee Guide - Porlex Mini grind settings",
+"https://honestcoffeeguide.com/porlex-mini-grind-settings/"
 ]
 ],
 "g:potall": [
 [
 "Honest Coffee Guide - espresso grind size",
 "https://honestcoffeeguide.com/espresso-grind-size"
+],
+[
+"Honest Coffee Guide - Porlex Tall grind settings",
+"https://honestcoffeeguide.com/porlex-tall-grind-settings/"
 ]
 ],
 "g:pominipro": [
@@ -3209,6 +3651,14 @@
 [
 "Prima Coffee - hand grinder grind size guide",
 "https://prima-coffee.com/hand-grinder-grind-size-guide/"
+],
+[
+"Honest Coffee Guide - Kinu M47 Classic grind settings",
+"https://honestcoffeeguide.com/kinu-m47-classic-grind-settings/"
+],
+[
+"Kinu - M47 Classic manual (50 divisions per turn, start 1.5 turns)",
+"https://cdn.shopify.com/s/files/1/0908/1244/9069/files/Kinu_-_M47_Classic_User_Manual.pdf"
 ]
 ],
 "g:kinusimplicity": [
@@ -3223,6 +3673,14 @@
 [
 "Prima Coffee - hand grinder grind size guide",
 "https://prima-coffee.com/hand-grinder-grind-size-guide/"
+],
+[
+"Honest Coffee Guide - Kinu M47 Simplicity grind settings",
+"https://honestcoffeeguide.com/kinu-m47-simplicity-grind-settings/"
+],
+[
+"Kinu - M47 Classic manual (50 divisions per turn, start 1.5 turns)",
+"https://cdn.shopify.com/s/files/1/0908/1244/9069/files/Kinu_-_M47_Classic_User_Manual.pdf"
 ]
 ],
 "g:kinuphoenix": [
@@ -3237,6 +3695,14 @@
 [
 "Prima Coffee - hand grinder grind size guide",
 "https://prima-coffee.com/hand-grinder-grind-size-guide/"
+],
+[
+"Honest Coffee Guide - Kinu M47 Phoenix grind settings",
+"https://honestcoffeeguide.com/kinu-m47-phoenix-grind-settings/"
+],
+[
+"Kinu - M47 Classic manual (50 divisions per turn, start 1.5 turns)",
+"https://cdn.shopify.com/s/files/1/0908/1244/9069/files/Kinu_-_M47_Classic_User_Manual.pdf"
 ]
 ],
 "g:kinutraveler": [
@@ -3247,6 +3713,14 @@
 [
 "Honest Coffee Guide - espresso grind size",
 "https://honestcoffeeguide.com/espresso-grind-size"
+],
+[
+"Honest Coffee Guide - Kinu M47 Traveller grind settings",
+"https://honestcoffeeguide.com/kinu-m47-traveller-grind-settings/"
+],
+[
+"Kinu - M47 Traveler (10 microns per division)",
+"https://kinugrinders.com/products/m47-traveler"
 ]
 ],
 "g:kinum68": [
@@ -3589,11 +4063,31 @@
 [
 "Varia",
 "https://www.variabrewing.com/products/evo-hand-grinder"
+],
+[
+"Varia - EVO Hand Grinder (EVO grinding system, 144 steps of 10 um)",
+"https://www.variabrewing.com/products/evo-hand-grinder"
+],
+[
+"Honest Coffee Guide - Varia EVO Hybrid grind settings",
+"https://honestcoffeeguide.com/varia-evo-hybrid-grind-settings/"
 ]
 ],
 "g:variaevohybrid": [
 [
 "Varia",
+"https://www.variabrewing.com/products/varia-evo-hybrid-grinder"
+],
+[
+"Honest Coffee Guide (espresso 11-51 within first rotation)",
+"https://honestcoffeeguide.com/varia-evo-hybrid-grind-settings/"
+],
+[
+"Honest Coffee Guide - Varia EVO Hybrid grind settings",
+"https://honestcoffeeguide.com/varia-evo-hybrid-grind-settings/"
+],
+[
+"Varia - EVO Hybrid Grinder Gen 2",
 "https://www.variabrewing.com/products/varia-evo-hybrid-grinder"
 ]
 ],
@@ -3701,6 +4195,10 @@
 [
 "Honest Coffee Guide",
 "https://honestcoffeeguide.com/krups-gx5000-grind-settings"
+],
+[
+"Honest Coffee Guide (espresso 1)",
+"https://honestcoffeeguide.com/krups-gx5000-grind-settings/"
 ]
 ],
 "g:cuisdbm8": [
@@ -3857,6 +4355,10 @@
 [
 "Severin KM 3880 manual",
 "https://severin.com/wp-content/uploads/2026/05/3880_KM_Manual.pdf"
+],
+[
+"Severin KM 3880 manual (10-1 fine for espresso/portafilter, 20-11 medium, 30-21 coarse)",
+"https://severin.com/wp-content/uploads/2026/05/3880_KM_Manual.pdf"
 ]
 ],
 "g:shardor51": [
@@ -3867,6 +4369,178 @@
 [
 "ShopSavvy",
 "https://shopsavvy.com/reviews-tldr/shardor-conical-burr-coffee-grinder"
+]
+],
+"g:mazmini": [
+[
+"Mazzer - Mini",
+"https://www.mazzer.com/en/product/mini-en/"
+],
+[
+"Seattle Coffee Gear - Mazzer Mini",
+"https://www.seattlecoffeegear.com/products/mazzer-mini-e-espresso-grinder-type-a"
+],
+[
+"Whole Latte Love - Mazzer Mini",
+"https://www.wholelattelove.com/products/mazzer-mini-espresso-grinder"
+],
+[
+"Mazzer - FAQ: suggested espresso setting from burr contact",
+"https://www.mazzer.com/en/?p=19524"
+]
+],
+"g:mazminie": [
+[
+"Mazzer - FAQ: suggested espresso setting from burr contact",
+"https://www.mazzer.com/en/?p=19524"
+]
+],
+"g:mazsj": [
+[
+"Mazzer - Super Jolly range",
+"https://www.mazzer.com/en/product-category/coffee-grinders/super_jolly-en/"
+],
+[
+"Mazzer - FAQ: suggested espresso setting from burr contact",
+"https://www.mazzer.com/en/?p=19524"
+]
+],
+"g:mazsje": [
+[
+"Mazzer - Super Jolly Up (comparer incl. Super Jolly)",
+"https://www.mazzer.com/en/product/super-jolly-up/"
+],
+[
+"Mazzer - FAQ: suggested espresso setting from burr contact",
+"https://www.mazzer.com/en/?p=19524"
+]
+],
+"g:mazsjvup": [
+[
+"Mazzer - Super Jolly Up",
+"https://www.mazzer.com/en/product/super-jolly-up/"
+]
+],
+"g:mazsjvpro": [
+[
+"Mazzer - Super Jolly V Pro",
+"https://www.mazzer.com/en/?p=19524"
+]
+],
+"g:eurperfetto": [
+[
+"Eureka - Mignon Perfetto",
+"https://eureka.co.it/en/products/eureka+1920/prosumer+grinders/silent+range/21/"
+],
+[
+"Eureka Mignon comparison chart",
+"https://www.eureka.co.it/public/files/catalogo/21/EUREKA%201920%20COMPARISON%20CHART%20WHOLE%20RANGES.pdf"
+],
+[
+"Clive Coffee - Eureka Mignon series: dial in from the zero point (3 numbers coarser)",
+"https://support.clivecoffee.com/en/eureka-mignon-series-how-to-dial-in-from-the-zero-point"
+]
+],
+"g:eurlibra": [
+[
+"Eureka - Mignon Libra",
+"https://eureka.co.it/en/products/eureka+1920/prosumer+grinders/gbw+range/117/"
+],
+[
+"Eureka Mignon comparison chart",
+"https://www.eureka.co.it/public/files/catalogo/21/EUREKA%201920%20COMPARISON%20CHART%20WHOLE%20RANGES.pdf"
+],
+[
+"Clive Coffee - Eureka Mignon series: dial in from the zero point (3 numbers coarser)",
+"https://support.clivecoffee.com/en/eureka-mignon-series-how-to-dial-in-from-the-zero-point"
+]
+],
+"g:eurlibra65": [
+[
+"Eureka - Mignon Libra 65 All Purpose",
+"https://eureka.co.it/en/products/eureka+1920/prosumer+grinders/gbw+range/115/"
+]
+],
+"g:eurturbo": [
+[
+"Eureka - Mignon Turbo",
+"https://eureka.co.it/en/products/eureka+1920/prosumer+grinders/silent+range/76/"
+],
+[
+"Eureka Mignon comparison chart",
+"https://www.eureka.co.it/public/files/catalogo/21/EUREKA%201920%20COMPARISON%20CHART%20WHOLE%20RANGES.pdf"
+]
+],
+"g:eurzero": [
+[
+"Eureka - Mignon Zero",
+"https://eureka.co.it/en/products/eureka+1920/prosumer+grinders/zero+range/74/"
+],
+[
+"Clive Coffee - Mignon Zero setup guide",
+"https://support.clivecoffee.com/en/eureka-mignon-zero-espresso-and-coffee-grinder-setup-guide"
+]
+],
+"g:eurzero65": [
+[
+"Eureka - Mignon Zero 65 All Purpose",
+"https://eureka.co.it/en/products/eureka+1920/prosumer+grinders/zero+range/118/"
+],
+[
+"Eureka - Mignon Zero 65 Speedy",
+"https://eureka.co.it/en/products/eureka+1920/prosumer+grinders/zero+range/127/"
+]
+],
+"g:eurnotte": [
+[
+"Seattle Coffee Gear - Eureka Mignon Notte",
+"https://www.seattlecoffeegear.com/products/eureka-mignon-notte-espresso-grinder"
+]
+],
+"g:eurmanuale": [
+[
+"Eureka - Mignon Manuale",
+"https://eureka.co.it/en/products/eureka+1920/prosumer+grinders/evolution+range/27/"
+],
+[
+"Eureka Mignon comparison chart",
+"https://www.eureka.co.it/public/files/catalogo/21/EUREKA%201920%20COMPARISON%20CHART%20WHOLE%20RANGES.pdf"
+]
+],
+"g:fiof64evo": [
+[
+"Fiorenzato - F64 EVO",
+"https://www.fiorenzato.com/en/on-demand/f64-evo/"
+]
+],
+"g:anfimpratica": [
+[
+"Anfim - Pratica",
+"https://www.anfim-milano.com/en/product/pratica"
+]
+],
+"g:anfimcaimano": [
+[
+"Anfim - Caimano",
+"https://www.anfim-milano.com/en/product/caimano"
+]
+],
+"g:anfimsupercaimano": [
+[
+"Anfim - Super Caimano",
+"https://www.anfim-milano.com/en/product/super-caimano"
+]
+],
+"g:turinsk40": [
+[
+"Turin - SK40",
+"https://www.turingrinders.com/products/turin%E2%84%A2-sk40%E2%84%A2-single-dose-stepless-grinder"
+]
+],
+"g:turindc63": [
+[
+"Turin - DC63",
+"https://www.turingrinders.com/products/turin-dc63-conical-single-dose-espresso-grinder"
 ]
 ]
 }
