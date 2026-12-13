@@ -310,7 +310,7 @@ button.chip[aria-pressed="true"]{background:var(--crema);color:var(--on-crema);b
 @keyframes ripple{to{transform:scale(1);opacity:0}}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .spread{justify-content:space-between}
-.hint{font-size:13px;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}.predHint{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--good) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--good) 35%,var(--line));font-size:14px;line-height:1.4;overflow-wrap:anywhere}.predHint span:first-child{font-weight:700}.predHint[hidden]{display:none}
 /* taste meter */
 .meter{display:flex;flex-direction:column;gap:10px}
 .tasteReadout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--sunk);border-radius:12px;padding:10px 12px}
@@ -331,7 +331,7 @@ button.chip[aria-pressed="true"]{background:var(--crema);color:var(--on-crema);b
 .stops span{position:absolute;top:0;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap;display:flex;flex-direction:column;align-items:center;transition:color .2s}
 .stops span::before{content:"";width:2px;height:5px;background:var(--line);margin-bottom:2px;border-radius:1px}
 .stops span.on{color:var(--ink);font-weight:600}
-.stops span.minor{font-size:0}
+.stops span.minor{font-size:0}@media(max-width:520px){.range{padding-bottom:44px}.stops{height:40px}.stops span[data-v="-1"]::before,.stops span[data-v="1"]::before{margin-bottom:19px}}@media(max-width:400px){.stops span{font-size:11px}}
 .helper{border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}
 .q{display:flex;flex-direction:column;gap:6px}
 /* temp */
@@ -473,6 +473,7 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
         <label class="field"><span><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg><b id="timeLbl" style="font-weight:inherit">Shot time (s)</b></span><div class="row" style="gap:8px;flex-wrap:nowrap"><input id="time" type="number" inputmode="decimal" step="1" value="28" class="num" style="min-width:0"><button type="button" class="chip timerBtn" id="timerBtn" aria-label="Start shot timer"><svg class="ico" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button></div></label>
         <div class="field"><span><svg class="ico" viewBox="0 0 24 24"><path d="M5 19L19 5M7 7h.01M17 17h.01"/></svg>Ratio</span><output id="ratio" class="num" style="font-size:22px;padding-top:4px;color:var(--ink);line-height:1.2"></output><span class="sub" id="perCup"></span></div>
       </div>
+      <p class="predHint" id="grindPred" role="status" hidden></p>
       <div class="field" id="tempField"><span><svg class="ico" viewBox="0 0 24 24"><path d="M10 14V4a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/></svg>Brew temperature</span>
         <div class="tempRow" role="group" aria-label="Brew temperature"><button type="button" class="tempBtn" data-dt="-1" aria-label="One degree cooler">−</button>
           <div><div class="row spread"><b class="num" id="tempOut" aria-live="polite" style="font-size:20px;color:var(--ink)"></b><span class="sub" id="tempRange"></span></div><div class="thermo" style="margin-top:6px"><i id="tempPin"></i></div></div>
