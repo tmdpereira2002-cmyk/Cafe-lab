@@ -13,7 +13,7 @@ const REQUIRED = [
   "index.html", "rescue.js", "app.js", "native.js", "pwa.js", "compat.js", "chips.js", "dots.js",
   "knowledge.js", "milk.js", "ui-kit.js", "config.js", "fb.js", "sw.js",
   "fonts.css", "fonts", "manifest.webmanifest",
-  "theme.css", "icons.js", "logo.svg",
+  "theme.css", "icons.js", "ground.js", "logo.svg",
   "icon-v6-192.png", "icon-v6-512.png", "icon-v6-maskable-512.png", "apple-touch-icon-v6.png", "favicon-v6-48.png"
 ];
 // Legal pages: copied when they exist.

@@ -524,13 +524,12 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
   <!-- TASTE -->
   <section id="tab-taste" data-tab hidden>
     <div class="panel"><h2>Sour or bitter?</h2>
-      <svg viewBox="0 0 600 130" role="img" aria-label="Extraction scale from sour to bitter">
-        <defs><linearGradient id="ex" x1="0" x2="1"><stop offset="0" stop-color="var(--sour)"/><stop offset=".5" stop-color="var(--good)"/><stop offset="1" stop-color="var(--bitter)"/></linearGradient></defs>
-        <text x="10" y="24">Too little extracted</text><text x="590" y="24" text-anchor="end">Too much extracted</text>
-        <rect x="10" y="36" width="580" height="22" rx="11" fill="url(#ex)"/>
-        <text x="10" y="86">sharp, salty, thin</text><text x="300" y="86" text-anchor="middle">sweet, round</text><text x="590" y="86" text-anchor="end">dry, ashy, harsh</text>
-        <text x="10" y="114" style="fill:var(--ink)">Finer or hotter</text><text x="300" y="114" text-anchor="middle" style="fill:var(--ink)">Keep it</text><text x="590" y="114" text-anchor="end" style="fill:var(--ink)">Coarser or cooler</text>
-      </svg>
+      <div class="exScale" role="img" aria-label="Extraction scale from sour to bitter">
+        <div class="exRow two"><span>Too little extracted</span><span>Too much extracted</span></div>
+        <div class="exBar"></div>
+        <div class="exRow"><span>sharp, salty, thin</span><span>sweet, round</span><span>dry, ashy, harsh</span></div>
+        <div class="exRow act"><span>Finer or hotter</span><span>Keep it</span><span>Coarser or cooler</span></div>
+      </div>
     </div>
     <div class="cards" id="tasteCards"></div>
     <details class="panel fold"><summary><h2>Troubleshoot by symptom</h2></summary><p class="hint">What did you see or taste? Causes are listed most likely first.</p><div id="trouble" class="trouble"></div></details>
@@ -687,6 +686,7 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="rescue.js"></script>
+<script src="ground.js"></script>
 <script src="app.js"></script>
 <script src="native.js"></script>
 
