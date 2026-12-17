@@ -124,6 +124,7 @@ const KICONS=["<svg viewBox=\"0 0 48 48\"><path d=\"M24 44s-13-13-13-24a13 13 0 
 @keyframes kFloat{50%{transform:translateY(-2px)}}@keyframes kPop{50%{transform:scale(1.12) rotate(-4deg)}}@keyframes kFlame{50%{transform:scaleY(1.12) scaleX(.94)}}@keyframes kWave{0%{transform:translateY(2px);opacity:0}40%{opacity:1}100%{transform:translateY(-4px);opacity:0}}@keyframes kDrop{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(7px);opacity:0}}@keyframes kBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(.98)}45%{transform:scale(1.05)}}@keyframes kSway{50%{transform:rotate(6deg)}}}`;document.head.appendChild(st)})();
 let tab="topics",reg="all";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+window.KNOW={topics:KTOPICS,origins:KORIGINS,world:KWORLD,facts:KFACTS,icons:KICONS}; // shared with library.js
 window.renderKnowledge=function(host,lang,open){
   const L=x=>x&&typeof x==="object"?(x[lang]||x.en):x,T=(en,nl)=>lang==="nl"?nl:en;
   const tabs=[["topics",T("The basics","De basis")],["origins",T("Countries","Landen")],["world",T("Around the world","In de wereld")],["facts",T("Fun facts","Weetjes")]];

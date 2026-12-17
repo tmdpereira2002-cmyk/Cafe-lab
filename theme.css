@@ -190,3 +190,69 @@ nav button[aria-current="true"] svg .t{opacity:.28}
 details.panel:not([open]){gap:0}
 .jrow{grid-template-columns:36px minmax(0,1fr) auto auto}
 .rstats b.num.tb,.rstats b.tb{font:700 19px/1.2 var(--display);font-stretch:86%;letter-spacing:0}
+
+/* ---------- library (library.js) */
+.lbHub{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lbTile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 14px 15px;border-radius:var(--r-l);background:var(--surface);color:var(--ink);box-shadow:var(--sh-1);border:0;min-height:118px;font:inherit;cursor:pointer;min-width:0}
+.lbTile .ico{width:36px;height:36px;padding:8px;border-radius:12px;background:var(--crema-soft);color:var(--crema);box-sizing:border-box;margin-bottom:6px;flex:none}
+.lbTile b{font:700 16.5px/1.15 var(--display);font-stretch:88%;overflow-wrap:anywhere}
+.lbTile small{font-size:12.5px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.lbTile:nth-child(3n+2) .ico{background:var(--gold-soft);color:var(--gold)}
+.lbTop{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:10px}
+.lbTop h3{margin:0;font-size:22px}
+.lb .kgrid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.lbCard{flex-direction:row!important;align-items:center!important;gap:12px!important;width:100%}
+.lbCi{flex:none;width:44px;height:44px;border-radius:13px;background:var(--crema-soft);color:var(--crema);display:grid;place-items:center}
+.lbCi svg{width:26px;height:26px}.lbCi .ico{width:22px;height:22px}.lbCi .jico{width:30px;height:30px;animation:none}
+.lbFlag{font-size:24px;line-height:1}
+.lbCt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lbCt b{font-size:15px;line-height:1.25;overflow-wrap:anywhere}.lbCt small{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.lbCard .kmore{flex:none;font-size:13px}
+.lbSearch{display:flex;align-items:center;gap:8px;background:var(--sunk);border-radius:var(--r-m);padding:0 12px;margin-bottom:10px;color:var(--muted)}
+.lbSearch input{flex:1;min-width:0;border:0;background:none;box-shadow:none;padding:12px 0;font:inherit;color:var(--ink);outline:none}
+.lbSearch:focus-within{box-shadow:0 0 0 2.5px var(--crema)}
+.lbLead{color:var(--muted);font-size:15px;line-height:1.5;margin:0 0 12px}
+.lbTitle{font-size:26px;margin:0 0 6px;overflow-wrap:anywhere}
+#sheet.noArt .lbTitle{padding-right:48px}
+.lbMeta{font-size:13.5px;color:var(--muted);margin:-4px 0 10px}
+.lbArt p{line-height:1.55;margin:0 0 10px}
+.lbH{font-size:18px;margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.lbTags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.lbFacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:0 0 12px}
+.lbFacts div{background:var(--sunk);border-radius:var(--r-m);padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.lbFacts span{font:600 10.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lbFacts b{font-size:14px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.lbList{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:8px;line-height:1.5}
+ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
+.lbPairs{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.lbPair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:10px 12px;background:var(--sunk);border-radius:var(--r-m);font-size:14px;line-height:1.45}
+.lbPair b{font-weight:650}
+@media (max-width:420px){.lbPair{grid-template-columns:1fr;gap:3px}}
+.lbFix{padding:12px 12px 4px;background:var(--sunk);border-radius:var(--r-m);margin:0 0 8px}
+.lbFix>b{display:block;margin-bottom:6px}.lbFix .lbList{font-size:14.5px}
+.lbNote,.lbWarn{padding:11px 13px;border-radius:var(--r-m);font-size:14.5px;line-height:1.5;margin:0 0 10px}
+.lbNote{background:var(--crema-soft)}
+.lbWarn{background:color-mix(in srgb,var(--heat) 10%,var(--surface));box-shadow:inset 3px 0 0 var(--heat)}
+.lbWarn .lbList{margin:0}
+.lbBrew{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 4px}
+.lbSrc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}
+.lbSrc b{flex-basis:100%;font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.lbSrc a{color:var(--crema);overflow-wrap:anywhere}
+.lbTime{list-style:none;margin:6px 0 0;padding:0;position:relative}
+.lbTime::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line);border-radius:2px}
+.lbTime li{position:relative;padding:0 0 18px 24px;display:flex;flex-direction:column;gap:3px}
+.lbTime li::before{content:"";position:absolute;left:0;top:5px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--crema);box-sizing:border-box}
+.lbY{font:700 12.5px var(--mono);color:var(--crema);letter-spacing:.02em}
+.lbTime b{font-size:15.5px;line-height:1.3}.lbTime p{margin:3px 0 0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.lbTerms{margin:0;display:flex;flex-direction:column;gap:8px}
+.lbTerms div{background:var(--surface);border-radius:var(--r-m);padding:11px 13px;box-shadow:var(--sh-1)}
+.lbTerms dt{font-weight:700}.lbTerms dd{margin:3px 0 0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.lbMyths{display:flex;flex-direction:column;gap:10px}
+.lbMyth{background:var(--surface);border-radius:var(--r-l);padding:13px 14px;box-shadow:var(--sh-1)}
+.lbMyth p{margin:0;line-height:1.5;font-size:14.5px}.lbMyth .lbM{font-weight:650;margin-bottom:8px}
+.lbMyth .pill{margin-right:8px;vertical-align:1px}.pill.good{background:color-mix(in srgb,var(--good) 16%,var(--surface));color:var(--good)}
+.lbQuiz{margin:0 0 14px}.lbQuiz>b{display:block;margin-bottom:8px;line-height:1.4}
+.lbOpts{display:flex;flex-direction:column;gap:6px}.lbOpts button{text-align:left;justify-content:flex-start;white-space:normal;line-height:1.35;padding:10px 12px}
+.lbOpts button.ok{background:color-mix(in srgb,var(--good) 16%,var(--surface));border-color:var(--good);color:var(--ink);opacity:1}
+.lbOpts button.no{background:color-mix(in srgb,var(--heat) 12%,var(--surface));border-color:var(--heat);color:var(--ink);opacity:1}
+.lbWhy{margin:8px 0 0!important;font-size:14px;color:var(--muted)}
