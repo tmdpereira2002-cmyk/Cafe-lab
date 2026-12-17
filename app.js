@@ -1,5 +1,5 @@
 // Clickjacking guard: GitHub Pages can't send frame-ancestors, so refuse to run inside another site's frame.
-if(window.top!==window.self){const k=()=>{document.body.textContent="";const a=document.createElement("a");a.href=location.href;a.target="_top";a.rel="noopener";a.textContent="Open Café Lab";document.body.append(a)};k();addEventListener("DOMContentLoaded",k);addEventListener("load",k);throw new Error("Café Lab does not run inside a frame")}
+if(window.top!==window.self){const k=()=>{document.body.textContent="";const a=document.createElement("a");a.href=location.href;a.target="_top";a.rel="noopener noreferrer";a.textContent="Open Café Lab";document.body.append(a)};k();addEventListener("DOMContentLoaded",k);addEventListener("load",k);throw new Error("Café Lab does not run inside a frame")}
 // ---------- Safety: everything below treats stored and synced data as untrusted ----------
 // escH: escape text before it goes into innerHTML. scrub: clean data in place when it is loaded,
 // restored or saved, so no stored string can carry HTML or quotes, and numbers stay numbers.
@@ -731,7 +731,8 @@ const fmtT=c=>c==null?"":setup.units==="F"?`${Math.round(c*9/5+32)} °F`:`${c} �
 const fmtR=(a,b)=>setup.units==="F"?`${Math.round(a*9/5+32)}–${Math.round(b*9/5+32)} °F`:`${a}–${b} °C`;
 const saveSetup=()=>{scrub(setup);try{localStorage.setItem("setup",JSON.stringify(setup))}catch{}if(typeof loading!=="undefined"&&!loading)setupRev=Date.now();syncSoon()};
 function byBrand(obj){const g0=new Map();for(const [k,v] of Object.entries(obj)){const b=v.brand||"Other";if(!g0.has(b))g0.set(b,[]);g0.get(b).push([k,v])}const oth=b=>/^Other\b/.test(b)?1:/^No grinder\b/.test(b)?-1:0,g=new Map([...g0].sort((a,b)=>oth(a[0])-oth(b[0])||a[0].localeCompare(b[0],"en",{sensitivity:"base"})));const nm=(b,v)=>v.name.startsWith(b+" ")?v.name.slice(b.length+1):b.includes(" / ")&&v.name.startsWith(b.split(" / ")[0]+" ")?v.name.slice(b.split(" / ")[0].length+1):v.name;return [...g].map(([b,xs])=>`<optgroup label="${escH(b)}">${xs.map(([k,v])=>`<option value="${escH(k)}" data-full="${escH(v.name)}"${v.aka?` data-alias="${escH(v.aka)}"`:""}>${escH(nm(b,v))}</option>`).join("")}</optgroup>`).join("")}
-function G(id=setup.grinder){const base=(hasKey(GRINDERS,id)&&GRINDERS[id])||mineG(id)||GRINDERS.custom,g={...base,...(id==="custom"?setup.cg:{}),id};const ls=setup.secManual?.[id]?null:learnedSec(id);if(ls){g.sec=ls.sec;g.learned=ls.n}else if(setup.sec[id])g.sec=setup.sec[id];return g}
+function G(id=setup.grinder){const base=(hasKey(GRINDERS,id)&&GRINDERS[id])||mineG(id)||GRINDERS.custom,g={...base,...(id==="custom"?setup.cg:{}),id};const ls=SELFTEST||setup.secManual?.[id]?null:learnedSec(id);if(ls){g.sec=ls.sec;g.learned=ls.n}else if(!SELFTEST&&setup.sec[id])g.sec=setup.sec[id];return g}
+var SELFTEST=false; // the built-in checks below must not depend on what this person's own shots have taught the app
 function M(id=setup.machine){const base=(hasKey(MACHINES,id)&&MACHINES[id])||mineM(id)||MACHINES.custom;return {...base,...(id==="custom"?setup.cm:{}),id}}
 function EM(styleKey,machineId){const m=M(machineId),st=STYLES[styleKey];return isBrew(st)?{...m,temp:true,tmin:85,tmax:96,pre:false,pressurized:false,short:"kettle",name:"kettle",kind:"kettle"}:m}
 const L=g=>g.type==="mm"?g.letters.length:1;
@@ -1155,7 +1156,7 @@ function predictStart(b,styleKey,o={}){const gid=o.gid||setup.grinder,g=o.g||G(g
   else{const gi0=parseGrind(g.start,g);if(gi0==null)return null;base=aim+g.sec*gi0+ROAST_SEC*(roastLv(b)-1)+DECAF_SEC*(b.decaf?1:0)}
   const gi=Math.max(0,Math.min(maxIdx(g),Math.round((base-aim+ds*(dose-18))/g.sec))),exp=Math.round(base-g.sec*gi+ds*(dose-18)),spread=n?Math.min(6,Math.max(3,Math.round(sd+2))):5;
   return {grind:fmtGrind(gi,g),lo:exp-spread,hi:exp+spread,n}}
-const T=(c,m)=>console.assert(c,m);
+const T=(c,m)=>console.assert(c,m);SELFTEST=true;
 T(advise({grinder:"sette270",machine:"custom",style:"two",grind:"7A",dose:17.5,yield:68,time:25,temp:90,taste:-1}).next==="6H","two-cup sour shot → 2 letters finer");
 T(advise({grinder:"sette270",machine:"custom",style:"two",beanObj:{robusta:50},grind:"7A",dose:17.5,yield:66,time:30,temp:90,taste:0.5,pre:3}).status==="ok","robusta blend: slight bitterness is fine");
 T(advise({grinder:"sette270",machine:"custom",style:"two",grind:"1B",dose:17.5,yield:66,time:15,temp:92,taste:0}).next==="1A","clamped at finest");
@@ -1191,7 +1192,7 @@ T(fmtGrind(parseGrind("12.5",{type:"num",min:0,max:50,step:0.5}),{type:"num",min
   T(predictStart({id:"n",roast:"medium"},"espresso",{gid:"t",g,list:[],ds:2.5,dose:18}).grind==="15","no history: the grinder's usual start");
   const D=[mk("a",14,26,18,"2026-01-01"),mk("a",14,31,20,"2026-01-02"),mk("a",14,26,18,"2026-01-03"),mk("a",14,31,20,"2026-01-04")];
   T(Math.abs(learnedDoseSec("t",D.map(x=>({...x,grinder:"t"})))?.sec-2.5)<0.6||!GRINDERS.t,"dose effect learned from shots");
-})();
+})();SELFTEST=false;
 const gaugePct=(v,lo,hi)=>Math.max(2,Math.min(98,(v-lo)/(hi-lo)*100));
 const ICON={ok:'<path d="M5 12l5 5 9-10"/>',warn:'<path d="M12 7v6M12 17h.01"/>',bad:'<path d="M7 7l10 10M17 7L7 17"/>'};
 
@@ -1489,7 +1490,7 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-open]");if
   if(k==="taste"){const id=TASTE_CARDS[i][0],li=LEARN.findIndex(l=>l[0]===id);if(li>=0)return openLearn(li)}
   if(k==="learn")return openLearn(+i);
   const [art,t,p]=TASTE_CARDS[i];openSheet(art,`<h2 id="sheetTitle">${t}</h2><p>${p}</p>`)});
-function openLearn(i){const [art,t,sub,paras]=allLearn()[i];if(art==="world")return openKnowledge();if(art==="milk"&&window.openMilkGuide)return openMilkGuide(h=>{openSheet("milk",h);$("sheetArt").hidden=true;$("sheetArt").innerHTML="";if(LANGS[setup.lang])trTree($("sheetBody"));return $("mgHost")},setup.lang);openSheet(art,`<h2 id="sheetTitle">${t}</h2><p class="hint">${sub}</p><ul>${paras.map(p=>`<li>${p}</li>`).join("")}</ul>`);if(art==="extraction")eyMount($("sheetBody"));if(art==="dose"||art==="dialorder")$("sheetBody").insertAdjacentHTML("beforeend",`<p><a class="extLink" href="https://www.youtube.com/@jameshoffmann" target="_blank" rel="noopener">James Hoffmann on YouTube ↗</a></p>`);if(art==="wheel"){$("sheetArt").innerHTML=wheelBlock();$("sheetBody").insertAdjacentHTML("beforeend",SCA_CARD)}}
+function openLearn(i){const [art,t,sub,paras]=allLearn()[i];if(art==="world")return openKnowledge();if(art==="milk"&&window.openMilkGuide)return openMilkGuide(h=>{openSheet("milk",h);$("sheetArt").hidden=true;$("sheetArt").innerHTML="";if(LANGS[setup.lang])trTree($("sheetBody"));return $("mgHost")},setup.lang);openSheet(art,`<h2 id="sheetTitle">${t}</h2><p class="hint">${sub}</p><ul>${paras.map(p=>`<li>${p}</li>`).join("")}</ul>`);if(art==="extraction")eyMount($("sheetBody"));if(art==="dose"||art==="dialorder")$("sheetBody").insertAdjacentHTML("beforeend",`<p><a class="extLink" href="https://www.youtube.com/@jameshoffmann" target="_blank" rel="noopener noreferrer">James Hoffmann on YouTube ↗</a></p>`);if(art==="wheel"){$("sheetArt").innerHTML=wheelBlock();$("sheetBody").insertAdjacentHTML("beforeend",SCA_CARD)}}
 function openSheet(art,html){$("sheetArt").hidden=false;$("sheet").classList.remove("noArt");$("sheetArt").innerHTML=ART[art];$("sheetBody").innerHTML=html;try{$("sheet").showModal()}catch{$("sheet").setAttribute("open","")}}
 $("sheetArt").addEventListener("click",e=>{const w=e.target.closest("[data-w]");if(w){wheelPick(+w.dataset.w);return}if($("wheelInfo")&&!e.target.closest("#wheelZoom"))return;const svg=$("sheetArt").querySelector("svg");if(!svg)return;$("zoomArt").innerHTML=svg.outerHTML.replace(/id="([^"]+)"/g,'id="$1z"').replace(/url\(#([^)]+)\)/g,"url(#$1z)");try{$("zoomDlg").showModal()}catch{$("zoomDlg").setAttribute("open","")}});
 $("zoomDlg").addEventListener("click",()=>$("zoomDlg").close());
@@ -1699,7 +1700,7 @@ function bigWheel(sel=-1){const c=160,P=(r,a)=>[c+r*Math.sin(a),c-r*Math.cos(a)]
 function wheelBlock(){return `<svg viewBox="0 0 320 320" class="bigWheel" role="img" aria-label="Coffee flavour wheel">${bigWheel()}</svg><div class="wInfo" id="wheelInfo"><p class="hint">Tap a slice to see what that flavour says about your cup.</p></div><button type="button" class="linkBtn" id="wheelZoom" style="margin-top:10px">Enlarge the wheel</button>`}
 function wheelPick(i){const [name,col,sub,tag,txt]=WHEEL[i],[tl,tc]=WTAG[tag];const svg=$("sheetArt").querySelector("svg.bigWheel");if(svg)svg.innerHTML=bigWheel(i);
  $("wheelInfo").innerHTML=`<div class="row" style="gap:8px;align-items:center"><i class="dot" style="background:${col};width:12px;height:12px"></i><b>${name}</b><span class="pill" style="background:${tc};color:#fff;border-color:transparent">${tl}</span></div><p>${txt}</p><p class="hint">${sub.join(" · ")}</p>`;$("wheelInfo").classList.remove("fresh");void $("wheelInfo").offsetWidth;$("wheelInfo").classList.add("fresh")}
-const SCA_CARD=`<div class="scaCard"><b>The official SCA flavour wheel</b><p>Café Lab's wheel is its own simpler version. The full Coffee Taster's Flavor Wheel by the Specialty Coffee Association and World Coffee Research has about 110 flavours and is the standard used by cuppers.</p><a class="ghostLink" href="https://sca.coffee/store/flavor-wheel" target="_blank" rel="noopener">See it on sca.coffee</a><p class="hint">© SCA and WCR 2016, licensed CC BY-NC-ND 4.0. That allows sharing it unchanged, with credit, for non-commercial use only.</p></div>`;
+const SCA_CARD=`<div class="scaCard"><b>The official SCA flavour wheel</b><p>Café Lab's wheel is its own simpler version. The full Coffee Taster's Flavor Wheel by the Specialty Coffee Association and World Coffee Research has about 110 flavours and is the standard used by cuppers.</p><a class="ghostLink" href="https://sca.coffee/store/flavor-wheel" target="_blank" rel="noopener noreferrer">See it on sca.coffee</a><p class="hint">© SCA and WCR 2016, licensed CC BY-NC-ND 4.0. That allows sharing it unchanged, with credit, for non-commercial use only.</p></div>`;
 
 
 // ---------- Tools ----------
