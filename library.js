@@ -140,7 +140,8 @@ window.renderLibrary=function(host,lang,open,sec){LANG=lang==="pt"||lang==="nl"?
 // open one article straight away (used by hints elsewhere in the app)
 window.LIB_OPEN=function(lang,file,ref,open){LANG=lang==="pt"||lang==="nl"?lang:"en";return need(file).then(()=>{got[file]._done=true;const h=article(ref);if(h)open(`<div class="lb lbArt">${h}</div>`)}).catch(()=>{})};
 // fixes for one brewer and one complaint, in the current language (used after a brew is rated)
-window.LIB_FIX=function(lang,method,kind){const it=(D().methods?.items||[]).find(x=>x.method===method&&x.fix&&x.fix[kind]&&x.fix[kind].length);if(!it)return [];const l=lang==="pt"||lang==="nl"?lang:"en";return it.fix[kind].map(x=>x[l]||x.en)};
+window.LIB_FIX=function(lang,method,kind,noGrind){const it=(D().methods?.items||[]).find(x=>x.method===method&&x.fix&&x.fix[kind]&&x.fix[kind].length);if(!it)return [];const l=lang==="pt"||lang==="nl"?lang:"en";return it.fix[kind].filter(x=>!noGrind||!/\bgrind|\bground\b/i.test(x.en)).map(x=>x[l]||x.en)};
+window.LIB_GUIDE=function(method){const it=(D().methods?.items||[]).find(x=>x.method===method);return it?it.id:""};
 window.LIB_NEED=f=>need(f).then(()=>{got[f]._done=true});
 // quiz answers and the "brew it" button work wherever an article is shown
 document.addEventListener("click",e=>{const o=e.target.closest("[data-lq]");if(o){const q=o.closest(".lbQuiz");if(!q||q.dataset.done)return;q.dataset.done="1";const ok=+q.dataset.ok;q.querySelectorAll("[data-lq]").forEach(b=>{b.disabled=true;if(+b.dataset.lq===ok)b.classList.add("ok");else if(b===o)b.classList.add("no")});const w=q.querySelector(".lbWhy");if(w)w.hidden=false;return}
