@@ -77,7 +77,13 @@ const css=`
  .mgA .phaseA{animation:mgHi 8s step-end infinite}.mgA .phaseB{animation:mgLo 8s step-end infinite}
  .mgA .foamUp{transform-box:fill-box;transform-origin:50% 100%;animation:mgFoamUp 1.6s cubic-bezier(.2,.8,.2,1) both}
 }
+@media (prefers-reduced-motion:no-preference){
+ .mgA .arrowDn{animation:mgArrowDn 1.8s ease-in-out infinite}
+ .mgA .spinArrow{transform-box:view-box;transform-origin:124px 98px;animation:mgSpinArrow 2.2s ease-in-out infinite}
+}
 @media (prefers-reduced-motion:reduce){.mgA .streamLo,.mgA .whiteDot{display:none}}
+@keyframes mgArrowDn{0%{opacity:0;transform:translateY(-6px)}30%,70%{opacity:1}100%{opacity:0;transform:translateY(8px)}}
+@keyframes mgSpinArrow{0%{opacity:0;transform:rotate(-22deg)}25%,70%{opacity:1}100%{opacity:0;transform:rotate(26deg)}}
 @keyframes mgCarton{0%{opacity:1}55%{opacity:1}75%,100%{opacity:0}}
 @keyframes mgStreamA{0%,50%{transform:scaleY(1);opacity:1}62%,100%{transform:scaleY(0);opacity:0}}
 @keyframes mgKnob{0%{transform:none}25%,70%{transform:rotate(90deg)}90%,100%{transform:none}}
@@ -195,19 +201,19 @@ const DRAW=[
    <g class="spin slow">${[0,1,2,3,4,5,6,7,8].map(i=>{const a=i*0.95,r=50-i*4;return `<circle class="shrink" style="animation-delay:${-i*0.33}s" cx="${124+Math.cos(a)*r}" cy="${98+Math.sin(a)*r}" r="${4.4-i*0.32}" fill="#fff" stroke="${MILK2}" stroke-width=".9"/>`}).join("")}</g>
    <circle cx="124" cy="98" r="9" fill="${MILK2}"/><circle cx="124" cy="98" r="4.5" fill="#D4C0A0"/>
    <path d="M196 84L156 92" stroke="${ST1}" stroke-width="8" stroke-linecap="round"/><path d="M196 84L156 92" stroke="${ST3}" stroke-width="5.6" stroke-linecap="round"/><circle cx="154" cy="92.5" r="5.5" fill="#2B3037"/>`)}
-  <g class="spinArrow ob" fill="none" stroke="var(--crema)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M92 166a76 76 0 0 0 82-10"/><path d="M166 149l10 6-5 10"/></g>
+  <g class="spinArrow ob" fill="none" stroke="var(--crema)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M156 166a76 76 0 0 1-82-10"/><path d="M82 149l-10 6 5 10"/></g>
   ${shadow(286,34)}${jug(256,100,60,78,116,"",{flip:1})}${wand(300,136,[344,62])}
   <g class="ob"><path d="M330 116H344M330 136H344" stroke="var(--ink)" stroke-width="1.3" stroke-linecap="round"/><path d="M337 117.500V134.5" stroke="var(--crema)" stroke-width="2.4" stroke-linecap="round"/></g>
   ${lbl(346,6,[L("deepA"),L("deepB")],[337,126],{right:true})}
   ${lbl(10,6,[L("vortA"),L("vortB")],[104,62])}
   ${phases(1,L)}`),
  // 6. temperature dial: air until about 37 °C, stop at 55–65 °C, damage above 70 °C
- L=>{const cx=104,cy=150,r=90,ang=t=>Math.PI*(1-t/80),pt=(t,R)=>[cx+Math.cos(ang(t))*R,cy-Math.sin(ang(t))*R];
+ L=>{const cx=100,cy=156,r=84,ang=t=>Math.PI*(1-t/80),pt=(t,R)=>[cx+Math.cos(ang(t))*R,cy-Math.sin(ang(t))*R];
   const arc=(a,b,col,w=14)=>{const[p,q]=[pt(a,r-13),pt(b,r-13)];return `<path d="M${p[0]} ${p[1]}A${r-13} ${r-13} 0 0 1 ${q[0]} ${q[1]}" stroke="${col}" stroke-width="${w}" fill="none"/>`};
   return svg(`${panel()}<g class="ob"><path d="M${cx-r-4} ${cy+4}A${r+4} ${r+4} 0 0 1 ${cx+r+4} ${cy+4}Z" fill="#17120F" opacity=".14" filter="url(#mgSoft)"/><path d="M${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}Z" style="fill:var(--surface)" stroke="${ST2}" stroke-width="1.4"/>
   ${arc(0,37,"#8FC0EE")}${arc(37,55,"#E9DDC9")}${arc(55,65,"#4FA868")}${arc(65,70,"#E9A452")}${arc(70,80,HOT)}
-  ${[0,10,20,30,40,50,60,70,80].map(t=>{const big=t%20===0,[a,b]=[pt(t,r-23),pt(t,r-(big?30:27))];return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="var(--ink)" stroke-width="${big?1.5:1}" stroke-linecap="round" opacity="${big?1:.5}"/>`+(big&&t>0&&t<80?`<text x="${pt(t,r-40)[0]}" y="${pt(t,r-40)[1]+3.5}" text-anchor="middle" class="tick">${t}</text>`:"")}).join("")}
-  <text x="${cx+r-30}" y="${cy-7}" text-anchor="middle" class="tick">°C</text></g>
+  ${[0,10,20,30,40,50,60,70,80].map(t=>{const big=t%20===0,[a,b]=[pt(t,r-23),pt(t,r-(big?30:27))];return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="var(--ink)" stroke-width="${big?1.5:1}" stroke-linecap="round" opacity="${big?1:.5}"/>`+(big&&t>0&&t<80?`<text x="${pt(t,r+10)[0]}" y="${pt(t,r+10)[1]+(t===0||t===80?-3:3.5)}" text-anchor="middle" class="tick">${t}</text>`:"")}).join("")}
+  <text x="${cx}" y="${cy+22}" text-anchor="middle" class="tick">°C</text></g>
   <g class="needle" style="transform-origin:${cx}px ${cy}px"><path d="M${cx+8} ${cy}L${cx-r+26} ${cy}" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/><path d="M${cx-r+34} ${cy}L${cx-r+26} ${cy}" stroke="${HOT}" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="8" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="3" style="fill:var(--surface)"/>
   <g class="stopPill"><rect x="${cx-31}" y="${cy-52}" width="62" height="22" rx="11" fill="#2B7A4B"/><text x="${cx}" y="${cy-37}" text-anchor="middle" class="stopT">STOP</text></g>
   ${lbl(346,8,[L("airZoneA"),L("airZoneB")],null,{right:true})}
