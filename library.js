@@ -121,7 +121,7 @@ function article(ref){const [sec,id]=String(ref).split(/:(.*)/s),d=D();
  const it=(d[sec]?.items||[]).find(x=>x.id===id);return it?articleB(it):""}
 
 // ---------- hub
-function hub(){return `<div class="lbHub">${SECS.map(s=>`<button type="button" class="lbTile" data-sec="${s.id}">${ico(s.ic)}<b>${nm(s.name)}</b><small>${nm(s.sub)}</small></button>`).join("")}</div>`}
+function hub(){const hide=Array.isArray(window.LIB_HIDE)?window.LIB_HIDE:[];return `<div class="lbHub">${SECS.filter(s=>!hide.includes(s.id)).map(s=>`<button type="button" class="lbTile" data-sec="${s.id}">${ico(s.ic)}<b>${nm(s.name)}</b><small>${nm(s.sub)}</small></button>`).join("")}</div>`}
 function draw(host){const st=host._lb,s=secById(st.sec);
  if(!s){host.innerHTML=hub();return}
  const top=`<div class="lbTop"><button type="button" class="kchip" data-sec="">← ${U("All topics","Todos os temas","Alle onderwerpen")}</button><h3>${nm(s.name)}</h3></div>`;
