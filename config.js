@@ -7,3 +7,9 @@ window.BICA_FIREBASE={
   messagingSenderId:"979873187518",
   appId:"1:979873187518:web:572333eebb7ab49762c0ef"
 };
+// The iPhone app runs at capacitor://localhost. The website's key (above) only accepts requests from the
+// website's own addresses, so Google refuses the app with 403 PERMISSION_DENIED. The app uses its own key:
+// no website restriction, limited to Identity Toolkit, Token Service and Cloud Firestore (see README).
+// Empty = the app uses the website's key.
+window.BICA_FIREBASE_APP_KEY="";
+if(location.protocol==="capacitor:"&&window.BICA_FIREBASE_APP_KEY)window.BICA_FIREBASE.apiKey=window.BICA_FIREBASE_APP_KEY;
