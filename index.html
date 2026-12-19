@@ -447,12 +447,30 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 .acctErr{color:var(--heat);font-weight:600;margin:0}.acctSeg{width:100%}.acctSeg button{flex:1}.acctNote{margin:0}
 .legalLinks a,.acctForm a,.legalBox a{color:var(--crema);font-weight:600}.legalBox{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.legalBox h3{margin:0}</style>
 <link rel="stylesheet" href="theme.css">
+<style>
+/* 2026-12 structure: one app, four sections, pages in a switch under the header */
+.subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -16px 0;padding:2px 16px 4px;scroll-padding-inline:16px}.subnav::-webkit-scrollbar{display:none}.subnav[hidden]{display:none}
+.subnav button{flex:none;min-height:40px;padding:8px 12px;border-radius:99px;background:var(--surface);color:var(--ink);font:600 13.5px var(--body);box-shadow:0 0 0 1px var(--line);border:0;white-space:nowrap}
+.subnav button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+.youList{padding:6px;gap:0;position:relative;z-index:6;overflow:visible}.youRow,.youLang>.langBtn{width:100%;display:flex;align-items:center;gap:14px;justify-content:flex-start;text-align:left;background:transparent;color:var(--ink);border:0;box-shadow:none;border-radius:14px;padding:12px;min-height:60px;max-width:none;font:inherit}
+.youRow:hover,.youLang>.langBtn:hover{background:var(--sunk)}.youList>*+*{border-top:1px solid var(--line)}
+.youRow>.ico,.youLang>.langBtn>svg:first-child{width:24px;height:24px;flex:none;color:var(--crema)}.youRow .chev{width:18px;height:18px;margin-left:auto;color:var(--muted);flex:none}
+.youTxt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.youTxt b{font-weight:600;font-size:16px}.youTxt .hint{font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+.youLang{width:100%}.youLang #langCode{margin-left:auto;font:600 13px var(--mono);color:var(--muted)}.youLang .langMenu{top:calc(100% - 4px)}
+#setupLine{display:block!important}
+.toast{top:max(12px,calc(env(safe-area-inset-top,0px) + 8px));bottom:auto!important;transform:translate(-50%,-24px) scale(.96)}.toast.on{transform:translate(-50%,0) scale(1)}
+#saveBtn{position:static;width:100%}
+#sLearn{display:flex;flex-direction:column;gap:10px}#sLearn .card{display:flex;flex-direction:row;align-items:center;gap:14px;padding:10px 14px 10px 10px;text-align:left;min-height:0}
+#sLearn .card .art{width:88px;height:66px;min-height:0;flex:none;border-radius:12px;overflow:hidden;padding:0;aspect-ratio:auto}#sLearn .card .art svg{width:100%;height:100%}#sLearn .card .art *{font-size:0}
+#sLearn .card .txt{padding:0;min-width:0}#sLearn .card h3{margin:0 0 2px;font-size:16.5px}#sLearn .card p{margin:0}#sLearn .card .more{display:none}
+</style>
+
 </head><body><main>
   <div class="brand">
     <img class="logo" src="logo.svg" alt="" width="38" height="38">
-    <h1>Café Lab</h1><button type="button" class="ghost whoBtn" id="whoBtn"><svg class="ico" viewBox="0 0 24 24"><circle class="t" cx="12" cy="8.2" r="3.7"/><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg><span id="whoName">Sign in</span></button><button type="button" class="ghost setupBtn" id="setupBtn" aria-label="Settings" title="Settings" ><svg class="ico cog" viewBox="0 0 24 24"><circle class="t" cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.2 2.3 2.5-.6.9 2.4 2.5.5-.2 2.6 2.2 1.4-1.3 2.2 1.3 2.2-2.2 1.4.2 2.6-2.5.5-.9 2.4-2.5-.6-1.2 2.3-1.2-2.3-2.5.6-.9-2.4-2.5-.5.2-2.6-2.2-1.4 1.3-2.2-1.3-2.2 2.2-1.4-.2-2.6 2.5-.5.9-2.4 2.5.6z" transform="translate(1.2 1.2) scale(.9)"/></svg><span id="setupLine"></span></button><div class="langWrap"><button type="button" class="ghost langBtn" id="langBtn" aria-label="Language: English (EN)" aria-controls="langMenu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24"><circle class="t" cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.6 2.4 3.9 5.3 3.9 8.6s-1.3 6.2-3.9 8.6c-2.6-2.4-3.9-5.3-3.9-8.6s1.3-6.2 3.9-8.6z"/></svg><span id="langCode">EN</span></button><div class="langMenu" id="langMenu" hidden><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="pt" lang="pt">Português</button><button type="button" data-lang="nl" lang="nl">Nederlands</button></div></div>
+    <h1>Café Lab</h1><button type="button" class="ghost whoBtn" id="whoBtn"><svg class="ico" viewBox="0 0 24 24"><circle class="t" cx="12" cy="8.2" r="3.7"/><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg><span id="whoName">Sign in</span></button>
   </div>
-  <div class="modeSw" role="group" aria-label="Mode"><button type="button" data-mode="simple" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path class="t" d="M4.5 9.5h11.5v3.2a5.75 5.75 0 0 1-11.5 0z"/><path d="M4.5 9.5h11.5v3.2a5.75 5.75 0 0 1-11.5 0z"/><path d="M16 10.7h1.4a2.3 2.3 0 0 1 0 4.6h-1.9M4 21h12.5M8 3.2c-.9 1.1.9 1.9 0 3.1M12.2 3.2c-.9 1.1.9 1.9 0 3.1"/></svg>Simple<span class="sub">any brewer</span></button><button type="button" data-mode="pro" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path class="t" d="M5.4 18.2a8.8 8.8 0 1 1 13.2 0z"/><path d="M5.4 18.2a8.8 8.8 0 1 1 13.2 0"/><path d="M12 13.4l3.8-4.6"/><circle class="f" cx="12" cy="13.4" r="1.6"/><path d="M12 5.800v1.400M6.600 9.800l1.200.7M5 14.400h1.400M19 14.400h-1.400"/></svg>Pro<span class="sub">espresso dial-in</span></button></div>
+  <div class="subnav" id="subnav" role="group" aria-label="Sections" hidden></div>
 
   <!-- LOG -->
   <section id="tab-log" data-tab>
@@ -570,13 +588,6 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
     </div>
     <div class="panel friends" id="friendsPro" hidden></div>
     <div class="panel"><div class="row spread"><h3>Every shot</h3><button class="ghost" id="exportBtn" type="button">Copy as CSV</button></div><div id="shotList" data-clamp="3"></div></div>
-    <div class="panel"><h3>Backup and restore</h3>
-      <p class="hint">Your shots and bags are saved on this device, and in your account if you sync. Download a backup to keep a copy or to move it to another phone or computer.</p>
-      <div class="row"><button type="button" id="backupFile"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.6v11M7.4 10.4l4.6 4.4 4.6-4.4M4.6 16.6v1.6a2.2 2.2 0 0 0 2.2 2.2h10.4a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></svg>Download backup</button><button type="button" class="ghost" id="backupBtn"><svg class="ico" viewBox="0 0 24 24"><rect class="t" x="8.4" y="8.4" width="12" height="12" rx="2.6"/><rect x="8.4" y="8.4" width="12" height="12" rx="2.6"/><path d="M15.6 5.2A2.2 2.2 0 0 0 13.6 3.6H5.8a2.2 2.2 0 0 0-2.2 2.2v7.800a2.2 2.2 0 0 0 1.600 2"/></svg>Copy backup</button><label class="chip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:99px"><svg class="ico" viewBox="0 0 24 24"><path d="M12 14.8V3.8M7.4 8.2L12 3.8l4.6 4.4M4.6 16.6v1.6a2.2 2.2 0 0 0 2.2 2.2h10.4a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></svg>Restore from file<input type="file" id="restoreFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
-      <textarea id="backupOut" rows="3" readonly hidden aria-label="Backup text"></textarea>
-      <details><summary>Paste a backup instead</summary><textarea id="restoreText" rows="3" placeholder="Paste the backup text here" style="margin-top:8px"></textarea><button type="button" id="restorePaste" class="ghost" style="margin-top:8px;width:100%">Check backup</button></details>
-      <div id="restoreConfirm" class="panel suggest" hidden></div>
-    </div>
     <div class="panel"><h3>Your bean bags</h3><p class="hint">Tap a bag for its blend, flavour and starting setup.</p><div id="favList"></div><div id="beanList" data-clamp="3" style="display:flex;flex-direction:column;gap:10px"></div>
       <details><summary>Add another bag</summary>
       <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
@@ -598,13 +609,12 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
     <div id="recipe"></div>
     <div id="guide" hidden></div>
     <div id="rate" hidden></div>
-    <div class="panel proHint"><p><b>Make espresso and want to dial it in properly?</b> Pro mode logs every shot and tells you exactly how to change your grind.</p><button type="button" class="ghost" data-setmode="pro">Switch to Pro</button></div>
+    <div class="panel proHint"><p><b>Make espresso and want to dial it in properly?</b> Log each shot and Café Lab tells you exactly how to change your grind.</p><button type="button" class="ghost" data-setmode="pro">Open espresso dial-in</button></div>
   </section>
   <section id="s-guides" data-stab hidden>
     <h2>Guides</h2><p class="hint">The basics, in a few minutes each.</p>
     <div class="cards" id="sLearn"></div>
-    <h2 style="margin-top:10px">Coffee drinks</h2><p class="hint">What's in each cup and how to make it.</p>
-    <div class="cards" id="sDrinks"></div>
+    <div class="cards" id="sDrinks" hidden></div>
   </section>
   <section id="s-know" data-stab hidden>
     <h2>The coffee library</h2><p class="hint">History, traditions, brew methods, decaf and every coffee word explained.</p>
@@ -615,6 +625,23 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
     <div id="sRecipes"></div>
     <div class="panel friends" id="friendsSimple" hidden></div>
     <div class="panel" id="journal" data-clamp="3"></div>
+  </section>
+  <section id="s-you" data-stab hidden>
+    <h2>You</h2>
+    <div class="panel youList">
+      <button type="button" class="youRow" id="youAcct"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="t" cx="12" cy="8.2" r="3.7"/><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg><span class="youTxt"><b>Account and sync</b><span class="hint" id="youAcctLine">Optional: keep your coffee in step on all your devices.</span></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="youRow setupBtn" id="setupBtn"><svg aria-hidden="true" class="ico cog" viewBox="0 0 24 24"><circle class="t" cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.2 2.3 2.5-.6.9 2.4 2.5.5-.2 2.6 2.2 1.4-1.3 2.2 1.3 2.2-2.2 1.4.2 2.6-2.5.5-.9 2.4-2.5-.6-1.2 2.3-1.2-2.3-2.5.6-.9-2.4-2.5-.5.2-2.6-2.2-1.4 1.3-2.2-1.3-2.2 2.2-1.4-.2-2.6 2.5-.5.9-2.4 2.5.6z" transform="translate(1.2 1.2) scale(.9)"/></svg><span class="youTxt"><b>Gear and settings</b><span class="hint" id="setupLine"></span></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="langWrap youLang"><button type="button" class="youRow langBtn" id="langBtn" aria-label="Language: English (EN)" aria-controls="langMenu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24"><circle class="t" cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.6 2.4 3.9 5.3 3.9 8.6s-1.3 6.2-3.9 8.6c-2.6-2.4-3.9-5.3-3.9-8.6s1.3-6.2 3.9-8.6z"/></svg><span class="youTxt"><b>Language</b><span class="hint">English, Português, Nederlands</span></span><span id="langCode">EN</span></button><div class="langMenu" id="langMenu" hidden><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="pt" lang="pt">Português</button><button type="button" data-lang="nl" lang="nl">Nederlands</button></div></div>
+    </div>
+    <div class="panel" id="backupPanel"><h3>Backup and restore</h3>
+      <p class="hint">Your shots and bags are saved on this device, and in your account if you sync. Download a backup to keep a copy or to move it to another phone or computer.</p>
+      <div class="row"><button type="button" id="backupFile"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.6v11M7.4 10.4l4.6 4.4 4.6-4.4M4.6 16.6v1.6a2.2 2.2 0 0 0 2.2 2.2h10.4a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></svg>Download backup</button><button type="button" class="ghost" id="backupBtn"><svg class="ico" viewBox="0 0 24 24"><rect class="t" x="8.4" y="8.4" width="12" height="12" rx="2.6"/><rect x="8.4" y="8.4" width="12" height="12" rx="2.6"/><path d="M15.6 5.2A2.2 2.2 0 0 0 13.6 3.6H5.8a2.2 2.2 0 0 0-2.2 2.2v7.800a2.2 2.2 0 0 0 1.600 2"/></svg>Copy backup</button><label class="chip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:99px"><svg class="ico" viewBox="0 0 24 24"><path d="M12 14.8V3.8M7.4 8.2L12 3.8l4.6 4.4M4.6 16.6v1.6a2.2 2.2 0 0 0 2.2 2.2h10.4a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></svg>Restore from file<input type="file" id="restoreFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
+      <textarea id="backupOut" rows="3" readonly hidden aria-label="Backup text"></textarea>
+      <details><summary>Paste a backup instead</summary><textarea id="restoreText" rows="3" placeholder="Paste the backup text here" style="margin-top:8px"></textarea><button type="button" id="restorePaste" class="ghost" style="margin-top:8px;width:100%">Check backup</button></details>
+      <div id="restoreConfirm" class="panel suggest" hidden></div>
+    </div>
+    <div class="panel youLegal"><h3>Privacy and legal</h3><p class="hint">No ads, no tracking, no analytics. Without an account, everything stays on this device.</p>
+      <p class="hint legalLinks"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a> · <a href="licenses.html">Licences</a></p></div>
   </section>
 </main>
 

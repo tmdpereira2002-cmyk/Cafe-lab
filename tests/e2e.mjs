@@ -76,7 +76,7 @@ const appWorks = async (page, label) => {
     const bad = [];
     if (window.cafeLabReady !== true) bad.push("did not finish starting");
     if (document.getElementById("rescue")) bad.push("rescue screen shown");
-    for (const t of ["hist", "dial", "log", "journal"]) { try { show(t) } catch (e) { bad.push(t + ": " + e.message) } }
+    for (const t of ["hist", "dial", "log", "journal", "you"]) { try { show(t) } catch (e) { bad.push(t + ": " + e.message) } }
     try { show("log") } catch (e) {}
     return bad;
   });
@@ -218,7 +218,7 @@ try {
   writeFileSync(bad, JSON.stringify({ app: "bica-lab", v: 1, at: 5, setup: { drink: "toString", lang: "constructor", myG: [1] },
     shots: [{ id: 7, at: {}, bean: "b1", style: "constructor", dose: 18, yield: 36, time: 28, temp: 93, grind: "12", taste: 0 }],
     beans: [{ id: "b1", roaster: "R", name: "hasOwnProperty", roast: "medium", src: "see website", robusta: null, startTemp: 92 }, null] }));
-  await D.page.evaluate(() => show("hist"));
+  await D.page.evaluate(() => show("you"));
   await D.page.setInputFiles("#restoreFile", bad);
   await D.page.waitForTimeout(400);
   await D.page.click("#restoreYes");
