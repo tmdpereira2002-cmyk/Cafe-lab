@@ -23,11 +23,11 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Install
         run: |
           npm ci
-          npm i -g firebase-tools@13.35.1
+          npm i -g firebase-tools@16.0.1
           npm i --no-save playwright@1.63.0
           npx playwright install --with-deps chromium webkit
       - name: fb.js matches src/sync.js (never edit fb.js by hand)
@@ -35,6 +35,14 @@ jobs:
       - name: No inline scripts or event handlers (blocked by the CSP)
         run: |
           ! grep -nE '<script>|<script [^>]*>[^<]|\son[a-z]+="' index.html
+      - name: firestore.rules is the same as in Café Lab Business (the two apps share one Firebase project)
+        run: |
+          # A warning, not a failure: a rules change lands in both repos one after the other.
+          if curl -fsSL https://raw.githubusercontent.com/tmdpereira2002-cmyk/cafe-lab-business/main/firestore.rules -o /tmp/biz.rules; then
+            diff -u /tmp/biz.rules firestore.rules || echo "::warning file=firestore.rules::firestore.rules differs from Café Lab Business's copy. Keep the two identical."
+          else
+            echo "::warning::Could not fetch Café Lab Business's firestore.rules to compare."
+          fi
       - name: Firestore rules tests
         run: npm run test:rules
       - name: Two-device end-to-end test (Chromium)
