@@ -34,7 +34,21 @@ function fakeBridge(opts) {
     Share: plugin("Share", ["share"]),
     Filesystem: plugin("Filesystem", ["writeFile", "deleteFile"]),
     Browser: plugin("Browser", ["open"]),
-    SystemBars: plugin("SystemBars", ["setStyle"])
+    SystemBars: plugin("SystemBars", ["setStyle"]),
+    // in-app purchases: a tiny StoreKit stand-in that remembers what was bought
+    NativePurchases: (() => {
+      const owned = [], rec = (m, a) => window.__calls.push(["NativePurchases." + m, a]);
+      const fail = m => (window.__fail || {})["NativePurchases." + m];
+      const P = { "cafelab.pro.monthly": "€2,99", "cafelab.pro.yearly": "€19,99", "cafelab.pro.lifetime": "€49,99" };
+      return {
+        getProducts: async a => { rec("getProducts", a); if (fail("getProducts")) throw new Error(fail("getProducts")); return { products: a.productIdentifiers.filter(i => P[i]).map(i => ({ identifier: i, title: i, priceString: P[i], price: 1, currencyCode: "EUR" })) }; },
+        purchaseProduct: async a => { rec("purchaseProduct", a); if (fail("purchaseProduct")) throw new Error(fail("purchaseProduct")); const t = { transactionId: "t" + owned.length, productIdentifier: a.productIdentifier, purchaseDate: new Date().toISOString(), willCancel: false, isActive: true, ...(a.productType === "subs" ? { expirationDate: new Date(Date.now() + 30 * 864e5).toISOString() } : {}) }; owned.push(t); return t; },
+        getPurchases: async a => { rec("getPurchases", a); return { purchases: owned.slice() }; },
+        restorePurchases: async () => { rec("restorePurchases"); },
+        manageSubscriptions: async () => { rec("manageSubscriptions"); },
+        addListener: async () => ({ remove: async () => {} }),
+      };
+    })()
   } : {};
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins };
 }
@@ -151,6 +165,43 @@ try {
   await B.page.click("#timerBtn"); await B.page.click("#timerBtn");
   await B.ctx.close();
   console.log("✔ without plugins the app falls back to a normal download");
+
+  // 7. Café Lab Pro: hidden on the web; in the app, prices from the store, buy, restore, manage
+  const W2 = await open(browser, "web pro", { native: false });
+  assert.deepEqual(await W2.page.evaluate(() => [window.cafePro.available, window.cafePro.active(), !!document.getElementById("proBox")]), [false, false, false]);
+  await W2.ctx.close();
+  const P = await open(browser, "app pro", { native: true, plugins: true });
+  assert.equal(await P.page.evaluate(() => window.cafePro.active()), false);
+  await P.calls();
+  await P.page.click("#setupBtn");
+  await P.page.waitForSelector('#proBox [data-pro="buy"]');
+  if (process.env.SHOT) await P.page.locator("#proBox").screenshot({ path: process.env.SHOT.replace(".png", "-plans.png") });
+  const proText = await P.page.textContent("#proBox");
+  for (const t of ["Café Lab Pro", "€2,99", "€19,99", "€49,99", "Restore purchases", "renew automatically", "Terms of use"]) assert.ok(proText.includes(t), t);
+  assert.deepEqual(names(await P.calls()).filter(n => n === "NativePurchases.getProducts").length, 2, "prices load when Settings opens");
+  await P.page.evaluate(() => { window.__fail = { "NativePurchases.purchaseProduct": "User cancelled" }; document.getElementById("toast").textContent = ""; });
+  await P.page.click('#proBox [data-id="cafelab.pro.yearly"]'); await P.page.waitForTimeout(300);
+  assert.equal((await P.page.textContent("#toast")).trim(), "", "a cancelled purchase says nothing");
+  assert.equal(await P.page.evaluate(() => window.cafePro.active()), false);
+  await P.page.evaluate(() => { window.__fail = {}; window.__pro = []; window.cafePro.onChange(on => window.__pro.push(on)); });
+  await P.page.click('#proBox [data-id="cafelab.pro.yearly"]'); await P.page.waitForTimeout(300);
+  assert.deepEqual((await P.calls()).find(x => x[0] === "NativePurchases.purchaseProduct")[1], { productIdentifier: "cafelab.pro.yearly", productType: "subs", quantity: 1 });
+  assert.deepEqual(await P.page.evaluate(() => [window.cafePro.active(), window.__pro]), [true, [true]]);
+  assert.match(await P.page.textContent("#proBox"), /Pro is on\..*Renews on/s);
+  if (process.env.SHOT) await P.page.locator("#proBox").screenshot({ path: process.env.SHOT });
+  await P.page.click('#proBox [data-pro="manage"]'); await P.page.waitForTimeout(100);
+  assert.ok(names(await P.calls()).includes("NativePurchases.manageSubscriptions"));
+  // Portuguese and Dutch texts
+  await P.page.evaluate(() => setLang("nl")); await P.page.waitForTimeout(200);
+  assert.match(await P.page.textContent("#proBox"), /Pro staat aan/);
+  await P.page.evaluate(() => setLang("en"));
+  // a damaged saved hint never turns Pro on by itself, and StoreKit's answer wins at the next launch
+  await P.page.evaluate(() => localStorage.setItem("cafeLabPro", JSON.stringify({ active: "yes", product: "<img src=x onerror=alert(1)>" })));
+  await P.page.reload(); await P.page.waitForTimeout(1500);
+  assert.equal(await P.page.evaluate(() => window.cafePro.active()), false, "fake bridge forgets purchases on reload");
+  assert.equal(await P.page.evaluate(() => JSON.parse(localStorage.getItem("cafeLabPro")).active), false);
+  await P.ctx.close();
+  console.log("✔ Pro: hidden on the web; prices, buy, cancel and manage in the app");
 
   if (problems.length) { console.log("Problems:\n" + problems.join("\n")); process.exitCode = 1; }
   else console.log("✔ no page errors or console errors");

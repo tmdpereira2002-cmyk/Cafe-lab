@@ -78,6 +78,7 @@ test("a Café Lab account can't read or change Café Lab Business data", async (
     await setDoc(doc(f, "bizCafes/boss/work/staff1"), { data: "{}", updatedAt: 1, v: 1 });
     await setDoc(doc(f, "bizUsers/boss"), { cafe: "boss", kind: "owner" });
     await setDoc(doc(f, "bizAccounts/alice"), { x: 1 });
+    await setDoc(doc(f, "bizBilling/boss"), { status: "active", paidUntil: 1800000000000 });
   });
   const apple = { firebase: { sign_in_provider: "apple.com" }, email: "alice@example.com", email_verified: true };
   for (const db of [as("alice", pw("alice")), as("alice", apple), as("anon1", anon), env.unauthenticatedContext().firestore()]) {
@@ -90,6 +91,9 @@ test("a Café Lab account can't read or change Café Lab Business data", async (
     await assertFails(getDoc(doc(db, "bizUsers/boss")));
     await assertFails(getDocs(collection(db, "bizUsers")));
     await assertFails(getDoc(doc(db, "bizAccounts/alice")));
+    await assertFails(getDoc(doc(db, "bizBilling/boss")));
+    await assertFails(getDocs(collection(db, "bizBilling")));
+    await assertFails(setDoc(doc(db, "bizBilling/alice"), { status: "active", paidUntil: 4100000000000 }));
   }
   // an Apple sign-in (home app only) can't start a café
   await assertFails(setDoc(doc(as("alice", apple), "bizCafes/alice"), { owner: "alice", members: ["alice"], updatedAt: 1, v: 3 }));
