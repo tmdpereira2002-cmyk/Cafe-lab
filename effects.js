@@ -60,14 +60,14 @@ const COMPARE={
      `${bubbles(90,3,.6,1.6,"#5a2e14",.55)}${bubbles(40,11,.5,1.1,"#e0ad74",.6)}<path d="M112 84c14-10 30-12 46-4" fill="none" stroke="#e0ad74" stroke-width="3" stroke-linecap="round" opacity=".45"/>`),
   la:"Fast shot: pale, thin, big bubbles",lb:"Good shot: hazelnut, fine, lasting",
   cap:"Pale, thin crema that breaks up fast often means a fast, under-extracted shot or old beans. Taste still comes first."},
- channel:{label:"A shot seen from below: channelling next to an even flow",
+ channel:{label:"Channelling next to an even flow",
   a:`<svg viewBox="0 0 300 190" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"><path d="M70 30h160l-8 36a10 10 0 0 1-10 8H88a10 10 0 0 1-10-8z" fill="var(--surface)"/><path d="M84 62h132" stroke="#c9a06a" stroke-width="9"/><path d="M96 62h20M170 62h28" stroke="#e8cf9e" stroke-width="9"/></g>
      <g stroke="#b0763f" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M120 74c-6 30-30 60-58 80"/><path d="M186 74c10 24 34 44 62 54"/><path d="M150 76v100" stroke-width="4" stroke="#6b3a1c"/></g>
      <g fill="#b0763f">${[[80,120],[70,140],[226,112],[240,124],[60,160],[252,140],[96,104]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5"/>`).join("")}</g></svg>`,
   b:`<svg viewBox="0 0 300 190" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"><path d="M70 30h160l-8 36a10 10 0 0 1-10 8H88a10 10 0 0 1-10-8z" fill="var(--surface)"/><path d="M84 62h132" stroke="#8a4a22" stroke-width="9"/></g>
      <path d="M110 74c12 10 24 18 30 34h20c6-16 18-24 30-34z" fill="#a0612f" opacity=".9"/><path d="M144 106c2 30 2 50 0 74h12c-2-24-2-44 0-74z" fill="#7a431f"/><path d="M147 108v68" stroke="#d6a46a" stroke-width="1.5" opacity=".7"/></svg>`,
   la:"Channelling: spurts and pale spots",lb:"Even: one steady stream",
-  cap:"Seen from below with a bottomless portafilter. Spurts and pale patches mean the water found a shortcut through the puck: improve your puck prep."}
+  cap:"A bottomless portafilter, seen from the side. Spurts and pale patches mean the water found a shortcut through the puck: improve your puck prep."}
 };
 function compareHTML(key){const c=COMPARE[key];
   return `<figure class="fxCmp" data-cmp="${key}" style="--p:50%"><div class="fxCmpStage" role="img" aria-label="${tr(c.label)}"><div class="fxCmpB">${c.b}</div><div class="fxCmpA">${c.a}</div>
@@ -128,10 +128,10 @@ add(PT,{"What's inside a portafilter":"O que há dentro de um porta-filtro","Wha
  "Use a medium-fine moka grind and medium-low heat with the lid open. Take it off the heat as soon as it starts to gurgle.":"Usa moagem para moka e lume médio-baixo com a tampa aberta. Tira do lume mal comece a borbulhar.",
  "Never block the safety valve, and let the pot cool before you open it: the base is under pressure and very hot.":"Nunca tapes a válvula de segurança e deixa a cafeteira arrefecer antes de a abrir: a base está sob pressão e muito quente.",
  "Fast shot: pale, thin, big bubbles":"Café rápido: claro, fino, bolhas grandes","Good shot: hazelnut, fine, lasting":"Bom café: avelã, fino, duradouro",
- "Pale, thin crema that breaks up fast often means a fast, under-extracted shot or old beans. Taste still comes first.":"Crema clara e fina que desaparece depressa costuma indicar um café rápido, pouco extraído, ou grão velho. O sabor vem sempre primeiro.",
+ "Pale, thin crema that breaks up fast often means a fast, under-extracted shot or old beans. Taste still comes first.":"Creme claro e fino que desaparece depressa costuma indicar um café rápido, pouco extraído, ou grão velho. O sabor vem sempre primeiro.",
  "Channelling: spurts and pale spots":"Canalização: esguichos e manchas claras","Even: one steady stream":"Por igual: um fio constante",
- "Seen from below with a bottomless portafilter. Spurts and pale patches mean the water found a shortcut through the puck: improve your puck prep.":"Visto por baixo com um porta-filtro sem fundo. Esguichos e manchas claras mostram que a água encontrou um atalho pela pastilha: melhora a preparação.",
- "Compare the two pictures":"Comparar as duas imagens","A portafilter, taken apart":"Um porta-filtro desmontado","A moka pot, taken apart":"Uma cafeteira moka desmontada","Crema of a fast shot next to a good one":"A crema de um café rápido ao lado de um bom","A shot seen from below: channelling next to an even flow":"Um café visto por baixo: canalização ao lado de um fluxo por igual"});
+ "A bottomless portafilter, seen from the side. Spurts and pale patches mean the water found a shortcut through the puck: improve your puck prep.":"Um porta-filtro sem fundo, visto de lado. Esguichos e manchas claras mostram que a água encontrou um atalho pela pastilha: melhora a preparação.",
+ "Compare the two pictures":"Comparar as duas imagens","A portafilter, taken apart":"Um porta-filtro desmontado","A moka pot, taken apart":"Uma cafeteira moka desmontada","Crema of a fast shot next to a good one":"O creme de um café rápido ao lado de um bom","Channelling next to an even flow":"Canalização ao lado de um fluxo por igual"});
 add(NL,{"What's inside a portafilter":"Wat zit er in een portafilter","What's inside a moka pot":"Wat zit er in een mokapot","Tap to take it apart.":"Tik om hem uit elkaar te halen.","Take it apart":"Uit elkaar halen","Put it together":"In elkaar zetten",
  "Group head and gasket":"Zetgroep en rubber","The machine's outlet. The rubber gasket seals the portafilter: replace it when it gets hard or the portafilter leaks.":"De uitloop van de machine. Het rubber sluit de portafilter af: vervang het als het hard wordt of de portafilter lekt.",
  "Shower screen":"Douchezeefje","Spreads the hot water evenly over the coffee. Brush it after use and soak it now and then.":"Verdeelt het hete water gelijkmatig over de koffie. Borstel het na gebruik en laat het af en toe weken.",
@@ -146,10 +146,10 @@ add(NL,{"What's inside a portafilter":"Wat zit er in een portafilter","What's in
  "Use a medium-fine moka grind and medium-low heat with the lid open. Take it off the heat as soon as it starts to gurgle.":"Gebruik een mokamaling en laag tot middelhoog vuur met het deksel open. Haal hem van het vuur zodra hij begint te pruttelen.",
  "Never block the safety valve, and let the pot cool before you open it: the base is under pressure and very hot.":"Blokkeer nooit het veiligheidsventiel en laat de pot afkoelen voor je hem openmaakt: de onderkant staat onder druk en is erg heet.",
  "Fast shot: pale, thin, big bubbles":"Snelle shot: licht, dun, grote bellen","Good shot: hazelnut, fine, lasting":"Goede shot: hazelnootbruin, fijn, blijvend",
- "Pale, thin crema that breaks up fast often means a fast, under-extracted shot or old beans. Taste still comes first.":"Lichte, dunne crema die snel verdwijnt wijst vaak op een snelle, onderge-extraheerde shot of oude bonen. Smaak gaat altijd voor.",
+ "Pale, thin crema that breaks up fast often means a fast, under-extracted shot or old beans. Taste still comes first.":"Lichte, dunne crema die snel verdwijnt wijst vaak op een snelle, ondergeëxtraheerde shot of oude bonen. Smaak gaat altijd voor.",
  "Channelling: spurts and pale spots":"Channeling: spuiten en lichte plekken","Even: one steady stream":"Gelijkmatig: één rustige straal",
- "Seen from below with a bottomless portafilter. Spurts and pale patches mean the water found a shortcut through the puck: improve your puck prep.":"Van onderen gezien met een bodemloze portafilter. Spuiten en lichte plekken betekenen dat het water een kortere weg door de puck vond: verbeter je puckvoorbereiding.",
- "Compare the two pictures":"Vergelijk de twee afbeeldingen","A portafilter, taken apart":"Een portafilter uit elkaar gehaald","A moka pot, taken apart":"Een mokapot uit elkaar gehaald","Crema of a fast shot next to a good one":"Crema van een snelle shot naast die van een goede","A shot seen from below: channelling next to an even flow":"Een shot van onderen gezien: channeling naast een gelijkmatige stroom"});
+ "A bottomless portafilter, seen from the side. Spurts and pale patches mean the water found a shortcut through the puck: improve your puck prep.":"Een bodemloze portafilter, van opzij gezien. Spuiten en lichte plekken betekenen dat het water een kortere weg door de puck vond: verbeter je puckvoorbereiding.",
+ "Compare the two pictures":"Vergelijk de twee afbeeldingen","A portafilter, taken apart":"Een portafilter uit elkaar gehaald","A moka pot, taken apart":"Een mokapot uit elkaar gehaald","Crema of a fast shot next to a good one":"Crema van een snelle shot naast die van een goede","Channelling next to an even flow":"Channeling naast een gelijkmatige stroom"});
 }catch(e){}
 install();
 })();
