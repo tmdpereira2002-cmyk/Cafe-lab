@@ -317,8 +317,19 @@ try {
   assert.match(await G.page.textContent("#toast"), /Not saved/, "a full phone doesn't pretend the coffee was saved");
   await G.page.setViewportSize({ width: 320, height: 568 });
   for (const lang of ["en", "nl", "pt"]) {
-    const wide = await G.page.evaluate(lang => { setup.lang = lang; const out = []; for (const m of Object.keys(METHODS)) { sm = m; cups = 1; recipeStep("recipe"); show("recipe"); applyLang(); if (document.documentElement.scrollWidth > innerWidth) out.push(m); } return out; }, lang);
-    assert.deepEqual(wide, [], `${lang}: every recipe fits a 320 px wide phone`);
+    const wide = await G.page.evaluate(async lang => {
+      setup.lang = lang; const out = [];
+      for (const m of Object.keys(METHODS)) {
+        sm = m; cups = 1; recipeStep("recipe"); show("recipe"); applyLang();
+        // measure what people see: the picker is in place and the page has finished sliding in
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        for (const a of document.getAnimations()) if (a.effect.getComputedTiming().endTime < Infinity) a.finish();
+        const w = document.documentElement.scrollWidth;
+        if (w > innerWidth) out.push(`${m} ${w}>${innerWidth}: ` + [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map(e => `${e.tagName}#${e.id}.${e.getAttribute("class")} ${Math.round(e.getBoundingClientRect().right)}`).join(", "));
+      }
+      return out;
+    }, lang);
+    assert.equal(wide.join("\n"), "", `${lang}: every recipe fits a 320 px wide phone\n${wide.join("\n")}`);
   }
   assert.deepEqual(await G.page.evaluate(() => ["Delete bag", "Italy, 20 bags", "medium, 40% robusta"].filter(t => trText(t) == null)), [], "translated texts");
   console.log("✔ brew timer after a locked phone, full storage, small screens");
