@@ -6,66 +6,72 @@
 (function(){
 "use strict";
 const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-const S='stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
-const COFFEE="#6b4029",COFFEE_TOP="#7d4c30";
-const holes=(x0,x1,y,step,r)=>{let h="";for(let x=x0;x<=x1;x+=step)h+=`<circle cx="${x}" cy="${y}" r="${r}"/>`;return h};
+// The materials and shapes come from art.js, so these pictures match all the others.
+const K=window.CLART&&window.CLART.kit;if(!K)return;
+const {m,el,ci,re,pa,ln,fr,cyl,sh,dots,cupTop,GRAIN}=K;
+const ring=(cx,cy,rx,ry,r)=>{let h="";const n=Math.round(rx/2.6);for(let i=0;i<n;i++){const a=i/n*6.283;h+=ci(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,r,"#4A525C")}return h};
 
 // ---------- exploded views ----------
 // Each part: its drawing, where it sits put together (a) and taken apart (e), in SVG units down the page.
+// You look slightly from above, so lower parts are drawn first. "front" is the near wall of the last part: it hides
+// what sits inside it once everything is put together.
 const EXPLODE={
  porta:{view:"0 0 320 280",label:"A portafilter, taken apart",parts:[
-  {a:60,e:0,b:38,svg:`<g ${S}><rect x="60" y="18" width="140" height="40" rx="8" fill="var(--surface)"/><path d="M84 30h92" stroke-width="1.5" opacity=".45"/><rect x="78" y="56" width="104" height="8" rx="3" fill="var(--ink)"/></g>`,
+  {a:74,e:4,b:36,svg:`${cyl(130,52,50,61,"#17191C","#2C3138",.12)}${cyl(130,20,68,46,m("Steel"),m("SteelV"),.12)}${fr(130,46,68,53,58,m("Steel"),.12)}${el(130,20,40,4.6,"#8E98A4",'opacity=".45"')}${ln("M64 28A68 8.2 0 0 0 196 28","#fff",1.4,'opacity=".6"')}`,
    n:"Group head and gasket",d:"The machine's outlet. The rubber gasket seals the portafilter: replace it when it gets hard or the portafilter leaks."},
-  {a:60,e:26,b:66,svg:`<g ${S}><rect x="82" y="64" width="96" height="5" rx="2" fill="var(--sunk)"/></g><g fill="var(--ink)" opacity=".55">${holes(88,172,66.5,7,1)}</g>`,
+  {a:52,e:28,b:66,svg:`${cyl(130,64,48,68,m("Steel"),m("SteelV"),.13)}<g opacity=".7">${ring(130,64,41,5.1,.95)}${ring(130,64,30,3.7,.9)}${ring(130,64,18,2.2,.85)}${ci(130,64,1.6,"#4A525C")}</g>`,
    n:"Shower screen",d:"Spreads the hot water evenly over the coffee. Brush it after use and soak it now and then."},
-  {a:60,e:58,b:78,svg:`<g ${S}><path d="M88 71h84v14H88z" fill="${COFFEE}"/><path d="M88 71h84" stroke="${COFFEE_TOP}" stroke-width="3"/></g><g fill="#a87650" opacity=".7"><circle cx="100" cy="78" r="1.2"/><circle cx="118" cy="81" r="1"/><circle cx="137" cy="76" r="1.2"/><circle cx="156" cy="80" r="1"/></g>`,
+  {a:58,e:57,b:79,svg:`${cyl(130,73,42,88,m("Ground"),m("GroundTop"),.13)}${dots(60,21,130,82,40,8,.4,.9,GRAIN,.55)}${dots(40,8,130,73,38,4.4,.35,.8,GRAIN,.7)}`,
    n:"Coffee puck",d:"Ground coffee, spread evenly and tamped flat and level. Most shot problems start here."},
-  {a:60,e:96,b:82,svg:`<g ${S}><path d="M84 68h92l-4 22a6 6 0 0 1-6 5H94a6 6 0 0 1-6-5z" fill="none"/><path d="M82 68h96" stroke-width="3"/></g><g fill="var(--ink)" opacity=".6">${holes(98,162,92.5,6,.9)}</g>`,
+  {a:58,e:94,b:82,svg:`${fr(130,70,46,94,41,m("Steel"),.13)}<g opacity=".6">${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(i=>{const t=(i-6)/6*38;return ci(130+t,93+4.6*Math.sqrt(1-Math.pow(t/41,2)),.9,"#3A414A")}).join("")}</g>${el(130,70,50,6.6,m("SteelV"))}${el(130,70.6,44,5.4,m("SteelIn"))}`,
    n:"Basket",d:"Hundreds of tiny holes hold the coffee back and let the espresso through. A pressurized (dual-wall) basket has only one hole underneath."},
-  {a:60,e:136,b:86,svg:`<g ${S}><path d="M74 66h112v14c0 14-10 22-24 22h-64c-14 0-24-8-24-22z" fill="var(--surface)"/><path d="M186 76h22l82 6v10l-82 4h-22" fill="var(--espresso)"/><path d="M116 102v8h28v-8" fill="var(--surface)"/><path d="M120 110l-4 10M140 110l4 10" stroke-width="3"/></g>`,
+  {a:60,e:138,b:86,svg:`${el(130,68,57,7.6,m("SteelV"))}${el(130,68.8,51,6.4,m("SteelIn"))}`,
+   front:`${ln("M126 104c0 9-12 8-13 17M134 104c0 9 12 8 13 17","#7F8894",9)}${ln("M126 104c0 9-12 8-13 17M134 104c0 9 12 8 13 17","#D5DAE0",5.6)}${re(178,75,26,9,3,m("SteelV"))}${pa("M200 73.5c10-4 48-4 82-1.6a9.5 9.5 0 0 1 0 19c-30 2-62 1.6-82-3.4z",m("DarkV"))}${ln("M210 76.5c20-2 44-1.6 66-.4","#fff",2,'opacity=".28"')}${pa("M73 82C76 96 92 107 112 107H148C168 107 184 96 187 82Z",m("Steel"))}<path d="M73 68A57 7.6 0 0 0 187 68V83A57 7.6 0 0 1 73 83Z" fill="${m("Steel")}"/>${ln("M73 83.4A57 7.6 0 0 0 187 83.4","#6F7884",1.2,'opacity=".6"')}<path d="M73 68A57 7.6 0 0 0 187 68L181 68.8A51 6.4 0 0 1 79 68.8Z" fill="${m("SteelV")}"/>${re(70,74,8,6,2,m("SteelV"))}`,
    n:"Portafilter and spouts",d:"Holds the basket and locks into the group head. Rinse and wipe it after every shot."}],
   tips:["Lock the portafilter in firmly: a loose fit leaks and can spray hot water.","The group head and the portafilter get very hot: hold the handle only."]},
  moka:{view:"0 0 300 300",label:"A moka pot, taken apart",parts:[
-  {a:40,e:0,b:56,svg:`<g ${S}><path d="M104 20h72l-4 6h-64z" fill="var(--sunk)"/><path d="M98 26h84l-8 60h-68z" fill="var(--surface)"/><path d="M98 26l-14 10 8 4" fill="var(--surface)"/><path d="M182 34h16a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6h-20" fill="none" stroke-width="7" stroke="var(--espresso)"/><path d="M140 40v40" stroke-width="5" stroke="var(--muted)"/><path d="M114 30v52M166 30v52" stroke-width="1.5" opacity=".35"/></g>`,
+  {a:58,e:4,b:54,svg:`${pa("M174 32h22c10 0 13 5 11 13l-7 28c-1.4 5-9 4-8-1l5.4-24h-22z",m("DarkV"))}${ln("M180 36h15c5 0 7 2 6.4 6","#fff",1.6,'opacity=".25"')}${pa("M102 34L82 26l18 24z",m("SteelV"))}
+   ${pa("M98 30H182L174 84H106Z","#AEB7C1")}${pa("M98 30H116L120 84H106Z","#C6CED6")}${pa("M116 30H140V84H120Z","#F1F4F6")}${pa("M140 30H164L160 84H140Z","#D2D8DE")}${pa("M164 30H182L174 84H160Z","#8E98A4")}${pa("M106 84H174L176 90H104Z",m("Steel"))}
+   ${pa("M98 30L112 16H168L182 30Z","#DDE2E7")}${pa("M116 30L124 16H140V30Z","#F7F9FA")}${pa("M164 30L156 16H168L182 30Z","#9BA5B0")}${re(133,3,14,14,4.5,m("Dark"))}${ln("M98 30.4H182","#7F8894",1.2,'opacity=".6"')}`,
    n:"Upper chamber",d:"The coffee rises up the central column and collects here. Open the lid now and then to watch it come."},
-  {a:40,e:18,b:89,svg:`<g ${S}><rect x="104" y="86" width="72" height="5" rx="2" fill="var(--ink)"/><rect x="106" y="91" width="68" height="3" rx="1" fill="var(--sunk)"/></g>`,
+  {a:44,e:26,b:90,svg:`${cyl(140,90,34,95,"#2A2E34","#454C56",.14)}${el(140,90,25,3.3,m("SteelV"))}<g opacity=".7">${ring(140,90,19,2.4,.9)}${ring(140,90,10,1.3,.85)}</g>`,
    n:"Gasket and filter plate",d:"Seal the pot and keep grounds out of the cup. Replace the rubber gasket when it hardens or the pot leaks."},
-  {a:40,e:44,b:110,svg:`<g ${S}><path d="M108 96h64l-4 24h-56z" fill="var(--surface)"/><path d="M110 98h60l-1 6h-58z" fill="${COFFEE}" stroke="none"/><path d="M106 96h68" stroke-width="3"/><path d="M134 120h12v30h-12z" fill="var(--surface)"/></g>`,
+  {a:40,e:52,b:112,svg:`${cyl(140,122,5.5,152,m("Steel"),0,.3)}${pa("M112 116C116 124 130 126 133 128H147C150 126 164 124 168 116Z",m("Steel"))}${fr(140,100,33,117,28.5,m("Steel"),.14)}${el(140,100,36,5.2,m("SteelV"))}${el(140,100.4,31,4.2,m("GroundTop"))}${dots(34,13,140,100.4,28,3.4,.35,.85,GRAIN,.7)}`,
    n:"Funnel basket",d:"Fill it with coffee and level it off. Don't press it down."},
-  {a:40,e:104,b:140,svg:`<g ${S}><path d="M102 100h76l10 70H92z" fill="var(--surface)"/><path d="M98 132h84" stroke="#7fb3cf" stroke-width="2" stroke-dasharray="5 4"/><circle cx="182" cy="124" r="5" fill="var(--gold)"/><path d="M118 104v62M162 104v62" stroke-width="1.5" opacity=".35"/></g>`,
+  {a:40,e:112,b:142,svg:`${el(140,102,37,5.4,m("SteelV"))}${el(140,102.6,33,4.4,"#5F6873")}`,
+   front:`${pa("M103 102A37 5.4 0 0 0 177 102V110H103Z",m("Steel"))}${pa("M101 110H179L190 172H90Z","#AEB7C1")}${pa("M101 110H118L114 172H90Z","#BFC7D0")}${pa("M118 110H141V172H114Z","#EEF1F4")}${pa("M141 110H163L167 172H141Z","#CDD4DB")}${pa("M163 110H179L190 172H167Z","#87919D")}${re(99,107,82,6,2.5,m("SteelV"))}${ln("M97 136H183","#4E9CC9",2,'stroke-dasharray="5 5" opacity=".9"')}${ci(178,128,5.6,"#8A5121")}${ci(177.4,127.2,4.4,"#D99A5B")}${ci(176.6,126.4,1.5,"#F6D9B4")}`,
    n:"Boiler",d:"Fill it with water to just under the safety valve, never over it."}],
   tips:["Use a medium-fine moka grind and medium-low heat with the lid open. Take it off the heat as soon as it starts to gurgle.","Never block the safety valve, and let the pot cool before you open it: the base is under pressure and very hot."]}
 };
-// moka: the boiler is drawn last so it hides the funnel's stem when the pot is put together
 const tr=t=>(typeof trText==="function"&&trText(t))||t;
-function explodeSVG(key,open){const x=EXPLODE[key];return `<svg viewBox="${x.view}" class="fxEx${open?" open":""}" role="img" aria-label="${tr(x.label)}">${x.parts.map((p,i)=>{
-  const mid=p.b;
-  return `<g class="fxPart" style="--a:${p.a}px;--e:${p.e}px;--i:${i}">${p.svg}<g class="fxNum"><circle cx="34" cy="${mid}" r="10" fill="var(--crema)"/><text x="34" y="${mid+4}" text-anchor="middle" fill="var(--on-crema)">${i+1}</text></g></g>`}).join("")}</svg>`}
+function explodeSVG(key,open){const x=EXPLODE[key],last=x.parts.length-1,g=(p,i,inner)=>`<g class="fxPart" style="--a:${p.a}px;--e:${p.e}px;--i:${i}">${inner}</g>`;
+ const num=(p,i)=>`<g class="fxNum"><circle cx="34" cy="${p.b}" r="10" fill="var(--crema)"/><text x="34" y="${p.b+4}" text-anchor="middle" fill="var(--on-crema)">${i+1}</text></g>`;
+ const P=x.parts,back=P.map((p,i)=>g(p,i,p.svg+num(p,i)));
+ return `<svg viewBox="${x.view}" class="fxEx${open?" open":""}" role="img" aria-label="${tr(x.label)}">${back[last]}${back.slice(1,last).reverse().join("")}${g(P[last],last,P[last].front)}${back[0]}</svg>`}
 function explodeHTML(key){const x=EXPLODE[key],open=still();
   return `<div class="fxBox" data-fx="${key}"><div class="fxStage">${explodeSVG(key,open)}</div>
   <button type="button" class="ghost fxToggle" aria-pressed="${open}">${open?"Put it together":"Take it apart"}</button>
   <ol class="fxLegend">${x.parts.map(p=>`<li><b>${p.n}</b> ${p.d}</li>`).join("")}</ol></div>`}
 
 // ---------- before/after sliders ----------
-const cup=(id,crema,extra)=>`<svg viewBox="0 0 300 190" aria-hidden="true"><defs><radialGradient id="${id}" cx=".45" cy=".42" r=".6">${crema}</radialGradient></defs>
-  <ellipse cx="150" cy="100" rx="132" ry="80" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><ellipse cx="150" cy="100" rx="108" ry="64" fill="var(--sunk)" opacity=".7"/>
-  <path d="M232 76c26-6 40 4 38 18s-20 20-40 14" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/><path d="M232 76c26-6 40 4 38 18s-20 20-40 14" fill="none" stroke="var(--surface)" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="150" cy="92" r="66" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><circle cx="150" cy="92" r="58" fill="url(#${id})"/>${extra}</svg>`;
-const bubbles=(n,seed,rMin,rMax,fill,op)=>{let s=seed,out="";const rnd=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*50,r=rMin+rnd()*(rMax-rMin);out+=`<circle cx="${(150+Math.cos(a)*d).toFixed(1)}" cy="${(92+Math.sin(a)*d).toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" opacity="${op}"/>`}return out};
+const cup=(top,extra)=>`<svg viewBox="-22 -36 344 218" aria-hidden="true">${sh(154,106,102,98)}${ci(150,95,86,m("Plate"))}${ci(150,95,85,"none",'stroke="#fff" stroke-width="2"')}${ci(150,95,60,"#C3CBD4",'opacity=".5"')}
+  ${ln("M206 108c14 5 26 12 36 22","#AEB7C1",14)}${ln("M206 107c14 5 26 12 36 22","#FBFCFD",10)}${cupTop(150,92,68,ci(150,92,52,m(top))+`<g>${extra}</g>`)}</svg>`;
+const bubbles=(n,seed,rMin,rMax,fill,op)=>{let s=seed,out="";const rnd=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*46,r=rMin+rnd()*(rMax-rMin),x=150+Math.cos(a)*d,y=92+Math.sin(a)*d;out+=ci(x,y,r,fill,`opacity="${op}"`)+(r>2?ci(x-r*.32,y-r*.32,r*.3,"#fff",'opacity=".9"'):"")}return out};
+// a bottomless portafilter from the side: the bottom of the basket is open, so you see the coffee come out
+const naked=(under,spots,flow)=>`<svg viewBox="-22 -36 344 218" aria-hidden="true">${flow}${re(214,34,24,9,3,m("SteelV"))}${pa("M234 32c14-4 54-4 96-2.6v20c-40 1.4-80 .8-96-4.4z",m("DarkV"))}${ln("M244 35c20-1.6 44-1.6 74-.8","#fff",2,'opacity=".28"')}
+  ${pa("M84 40L92 66A58 9 0 0 0 208 66L216 40Z",m("Steel"))}<path d="M80 26A70 9 0 0 0 220 26V41A70 9 0 0 1 80 41Z" fill="${m("Steel")}"/>${el(150,26,70,9,m("SteelV"))}${el(150,26.8,63,7.6,m("GroundTop"))}${dots(60,17,150,26.8,58,6,.4,1,GRAIN,.6)}
+  ${el(150,67,57,8,m("SteelV"))}${el(150,67.6,52,6.6,under)}${spots}</svg>`;
 const COMPARE={
  crema:{label:"Crema of a fast shot next to a good one",
-  a:cup("fxCa",`<stop offset="0" stop-color="#d9b98a"/><stop offset=".75" stop-color="#cfa877"/><stop offset="1" stop-color="#8a5a34"/>`,
-     `<path d="M118 70c10-8 24-6 30 2s-4 20-16 18-20-12-14-20z" fill="#3a2416" opacity=".85"/><path d="M168 104c8-4 16 0 16 8s-10 12-16 8-6-12 0-16z" fill="#3a2416" opacity=".8"/>${bubbles(26,7,2.5,6,"#f1e2c6",.75)}`),
-  b:cup("fxCb",`<stop offset="0" stop-color="#c98a4b"/><stop offset=".6" stop-color="#a0612f"/><stop offset="1" stop-color="#6b3a1c"/>`,
-     `${bubbles(90,3,.6,1.6,"#5a2e14",.55)}${bubbles(40,11,.5,1.1,"#e0ad74",.6)}<path d="M112 84c14-10 30-12 46-4" fill="none" stroke="#e0ad74" stroke-width="3" stroke-linecap="round" opacity=".45"/>`),
+  a:cup("CremaPale",`${pa("M122 74c10-9 25-7 31 2s-4 21-17 19-20-13-14-21z",m("CoffeeTop"),'opacity=".88"')}${pa("M168 104c9-5 17 0 17 8s-11 13-17 9-6-13 0-17z",m("CoffeeTop"),'opacity=".85"')}${pa("M131 116c6-3 12-1 12 4s-8 8-12 5-4-7 0-9z",m("CoffeeTop"),'opacity=".75"')}${bubbles(24,7,1.8,5.2,"#F8EBD0",.8)}`),
+  b:cup("Crema",`${ln("M108 82c16-14 34 4 50-8s24-4 34 4","#EBBE86",6,'opacity=".55"')}${ln("M104 104c14-10 28 8 44-4s28 0 46 6M118 124c14-8 26 2 44-4","#7E4519",3.6,'opacity=".42"')}${ln("M112 94c12-7 24 5 38-3s22-3 36 1","#F3CF9F",2.2,'opacity=".6"')}${bubbles(80,3,.4,1.1,"#7E4519",.5)}${bubbles(40,11,.4,.9,"#F3CF9F",.7)}`),
   la:"Fast shot: pale, thin, big bubbles",lb:"Good shot: hazelnut, fine, lasting",
   cap:"Pale, thin crema that breaks up fast often means a fast, under-extracted shot or old beans. Taste still comes first."},
  channel:{label:"Channelling next to an even flow",
-  a:`<svg viewBox="0 0 300 190" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"><path d="M70 30h160l-8 36a10 10 0 0 1-10 8H88a10 10 0 0 1-10-8z" fill="var(--surface)"/><path d="M84 62h132" stroke="#c9a06a" stroke-width="9"/><path d="M96 62h20M170 62h28" stroke="#e8cf9e" stroke-width="9"/></g>
-     <g stroke="#b0763f" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M120 74c-6 30-30 60-58 80"/><path d="M186 74c10 24 34 44 62 54"/><path d="M150 76v100" stroke-width="4" stroke="#6b3a1c"/></g>
-     <g fill="#b0763f">${[[80,120],[70,140],[226,112],[240,124],[60,160],[252,140],[96,104]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5"/>`).join("")}</g></svg>`,
-  b:`<svg viewBox="0 0 300 190" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"><path d="M70 30h160l-8 36a10 10 0 0 1-10 8H88a10 10 0 0 1-10-8z" fill="var(--surface)"/><path d="M84 62h132" stroke="#8a4a22" stroke-width="9"/></g>
-     <path d="M110 74c12 10 24 18 30 34h20c6-16 18-24 30-34z" fill="#a0612f" opacity=".9"/><path d="M144 106c2 30 2 50 0 74h12c-2-24-2-44 0-74z" fill="#7a431f"/><path d="M147 108v68" stroke="#d6a46a" stroke-width="1.5" opacity=".7"/></svg>`,
+  a:naked(m("Crema"),`${el(124,67.6,12,2.6,"#F2DDB4")}${el(184,67.2,14,2.8,"#F2DDB4")}${el(152,69,7,1.8,"#F2DDB4")}`,
+   `${sh(150,180,40,4)}${ln("M122 70C112 100 90 124 62 142","#C07C3B",3)}${ln("M186 70C196 98 218 118 250 130","#C07C3B",3)}${ln("M150 72C149 110 151 150 150 178","#6E4023",4)}${ln("M149.4 76C148.4 110 150.4 150 149.4 174","#DDA566",1.2,'opacity=".8"')}${[[96,116,3.2],[78,132,2.6],[54,150,3],[44,158,2],[108,98,2.2],[214,112,3],[234,124,2.4],[262,138,3.2],[274,146,2],[202,100,2]].map(([x,y,r])=>ci(x,y,r,m("Crema"))).join("")}`),
+  b:naked(m("CremaDark"),`${ln("M112 66c14 4 24 5 38 5s24-1 38-5","#DDA566",1.6,'opacity=".7"')}`,
+   `${sh(150,180,40,4)}${pa("M104 68C122 86 140 92 144.5 112C146 134 145.5 158 146 179Q150 181 154 179C154.5 158 154 134 155.5 112C160 92 178 86 196 68Z",m("Crema"))}${pa("M118 74C132 88 144 94 147 114C148 136 147.4 158 147.8 178H150.4C150 158 150 136 149.6 114C149 98 142 86 130 74Z","#6E4023",'opacity=".55"')}${ln("M168 78C158 90 153.4 98 152.8 114C152.4 136 152.8 158 152.4 176","#F3CF9F",1.4,'opacity=".75"')}`),
   la:"Channelling: spurts and pale spots",lb:"Even: one steady stream",
   cap:"A bottomless portafilter, seen from the side. Spurts and pale patches mean the water found a shortcut through the puck: improve your puck prep."}
 };
