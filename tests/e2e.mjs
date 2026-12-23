@@ -127,7 +127,7 @@ try {
   console.log("✔ hostile local data is inert; no network use without an account");
 
   // 2. Create an account on device A
-  await A.page.click("#whoBtn");
+  await A.page.evaluate(() => show("you")); await A.page.click("#whoBtn");
   await A.page.fill("#acctEmail", "barista@example.com");
   await A.page.fill("#acctPw", "short");
   await A.page.click("#acctGo");
@@ -142,7 +142,7 @@ try {
 
   // 3. Device B signs in and receives A's data
   const B = await device("B", { setup });
-  await B.page.click("#whoBtn");
+  await B.page.evaluate(() => show("you")); await B.page.click("#whoBtn");
   await B.page.click("#acctIn");
   await B.page.fill("#acctEmail", "barista@example.com");
   await B.page.fill("#acctPw", "wrong password!!");
@@ -186,7 +186,7 @@ try {
   console.log("✔ erasing a device removes all its Café Lab data, offline copy and sign-in, and keeps Business data");
 
   // 6. Account screen, download, then delete the account from A
-  await A.page.click("#whoBtn");
+  await A.page.evaluate(() => show("you")); await A.page.click("#whoBtn");
   const [dl] = await Promise.all([A.page.waitForEvent("download"), A.page.click("#acctDownload")]);
   const exported = JSON.parse(readFileSync(await dl.path(), "utf8"));
   assert.equal(exported.shots.length, 2);
@@ -205,7 +205,7 @@ try {
   const C = await device("C", { setup, who: "ana", whoName: "Ana" });
   await C.page.waitForTimeout(1500);
   assert.equal(await C.page.evaluate(() => localStorage.getItem("who")), null);
-  await C.page.click("#whoBtn");
+  await C.page.evaluate(() => show("you")); await C.page.click("#whoBtn");
   assert.match(await C.page.textContent("#whoBody"), /Signing in with just a name has ended/);
   console.log("✔ old name-only devices see the move notice");
 
@@ -219,6 +219,7 @@ try {
     shots: [{ id: 7, at: {}, bean: "b1", style: "constructor", dose: 18, yield: 36, time: 28, temp: 93, grind: "12", taste: 0 }],
     beans: [{ id: "b1", roaster: "R", name: "hasOwnProperty", roast: "medium", src: "see website", robusta: null, startTemp: 92 }, null] }));
   await D.page.evaluate(() => show("you"));
+  await D.page.evaluate(() => { $("backupPanel").open = true; });
   await D.page.setInputFiles("#restoreFile", bad);
   await D.page.waitForTimeout(400);
   await D.page.click("#restoreYes");
@@ -231,7 +232,7 @@ try {
     body: JSON.stringify({ fields: { v: { integerValue: "1" }, name: { stringValue: "" }, updatedAt: { stringValue: "2026-12-12T00:00:00.000Z" }, json: { stringValue: json } } }) });
   assert.equal(put.status, 200);
   const E = await device("E", { setup });
-  await E.page.click("#whoBtn");
+  await E.page.evaluate(() => show("you")); await E.page.click("#whoBtn");
   await E.page.click("#acctIn");
   await E.page.fill("#acctEmail", "damaged@example.com");
   await E.page.fill("#acctPw", "a long enough password");
@@ -259,8 +260,47 @@ try {
   assert.deepEqual(await F.page.evaluate(() => [localStorage.getItem("shots"), localStorage.getItem("cafeWorkTest")]), [null, "keep"], "start fresh clears Café Lab data only");
   console.log("✔ the rescue screen saves a copy of the data and starts fresh");
 
-  // 10. Content Security Policy: no violations anywhere
-  for (const [n, d] of [["A", A], ["B", B], ["C", C], ["D", D], ["E", E], ["F", F]]) {
+  // 10. Finding your way: five tabs, the phone's back button, one journal with undo, and a brew you can walk away from
+  const G = await device("G", { setup: { ...setup, myG: {}, myM: {}, langSet: true }, shots: [
+    { id: 1, at: "2026-12-10T09:00", bean: "b1", style: "espresso", dose: 18, yield: 36, time: 28, temp: 93, grind: "12", taste: 0, notes: "" },
+    { id: 2, at: "2026-12-11T09:00", bean: "b1", style: "espresso", dose: 18, yield: 40, time: 24, temp: 93, grind: "12", taste: -1, notes: "" }] });
+  const at = () => G.page.evaluate(() => [page, [...document.querySelectorAll("nav button")].findIndex(b => b.getAttribute("aria-current") === "true")]);
+  assert.equal(await G.page.locator("nav button").count(), 5);
+  for (const [i, k] of ["brew", "beans", "journal", "learn", "you"].entries()) { await G.page.click(`nav button >> nth=${i}`); assert.deepEqual(await at(), [k, i]); }
+  assert.ok(await G.page.isVisible("#whoBtn"), "signing in is on the You page");
+  await G.page.goBack(); await G.page.waitForTimeout(200);
+  assert.deepEqual(await at(), ["brew", 0], "back from any tab goes to Brew");
+  await G.page.click('#methods [data-m="espresso"]'); await G.page.waitForTimeout(400);
+  assert.deepEqual(await at(), ["dial", 0], "with shots logged, Espresso opens on the next shot");
+  assert.ok(await G.page.isVisible("#backBtn"));
+  await G.page.click("#subnav [data-k=log]");
+  assert.deepEqual(await at(), ["log", 0]);
+  await G.page.goBack(); await G.page.waitForTimeout(200);
+  assert.deepEqual(await at(), ["brew", 0], "the two halves of Espresso count as one step");
+  await G.page.click("nav button >> nth=2");
+  assert.equal(await G.page.locator("#s-journal .jrow").count(), 2);
+  await G.page.click("#s-journal .jrow >> nth=0");
+  assert.ok(await G.page.evaluate(() => $("sheet").open));
+  await G.page.goBack(); await G.page.waitForTimeout(300);
+  assert.deepEqual([await G.page.evaluate(() => $("sheet").open), (await at())[0]], [false, "journal"], "back closes the open sheet first");
+  await G.page.click("#s-journal .jrow >> nth=0");
+  await G.page.click("#sheetBody [data-del]");
+  assert.deepEqual(await G.page.evaluate(() => shots.map(s => s.id)), [1]);
+  await G.page.click("#toast button");
+  assert.deepEqual(await G.page.evaluate(() => shots.map(s => s.id)), [1, 2], "a deleted shot can be brought back");
+  await G.page.click("nav button >> nth=0");
+  await G.page.click('#methods [data-m="v60"]'); await G.page.waitForTimeout(400);
+  assert.deepEqual(await at(), ["recipe", 0]);
+  await G.page.click("#startBrew");
+  await G.page.waitForTimeout(400);
+  await G.page.click("nav button >> nth=1");
+  assert.ok(await G.page.isVisible("#runBar"), "a brew in progress stays in reach");
+  await G.page.click("#runBar");
+  assert.equal((await at())[0], "recipe");
+  console.log("✔ tabs, back button, journal undo and the brew in progress");
+
+  // 11. Content Security Policy: no violations anywhere
+  for (const [n, d] of [["A", A], ["B", B], ["C", C], ["D", D], ["E", E], ["F", F], ["G", G]]) {
     const v = await d.page.evaluate(() => window.__csp);
     if (v.length) problems.push(`${n} CSP: ${v.join(" | ")}`);
   }

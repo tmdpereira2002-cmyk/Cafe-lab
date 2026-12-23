@@ -68,7 +68,8 @@ try {
   assert.equal(await A.page.evaluate(() => !!document.getElementById("installBox")), false, "no install box in Setup");
   assert.equal(await A.page.evaluate(() => [...document.querySelectorAll(".appLink")].every(e => e.hidden)), true, "no 'install the app' link");
   assert.equal(await A.page.evaluate(() => LEARN.find(l => l[0] === "phone")[1]), "Keep your log safe");
-  assert.ok(!(await A.page.textContent("#learnCards")).includes("Use it like an app"));
+  assert.equal(await A.page.evaluate(() => { show("you"); return $("phoneT").textContent; }), "Keep your log safe", "the You page offers it instead of installing");
+  await A.page.evaluate(() => show("brew"));
   // the page starts below the status bar, with a strip in the page colour behind it
   assert.deepEqual(await A.page.evaluate(() => { const b = getComputedStyle(document.body, "::before"); return [b.position, b.top, b.pointerEvents, getComputedStyle(document.body).paddingTop]; }), ["fixed", "0px", "none", "20px"]);
   let c = await A.calls();
@@ -96,7 +97,7 @@ try {
   console.log("✔ haptics on timer start/stop and on a saved shot");
 
   // 4. Download backup goes to the share sheet, and the file holds the backup
-  await A.page.evaluate(() => show("you"));
+  await A.page.evaluate(() => { show("you"); $("backupPanel").open = true; });
   let downloaded = false;
   A.page.on("download", () => { downloaded = true; });
   await A.page.click("#backupFile");
@@ -109,7 +110,7 @@ try {
   const backup = JSON.parse(w.data);
   assert.equal(backup.app, "bica-lab"); assert.equal(backup.shots.length, 1);
   assert.deepEqual(c[1][1].files, ["file:///cache/" + w.path]);
-  assert.match(await A.page.textContent("#toast"), /Done\. You can restore it from this file in History\./);
+  assert.match(await A.page.textContent("#toast"), /Done\. You can restore it from this file under You\./);
   assert.equal(downloaded, false, "no browser download in the app");
   // cancelling the share sheet says nothing; a failure says what to do instead (in Portuguese here)
   await A.page.evaluate(() => { window.__fail = { "Share.share": "Share canceled" }; document.getElementById("toast").textContent = ""; });
@@ -144,7 +145,7 @@ try {
 
   // 6. A bridge without the plugins: everything falls back to the web behaviour
   const B = await open(browser, "app without plugins", { native: true, plugins: false });
-  await B.page.evaluate(() => show("you"));
+  await B.page.evaluate(() => { show("you"); $("backupPanel").open = true; });
   const [dl] = await Promise.all([B.page.waitForEvent("download"), B.page.click("#backupFile")]);
   assert.equal(JSON.parse(readFileSync(await dl.path(), "utf8")).app, "bica-lab");
   await B.page.evaluate(() => show("log"));
