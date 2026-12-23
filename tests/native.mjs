@@ -96,7 +96,7 @@ try {
   console.log("✔ haptics on timer start/stop and on a saved shot");
 
   // 4. Download backup goes to the share sheet, and the file holds the backup
-  await A.page.evaluate(() => show("hist"));
+  await A.page.evaluate(() => show("you"));
   let downloaded = false;
   A.page.on("download", () => { downloaded = true; });
   await A.page.click("#backupFile");
@@ -144,7 +144,7 @@ try {
 
   // 6. A bridge without the plugins: everything falls back to the web behaviour
   const B = await open(browser, "app without plugins", { native: true, plugins: false });
-  await B.page.evaluate(() => show("hist"));
+  await B.page.evaluate(() => show("you"));
   const [dl] = await Promise.all([B.page.waitForEvent("download"), B.page.click("#backupFile")]);
   assert.equal(JSON.parse(readFileSync(await dl.path(), "utf8")).app, "bica-lab");
   await B.page.evaluate(() => show("log"));
