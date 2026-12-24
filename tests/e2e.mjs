@@ -76,7 +76,7 @@ const appWorks = async (page, label) => {
     const bad = [];
     if (window.cafeLabReady !== true) bad.push("did not finish starting");
     if (document.getElementById("rescue")) bad.push("rescue screen shown");
-    for (const t of ["hist", "dial", "log", "journal"]) { try { show(t) } catch (e) { bad.push(t + ": " + e.message) } }
+    for (const t of ["hist", "dial", "log", "journal", "you"]) { try { show(t) } catch (e) { bad.push(t + ": " + e.message) } }
     try { show("log") } catch (e) {}
     return bad;
   });
@@ -127,7 +127,7 @@ try {
   console.log("✔ hostile local data is inert; no network use without an account");
 
   // 2. Create an account on device A
-  await A.page.click("#whoBtn");
+  await A.page.evaluate(() => show("you")); await A.page.click("#whoBtn");
   await A.page.fill("#acctEmail", "barista@example.com");
   await A.page.fill("#acctPw", "short");
   await A.page.click("#acctGo");
@@ -142,7 +142,7 @@ try {
 
   // 3. Device B signs in and receives A's data
   const B = await device("B", { setup });
-  await B.page.click("#whoBtn");
+  await B.page.evaluate(() => show("you")); await B.page.click("#whoBtn");
   await B.page.click("#acctIn");
   await B.page.fill("#acctEmail", "barista@example.com");
   await B.page.fill("#acctPw", "wrong password!!");
@@ -186,7 +186,7 @@ try {
   console.log("✔ erasing a device removes all its Café Lab data, offline copy and sign-in, and keeps Business data");
 
   // 6. Account screen, download, then delete the account from A
-  await A.page.click("#whoBtn");
+  await A.page.evaluate(() => show("you")); await A.page.click("#whoBtn");
   const [dl] = await Promise.all([A.page.waitForEvent("download"), A.page.click("#acctDownload")]);
   const exported = JSON.parse(readFileSync(await dl.path(), "utf8"));
   assert.equal(exported.shots.length, 2);
@@ -205,7 +205,7 @@ try {
   const C = await device("C", { setup, who: "ana", whoName: "Ana" });
   await C.page.waitForTimeout(1500);
   assert.equal(await C.page.evaluate(() => localStorage.getItem("who")), null);
-  await C.page.click("#whoBtn");
+  await C.page.evaluate(() => show("you")); await C.page.click("#whoBtn");
   assert.match(await C.page.textContent("#whoBody"), /Signing in with just a name has ended/);
   console.log("✔ old name-only devices see the move notice");
 
@@ -218,7 +218,8 @@ try {
   writeFileSync(bad, JSON.stringify({ app: "bica-lab", v: 1, at: 5, setup: { drink: "toString", lang: "constructor", myG: [1] },
     shots: [{ id: 7, at: {}, bean: "b1", style: "constructor", dose: 18, yield: 36, time: 28, temp: 93, grind: "12", taste: 0 }],
     beans: [{ id: "b1", roaster: "R", name: "hasOwnProperty", roast: "medium", src: "see website", robusta: null, startTemp: 92 }, null] }));
-  await D.page.evaluate(() => show("hist"));
+  await D.page.evaluate(() => show("you"));
+  await D.page.evaluate(() => { $("backupPanel").open = true; });
   await D.page.setInputFiles("#restoreFile", bad);
   await D.page.waitForTimeout(400);
   await D.page.click("#restoreYes");
@@ -231,7 +232,7 @@ try {
     body: JSON.stringify({ fields: { v: { integerValue: "1" }, name: { stringValue: "" }, updatedAt: { stringValue: "2026-12-12T00:00:00.000Z" }, json: { stringValue: json } } }) });
   assert.equal(put.status, 200);
   const E = await device("E", { setup });
-  await E.page.click("#whoBtn");
+  await E.page.evaluate(() => show("you")); await E.page.click("#whoBtn");
   await E.page.click("#acctIn");
   await E.page.fill("#acctEmail", "damaged@example.com");
   await E.page.fill("#acctPw", "a long enough password");
@@ -259,8 +260,156 @@ try {
   assert.deepEqual(await F.page.evaluate(() => [localStorage.getItem("shots"), localStorage.getItem("cafeWorkTest")]), [null, "keep"], "start fresh clears Café Lab data only");
   console.log("✔ the rescue screen saves a copy of the data and starts fresh");
 
-  // 10. Content Security Policy: no violations anywhere
-  for (const [n, d] of [["A", A], ["B", B], ["C", C], ["D", D], ["E", E], ["F", F]]) {
+  // 10. Finding your way: five tabs, the phone's back button, one journal with undo, and a brew you can walk away from
+  const G = await device("G", { setup: { ...setup, myG: {}, myM: {}, langSet: true }, shots: [
+    { id: 1, at: "2026-12-10T09:00", bean: "b1", style: "espresso", dose: 18, yield: 36, time: 28, temp: 93, grind: "12", taste: 0, notes: "" },
+    { id: 2, at: "2026-12-11T09:00", bean: "b1", style: "espresso", dose: 18, yield: 40, time: 24, temp: 93, grind: "12", taste: -1, notes: "" }] });
+  const at = () => G.page.evaluate(() => [page, [...document.querySelectorAll("nav button")].findIndex(b => b.getAttribute("aria-current") === "true")]);
+  assert.equal(await G.page.locator("nav button").count(), 5);
+  for (const [i, k] of ["brew", "beans", "journal", "learn", "you"].entries()) { await G.page.click(`nav button >> nth=${i}`); assert.deepEqual(await at(), [k, i]); }
+  assert.ok(await G.page.isVisible("#whoBtn"), "signing in is on the You page");
+  await G.page.goBack(); await G.page.waitForTimeout(200);
+  assert.deepEqual(await at(), ["brew", 0], "back from any tab goes to Brew");
+  await G.page.click('#methods [data-m="espresso"]'); await G.page.waitForTimeout(400);
+  assert.deepEqual(await at(), ["dial", 0], "with shots logged, Espresso opens on the next shot");
+  assert.ok(await G.page.isVisible("#backBtn"));
+  await G.page.click("#subnav [data-k=log]");
+  assert.deepEqual(await at(), ["log", 0]);
+  await G.page.goBack(); await G.page.waitForTimeout(200);
+  assert.deepEqual(await at(), ["brew", 0], "the two halves of Espresso count as one step");
+  await G.page.click("nav button >> nth=2");
+  assert.equal(await G.page.locator("#s-journal .jrow").count(), 2);
+  await G.page.click("#s-journal .jrow >> nth=0");
+  assert.ok(await G.page.evaluate(() => $("sheet").open));
+  await G.page.goBack(); await G.page.waitForTimeout(300);
+  assert.deepEqual([await G.page.evaluate(() => $("sheet").open), (await at())[0]], [false, "journal"], "back closes the open sheet first");
+  await G.page.click("#s-journal .jrow >> nth=0");
+  await G.page.click("#sheetBody [data-del]");
+  assert.deepEqual(await G.page.evaluate(() => shots.map(s => s.id)), [1]);
+  await G.page.click("#toast button");
+  assert.deepEqual(await G.page.evaluate(() => shots.map(s => s.id)), [1, 2], "a deleted shot can be brought back");
+  await G.page.click("nav button >> nth=0");
+  await G.page.click('#methods [data-m="v60"]'); await G.page.waitForTimeout(400);
+  assert.deepEqual(await at(), ["recipe", 0]);
+  await G.page.click("#startBrew");
+  await G.page.waitForTimeout(400);
+  await G.page.click("nav button >> nth=1");
+  assert.ok(await G.page.isVisible("#runBar"), "a brew in progress stays in reach");
+  await G.page.click("#runBar");
+  assert.equal((await at())[0], "recipe");
+  console.log("✔ tabs, back button, journal undo and the brew in progress");
+
+  // 10b. Real phones: the brew timer is right after the phone was locked, a failed save says so, nothing sticks out on a small screen
+  await G.page.evaluate(() => { pickMethod("french"); stopRun(); sm = "v60"; startGuide(); });
+  await G.page.waitForFunction(() => run && run.lock !== undefined && !$("guide").hidden);
+  const late = await G.page.evaluate(() => {
+    goStep(run.steps.findIndex(s => s[2])); const first = run.i, wait = run.steps[first][2] + 5;
+    run.t0 -= wait * 1000; run.stepT0 -= wait * 1000; // as if the phone slept past the end of this step
+    document.dispatchEvent(new Event("visibilitychange"));
+    return { moved: run.i - first, left: $("gLeft").textContent, full: run.steps[run.i][2] };
+  });
+  assert.equal(late.moved, 1, "the guide moves on to the step it should be at");
+  const [mm, ss] = late.left.split(":").map(Number);
+  assert.ok(Math.abs(mm * 60 + ss - (late.full - 5)) <= 1, `the next step is already 5 s in (${late.left} of ${late.full} s left)`);
+  await G.page.evaluate(() => { stopRun(); recipeStep("recipe"); show("brew"); });
+  await G.page.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }; save(); Storage.prototype.setItem = set; });
+  await G.page.waitForTimeout(100);
+  assert.match(await G.page.textContent("#toast"), /Not saved/, "a full phone doesn't pretend the coffee was saved");
+  await G.page.setViewportSize({ width: 320, height: 568 });
+  for (const lang of ["en", "nl", "pt"]) {
+    const wide = await G.page.evaluate(async lang => {
+      setup.lang = lang; const out = [];
+      for (const m of Object.keys(METHODS)) {
+        sm = m; cups = 1; recipeStep("recipe"); show("recipe"); applyLang();
+        // measure what people see: the picker is in place and the page has finished sliding in
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        for (const a of document.getAnimations()) if (a.effect.getComputedTiming().endTime < Infinity) a.finish();
+        const w = document.documentElement.scrollWidth;
+        if (w > innerWidth) out.push(`${m} ${w}>${innerWidth}: ` + [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map(e => `${e.tagName}#${e.id}.${e.getAttribute("class")} ${Math.round(e.getBoundingClientRect().right)}`).join(", "));
+      }
+      return out;
+    }, lang);
+    assert.equal(wide.join("\n"), "", `${lang}: every recipe fits a 320 px wide phone\n${wide.join("\n")}`);
+  }
+  assert.deepEqual(await G.page.evaluate(() => ["Delete bag", "Italy, 20 bags", "medium, 40% robusta"].filter(t => trText(t) == null)), [], "translated texts");
+  console.log("✔ brew timer after a locked phone, full storage, small screens");
+
+  // 10c. Dial-in for every brewer: your own numbers are kept, and drive the next cup
+  await G.page.setViewportSize({ width: 390, height: 800 });
+  await G.page.evaluate(() => { setup.lang = "en"; setup.ground = "pre"; setup.simple = {}; applyLang(); pickMethod("moka"); cups = 6; mset("moka").cups = 6; renderRecipe(); });
+  assert.deepEqual(await G.page.evaluate(() => amounts("moka")), { c: 25, w: 250 }, "a 6-cup moka pot gets what fits its basket");
+  const heat = () => G.page.evaluate(() => { const s = brewSteps("moka"); return [/hot water/.test(s[0][1]), /cold water/.test(s[0][1]), s[2][2], s[2][3]]; });
+  assert.deepEqual(await heat(), [true, false, 240, true], "hot water: about 4 minutes, and the step waits for you");
+  await G.page.click("[data-wt=cold]"); assert.deepEqual(await heat(), [false, true, 510, true], "cold water takes longer");
+  assert.deepEqual(await G.page.evaluate(() => { startGuide(); goStep(2); run.stepT0 -= 9e6; catchUp(); const i = run.i; stopRun(); recipeStep("recipe"); return [i, Object.keys(METHODS).filter(k => k !== "espresso" && !waterIn(k))]; }), [2, []], "the heat step waits, and every recipe says hot or cold");
+  assert.deepEqual(await G.page.evaluate(() => { const o = []; for (const l of ["pt", "nl"]) { setup.lang = l; for (const wt of ["hot", "cold"]) { mset("moka").wt = wt; for (const k in METHODS) for (const s of brewSteps(k)) if (trText(s[1]) == null) o.push(l + s[1]); for (const taste of [-1, 1]) { const x = dialNext("moka", { style: "moka", dose: 25, yield: 250, cups: 6, grind: "pre-ground", taste, strength: 0, wt }); for (const h of [x.heads[0], x.why]) if (trText(h) == null) o.push(l + h); } } } setup.lang = "en"; return o; }), [], "steps and water advice are translated");
+  await G.page.evaluate(() => { mset("moka").wt = "hot"; renderRecipe(); });
+  await G.page.click("[data-pack=fine]"); await G.page.fill("#amtC", "23"); // then straight on: the first tap must count
+  await G.page.click("#logBrew");
+  assert.equal(await G.page.inputValue("[data-rf=c]"), "23");
+  await G.page.fill("[data-rf=c]", "24"); await G.page.fill("[data-rf=time]", "4:30");
+  await G.page.click("[data-q=taste] [data-v='1']"); await G.page.click("[data-q=strength] [data-v='0']");
+  await G.page.click("#saveRate");
+  assert.deepEqual(await G.page.evaluate(() => { const s = shots.at(-1); return [s.style, s.dose, s.yield, s.time, s.gsize, s.cups]; }), ["moka", 24, 250, 270, "fine", 6]);
+  assert.match(await G.page.textContent("#tip"), /lower heat/);
+  await G.page.click("#again");
+  assert.equal(await G.page.inputValue("#amtC"), "24", "the next recipe starts from what you really used");
+  assert.match(await G.page.textContent(".dialNote"), /bitter/);
+  await G.page.evaluate(() => openShot(shots.at(-1).id)); await G.page.click("[data-editbrew]");
+  await G.page.fill("[data-rf=c]", "25"); await G.page.click("#saveRate");
+  assert.deepEqual(await G.page.evaluate(() => [shots.at(-1).dose, amounts("moka").c]), [25, 25], "a brew can be corrected afterwards");
+  const advice = await G.page.evaluate(() => {
+    const bad = [];
+    for (const pre of [true, false]) for (const k in METHODS) for (const gsize of PACK_ORDER) for (const taste of [-1, -.5, 0, .5, 1]) for (const strength of [-1, -.5, 0, .5, 1]) {
+      const n = METHODS[k].sizes ? 6 : 1, a = stdAmounts(k, n), s = { style: METHODS[k].style, simple: true, dose: a.c, yield: a.w, cups: n, time: k === "cold" ? 50400 : k === "espresso" ? 28 : 240, temp: METHODS[k].temp, grind: pre ? "pre-ground" : "20", gsize: pre ? gsize : undefined, grinder: "encore", machine: setup.machine, taste, strength };
+      const x = dialNext(k, s), same = !taste && !strength;
+      if (!x.heads.length || !x.why || (x.heads[0] === "Keep everything the same") !== same || !(x.c > 0 && x.w > 0)) bad.push([k, pre, taste, strength, x.heads]);
+      for (const lang of ["pt", "nl"]) { setup.lang = lang; for (const t of [...x.heads, x.why, ...x.tips]) if (trText(t) == null) bad.push([lang, t]); }
+      setup.lang = "en";
+    }
+    return bad.slice(0, 5);
+  });
+  assert.deepEqual(advice, [], "every brewer gives one change for every taste, in three languages");
+  await G.page.evaluate(() => { shots.push({ id: 77, at: "2026-12-01T10:00", simple: true, style: "cold", grind: "pre-ground", dose: 20, yield: 160, time: 50400, taste: 0, strength: 0, cups: 1 }); save(); });
+  await G.page.reload(); await G.page.waitForFunction(() => window.cafeLabReady);
+  assert.equal(await G.page.evaluate(() => shots.find(s => s.id === 77).style), "cold", "a cold brew is still a cold brew after a restart");
+  // the formula: type grams, the rest follows
+  assert.deepEqual(await G.page.evaluate(() => {
+    shots = []; setup.simple = {}; setup.ground = "pre"; const bad = [];
+    for (const k in METHODS) for (const pack of PACK_ORDER) for (const mul of [1, 2]) {
+      pickMethod(k); mset(k).pack = pack; const c = round(METHODS[k].c * mul, .5), std = METHODS[k]; setCoffee(k, c); renderRecipe();
+      const a = amounts(k), steps = brewSteps(k), t = tempOf(k);
+      if (a.c !== c || (!std.sizes && Math.abs(a.w / a.c - std.w / std.c) > .06 * std.w / std.c)) bad.push([k, pack, a]);
+      if (steps.some(s => s[2] < 0) || (t != null && (t < 80 || t > 96)) || $("amtC").value !== String(c)) bad.push([k, pack, t, steps.map(s => s[2])]);
+      for (const l of ["pt", "nl"]) { setup.lang = l; for (const x of [grindNote(k).t, ...planNotes(k), takes(k), planState(k), ...steps.flatMap(s => [s[0], s[1]])]) if (trText(x) == null) bad.push([l, x]); } setup.lang = "en";
+    }
+    return bad.slice(0, 5);
+  }), [], "every brewer turns grams into a full recipe, in three languages");
+  await G.page.evaluate(() => { setup.simple = {}; shots = []; pickMethod("v60"); });
+  await G.page.click("[data-pack=medium]"); await G.page.fill("#amtC", "18");
+  assert.deepEqual(await G.page.evaluate(() => [$("amtC").value, $("amtW").value, tempOf("v60")]), ["18", "300", 93], "water follows the grams");
+  await G.page.click("[data-pack=fine]");
+  assert.deepEqual(await G.page.evaluate(() => [$("amtC").value, $("amtW").value, tempOf("v60")]), ["18", "300", 91], "a finer pack keeps the grams and cools the water");
+  await G.page.click("[data-pack=xfine]"); assert.match(await G.page.textContent("#packHint.noGo"), /clogs/);
+  assert.deepEqual(await G.page.evaluate(() => {
+    mset("v60").pack = "medium"; refit("v60"); const out = []; let id = 9000;
+    for (const [taste, strength] of [[-1, 0], [1, 0], [0, 1], [0, -1], [0, 0]]) { const a = amounts("v60"), s = { id: id++, at: "2026-12-24T10:00", simple: true, style: "v60", grind: "pre-ground", gsize: "medium", dose: a.c, yield: a.w, cups, time: 180, temp: tempOf("v60"), dt: 0, taste, strength }; shots.push(s); applyNext("v60", s, a.c); out.push([amounts("v60").c, amounts("v60").w, tempOf("v60")]); }
+    return [...out, planState("v60")];
+  }), [[18, 300, 95], [18, 300, 94], [18, 330, 94], [18, 315, 94], [18, 315, 94], "Dialled in"], "sour then bitter goes in between, and the grams stay");
+  assert.deepEqual(await G.page.evaluate(() => {
+    shots = []; const s = { style: "v60", simple: true, dose: 15, yield: 250, cups: 1, temp: 93, grind: "pre-ground", gsize: "medium", taste: 0, strength: 0 }, n = o => { const x = dialNext("v60", { ...s, ...o }); return [x.w, x.temp]; };
+    return [n({ taste: 1 }), n({ taste: .5 }), n({ strength: 1 }), n({ strength: .5 }), tasteWord({ ...s, taste: .5 }), strengthWord({ strength: -.5 })];
+  }), [[250, 91], [250, 92], [275, 93], [265, 93], "A bit bitter", "A bit weak"], "an in-between taste gets a smaller change");
+  await G.page.evaluate(() => { shots = []; setup.simple = {}; save(); saveSetup(); show("journal"); });
+  await G.page.click("#logAny"); await G.page.click("[data-logm=french]");
+  await G.page.click("[data-q=taste] [data-v='0.5']"); await G.page.click("[data-q=strength] [data-v='0']"); await G.page.click("#saveRate");
+  assert.deepEqual(await G.page.evaluate(() => [shots.at(-1).style, shots.at(-1).taste]), ["french", 0.5], "a coffee can be logged from the journal, with an in-between taste");
+  await G.page.evaluate(() => { openShot(shots.at(-1).id); }); await G.page.click("[data-editbrew]");
+  assert.equal(await G.page.getAttribute("[data-q=taste] [data-v='0.5']", "aria-pressed"), "true", "correcting a cup keeps the in-between taste");
+  console.log("✔ dial-in for every brewer, formula from grams, ground packs, correcting a brew");
+
+  // 11. Content Security Policy: no violations anywhere
+  for (const [n, d] of [["A", A], ["B", B], ["C", C], ["D", D], ["E", E], ["F", F], ["G", G]]) {
     const v = await d.page.evaluate(() => window.__csp);
     if (v.length) problems.push(`${n} CSP: ${v.join(" | ")}`);
   }

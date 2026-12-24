@@ -287,3 +287,45 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
   .whoBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .whoBtn{position:relative;padding:8px 10px}
 }
+
+/* Dial-in for every brewer (dialin.js) */
+.amts{display:flex;flex-direction:column;background:var(--sunk);border-radius:var(--r-m);padding:2px 12px}
+.amtRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.amtRow:first-child{border-top:0}
+.amtRow>div:first-child{min-width:0;font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.amtRow small{font-size:12px;line-height:1.35}
+.amtCtl{display:flex;align-items:center;gap:6px;flex:none}
+.amtCtl .tempBtn{width:44px;height:44px;background:var(--surface);flex:none}
+.amtT{min-width:84px;text-align:center;font-size:18px;line-height:1.2}
+.amtIn{position:relative;display:block;width:84px}
+.amtIn input{width:100%;text-align:center;font:500 20px var(--mono);padding:8px 20px 8px 6px;-moz-appearance:textfield;appearance:textfield}
+.amtIn input::-webkit-inner-spin-button,.amtIn input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.amtIn i{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-size:14px;pointer-events:none}
+.dialNote{margin:0;gap:4px}
+.packBox{display:flex;flex-direction:column;gap:8px}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.recTop .stepper{min-width:0}.recTop .stepper .tempBtn{flex:none}.recTop .stepper span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:400px){.recTop{gap:6px}.recTop svg.mpic{width:68px;height:68px}}
+.dialLog{display:flex;flex-direction:column;gap:8px}
+.dialLog .jList .jrow{grid-template-columns:minmax(0,1fr) 32px;padding-left:14px}
+.dialLog .jt .hint span+span::before{content:" · "}
+#rateBack{align-self:center;min-height:44px}
+@media(max-width:350px){.amtRow{flex-wrap:wrap}.amtCtl{margin-left:auto}}
+.planBox{display:flex;flex-direction:column;gap:10px}
+.planBox h3{margin:0}
+.planBox .pill{color:var(--crema)}
+#packHint.noGo{color:var(--bitter);font-weight:600}
+#logAny{width:100%;margin-bottom:12px}
+.logPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#amtKettle{margin:0 0 8px}
+@media(max-width:400px){.recTop .stepper{gap:4px}.recTop .stepper span{font-size:12px}.recTop svg.mpic{width:60px;height:60px}.amtRow{gap:4px}.amtRow>div:first-child{font-size:13px}.amtCtl{gap:2px}}
+/* taste and strength after a brew: five choices, each with a few words */
+#rate .rq{grid-template-columns:1fr}
+#rate .rbtn{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 12px;text-align:left}
+#rate .rbtn[aria-pressed="true"]{padding:7px 11px}
+#rate .rbtn .face{width:32px;height:32px;flex:none}
+#rate .rbtn span{display:flex;flex-direction:column}
+#rate .rbtn small{font-size:13px;font-weight:400;color:var(--muted)}
+.tasteHelp{background:var(--crema-soft);border-radius:var(--r-m);padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.tasteHelp p{margin:0}
+@media(min-width:600px){#rate .rq{grid-template-columns:repeat(5,1fr)}#rate .rbtn{flex-direction:column;justify-content:flex-start;text-align:center;padding:12px 6px}#rate .rbtn[aria-pressed="true"]{padding:11px 5px}}
