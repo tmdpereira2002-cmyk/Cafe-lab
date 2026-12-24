@@ -338,7 +338,13 @@ try {
   await G.page.setViewportSize({ width: 390, height: 800 });
   await G.page.evaluate(() => { setup.lang = "en"; setup.ground = "pre"; setup.simple = {}; applyLang(); pickMethod("moka"); cups = 6; mset("moka").cups = 6; renderRecipe(); });
   assert.deepEqual(await G.page.evaluate(() => amounts("moka")), { c: 25, w: 250 }, "a 6-cup moka pot gets what fits its basket");
-  await G.page.fill("#amtC", "23"); await G.page.click("[data-pack=fine]");
+  const heat = () => G.page.evaluate(() => { const s = brewSteps("moka"); return [/hot water/.test(s[0][1]), /cold water/.test(s[0][1]), s[2][2], s[2][3]]; });
+  assert.deepEqual(await heat(), [true, false, 240, true], "hot water: about 4 minutes, and the step waits for you");
+  await G.page.click("[data-wt=cold]"); assert.deepEqual(await heat(), [false, true, 510, true], "cold water takes longer");
+  assert.deepEqual(await G.page.evaluate(() => { startGuide(); goStep(2); run.stepT0 -= 9e6; catchUp(); const i = run.i; stopRun(); recipeStep("recipe"); return [i, Object.keys(METHODS).filter(k => k !== "espresso" && !waterIn(k))]; }), [2, []], "the heat step waits, and every recipe says hot or cold");
+  assert.deepEqual(await G.page.evaluate(() => { const o = []; for (const l of ["pt", "nl"]) { setup.lang = l; for (const wt of ["hot", "cold"]) { mset("moka").wt = wt; for (const k in METHODS) for (const s of brewSteps(k)) if (trText(s[1]) == null) o.push(l + s[1]); for (const taste of [-1, 1]) { const x = dialNext("moka", { style: "moka", dose: 25, yield: 250, cups: 6, grind: "pre-ground", taste, strength: 0, wt }); for (const h of [x.heads[0], x.why]) if (trText(h) == null) o.push(l + h); } } } setup.lang = "en"; return o; }), [], "steps and water advice are translated");
+  await G.page.evaluate(() => { mset("moka").wt = "hot"; renderRecipe(); });
+  await G.page.click("[data-pack=fine]"); await G.page.fill("#amtC", "23"); // then straight on: the first tap must count
   await G.page.click("#logBrew");
   assert.equal(await G.page.inputValue("[data-rf=c]"), "23");
   await G.page.fill("[data-rf=c]", "24"); await G.page.fill("[data-rf=time]", "4:30");
