@@ -314,7 +314,7 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .planBox{display:flex;flex-direction:column;gap:10px}
 .planBox h3{margin:0}
 .planBox .pill{color:var(--crema)}
-#packHint.noGo{color:var(--bitter);font-weight:600}
+#packHint.noGo,#grindFrom.noGo{color:var(--bitter);font-weight:600}
 #logAny{width:100%;margin-bottom:12px}
 .logPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #amtKettle{margin:0 0 8px}
@@ -329,3 +329,6 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .tasteHelp{background:var(--crema-soft);border-radius:var(--r-m);padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .tasteHelp p{margin:0}
 @media(min-width:600px){#rate .rq{grid-template-columns:repeat(5,1fr)}#rate .rbtn{flex-direction:column;justify-content:flex-start;text-align:center;padding:12px 6px}#rate .rbtn[aria-pressed="true"]{padding:11px 5px}}
+#grindFrom{margin:0}
+#pickGrinder{min-height:44px;margin-bottom:4px}
+#sGrind{padding:8px 6px}

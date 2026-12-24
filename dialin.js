@@ -71,6 +71,7 @@ function brewSteps(k){const {c,w}=amounts(k),cap=k==="aeropress"?Math.min(w,pres
   // done by eye, not by the clock: these steps wait for you
   const eye={moka:2,cezve:2,drip:3}[k];if(eye!=null)steps[eye][3]=true;
   if(k==="cold")steps[1][1]=`Cover and leave it in the fridge for about ${hrsOf(k)} hours.`;
+  if(!isPre()&&!/^Grind/.test(steps[0][0])){const v=grindNow(k);steps.unshift(["Grind your beans",v?`Grind ${F_().c(c)} of beans at ${escH(v)}, then use it straight away.`:`Grind ${F_().c(c)} of beans to the size on the recipe, then use it straight away.`,0])}
   return steps}
 const timed=steps=>steps.reduce((a,s)=>a+(s[2]||0),0);
 function takes(k){if(k==="espresso")return METHODS[k].time;if(k==="cold")return `About ${hrsOf(k)} hours`;if(k==="moka")return `About ${Math.round(mokaSecs(cups,wtOf())/60)+1} min`;
@@ -99,7 +100,7 @@ function planNotes(k){const {c,w}=amounts(k),r=roastTemp(bagRoast(mset(k).bean))
   if(sizeF(k)>1.08)out.push("A bigger brew takes longer, so the times are longer too.");
   return out}
 // the brews that belong together: same brewer, same coffee, same kind of grind (and for a moka pot the same size)
-function dialSeries(k){const bean=String(mset(k).bean||"");return shots.filter(s=>!s.example&&s.simple&&s.style===METHODS[k].style&&String(s.bean??"")===bean&&(s.grind==="pre-ground")===isPre()&&(!METHODS[k].sizes||(s.cups||3)===cups)&&(!isPre()||!s.gsize||!packOf(k)||s.gsize===packOf(k)))}
+function dialSeries(k){const bean=String(mset(k).bean||"");return shots.filter(s=>!s.example&&s.simple&&s.style===METHODS[k].style&&String(s.bean??"")===bean&&(s.grind==="pre-ground")===isPre()&&(isPre()||(s.grinder||setup.grinder)===setup.grinder)&&(!METHODS[k].sizes||(s.cups||3)===cups)&&(!isPre()||!s.gsize||!packOf(k)||s.gsize===packOf(k)))}
 // the cup before this one, brewed the same way: if one was sour and the other bitter, the best is in between
 function cupBefore(k,s){const i=shots.findIndex(x=>x.id===s.id);if(i<0||s.id==null)return null;const same=x=>!x.example&&x.simple&&x.style===s.style&&String(x.bean??"")===String(s.bean??"")&&(x.grind==="pre-ground")===(s.grind==="pre-ground")&&(x.gsize||"")===(s.gsize||"")&&(!METHODS[k].sizes||x.cups===s.cups);return shots.slice(0,i).filter(same).pop()||null}
 
@@ -155,7 +156,7 @@ function dialNext(k,s){const D=DIAL[k],pre=s.grind==="pre-ground",t=Math.sign(+s
   return x}
 // make the next cup start from that advice. grams = keep these grams and take over the ratio
 function applyNext(k,s,grams){const x=dialNext(k,s),q=mset(k),sizes=METHODS[k].sizes,n=s.cups||(sizes?3:1);
-  if(s.grind==="pre-ground"){if(hasKey(PACKS,s.gsize))q.pack=s.gsize}else q.grind=x.grind;
+  if(s.grind==="pre-ground"){if(hasKey(PACKS,s.gsize))q.pack=s.gsize}else{q.grind=x.grind;q.gr=s.grinder||setup.grinder}
   if(okNum(x.c,.2,500)&&okNum(x.w,1,5000)){if(!grams)setOwn(k,n,x.c,x.w);else if(sizes)setOwn(k,cups,grams,x.w);else setOwn(k,cups,grams,grams*x.w/x.c)}
   const F=formula(k,s.grind==="pre-ground"?packOf(k):null,bagRoast(q.bean));
   q.off={temp:x.temp!=null&&F.temp!=null?x.temp-F.temp:0,dt:x.dt-F.dt,hrs:k==="cold"?x.hrs-F.hrs:0};if(k==="moka"&&s.wt)q.wt=x.wt;return x}
@@ -217,7 +218,7 @@ function dialLog(k){const xs=dialSeries(k),last=xs[xs.length-1],good=s=>!(+s.tas
    ${best&&best!==last?`<button type="button" class="ghost" data-best="${escH(best.id)}">Go back to my best cup</button>`:""}</div>`}
 const grindBits=s=>s.grind==="pre-ground"?(hasKey(PACKS,s.gsize)?`<span>${PACKS[s.gsize].name}</span>`:""):s.grind?`<span>${escH(s.grind)}</span>`:"";
 const grindWord=s=>s.grind==="pre-ground"&&hasKey(PACKS,s.gsize)?`pre-ground, ${PACKS[s.gsize].name.toLowerCase()}`:s.grind;
-const keepFields=()=>{const s=mset(sm);s.grind=$("sGrind").value.trim();s.bean=$("sBean").value;return s};
+const keepFields=()=>{const s=mset(sm);if($("sGrind"))setGrind(sm,$("sGrind").value);s.bean=$("sBean").value;return s};
 // keep the coffee and grinder setting that are filled in, and put a library coffee in your bags
 function keepChoices(){const s=keepFields(),g=groundById(s.bean)||LIBRARY.find(x=>x.id===s.bean);
   if(g&&!beans.some(b=>b.id===g.id)){beans.push({...g,...(isPre()&&packOf(sm)?{gsize:packOf(sm)}:{}),upd:Date.now()});save()}saveSetup()}
@@ -232,7 +233,7 @@ const parseTime=v=>{const m=/^\s*(\d{1,3})\s*[:.]\s*(\d{2})\s*$/.exec(v);if(m)re
 const halfStep=v=>{v=+v||0;return Math.sign(v)*(Math.abs(v)<1?.5*!!v:1)};
 let rateState={taste:null,strength:null,f:{}};
 function startRate(time){const {c,w}=amounts(sm),q=mset(sm);
-  rateState={taste:null,strength:null,dt:dtOf(sm),plan:timed(brewSteps(sm)),pre:isPre(),grinder:setup.grinder,f:{c,w,temp:tempOf(sm),time:!time?"":sm==="espresso"?time:mmss(time),hrs:hrsOf(sm),grind:q.grind||"",pack:packOf(sm),wt:wtOf()}};
+  rateState={taste:null,strength:null,dt:dtOf(sm),plan:timed(brewSteps(sm)),pre:isPre(),grinder:setup.grinder,f:{c,w,temp:tempOf(sm),time:!time?"":sm==="espresso"?time:mmss(time),hrs:hrsOf(sm),grind:isPre()?"":grindNow(sm),pack:packOf(sm),wt:wtOf()}};
   recipeStep("rate");drawRate();scrollTo({top:0,behavior:"instant"})}
 function editBrew(id){const s=shots.find(x=>x.id==id),k=s&&s.simple&&methodOf(s);if(!k)return;sm=k;cups=between(s.cups||(METHODS[k].sizes?3:1),1,maxCups(k));const t=+s.time||0;
   rateState={edit:s.id,taste:halfStep(s.taste),strength:halfStep(s.strength),dt:s.dt||0,pre:s.grind==="pre-ground",grinder:s.grinder,f:{c:s.dose,w:s.yield,temp:s.temp??null,time:!t?"":k==="espresso"?t:mmss(t),hrs:t>=3600?Math.round(t/3600):COLD_H,grind:s.grind==="pre-ground"?"":s.grind||"",pack:hasKey(PACKS,s.gsize)?s.gsize:null,wt:s.wt==="cold"?"cold":"hot"}};
@@ -271,7 +272,12 @@ function saveRate(btn){const R=rateState,f=R.f,s=mset(sm),bad=(m,k)=>{toast(m);$
   if(R.pre===isPre())guideFixes(sm,R.taste,R.strength);
   btn.disabled=true;btn.textContent="Saved";renderRecipe();toast("Saved to your journal");$("tip").scrollIntoView({behavior:calm()?"auto":"smooth",block:"nearest"})}
 document.getElementById("rate").addEventListener("click",e=>{const b=e.target.closest(".rbtn,[data-rpack],[data-rwt]");
-  if(b){if(b.dataset.rwt)rateState.f.wt=b.dataset.rwt;else if(b.dataset.rpack)rateState.f.pack=rateState.f.pack===b.dataset.rpack?null:b.dataset.rpack;else rateState[b.closest(".rq").dataset.q]=+b.dataset.v;drawRate();return}
+  if(b){const R=rateState,mark=(sel,on)=>$("rate").querySelectorAll(sel).forEach(x=>x.setAttribute("aria-pressed",on(x)));
+    // mark the choice in place: redrawing the form would lose a second tap that follows quickly
+    if(b.dataset.rwt){R.f.wt=b.dataset.rwt;mark("[data-rwt]",x=>x===b)}
+    else if(b.dataset.rpack){R.f.pack=R.f.pack===b.dataset.rpack?null:b.dataset.rpack;mark("[data-rpack]",x=>x.dataset.rpack===R.f.pack)}
+    else{const k=b.closest(".rq").dataset.q;R[k]=+b.dataset.v;mark(`[data-q="${k}"] .rbtn`,x=>x===b)}
+    const sv=$("saveRate");sv.disabled=R.taste==null||R.strength==null;sv.textContent=R.edit?"Save changes":"Save to journal";$("tip").innerHTML="";trTree($("rate"));return}
   const id=e.target.id;if(id==="saveRate")saveRate(e.target);
   if(id==="rateBack"||id==="again"){recipeStep("recipe");renderRecipe();scrollTo({top:0,behavior:"instant"})}
   if(e.target.dataset.goto)show(e.target.dataset.goto)});
