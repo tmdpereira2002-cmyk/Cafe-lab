@@ -408,6 +408,12 @@ try {
   assert.deepEqual(await G.page.evaluate(() => [$("amtC").value, $("amtW").value, tempOf("v60")]), ["18", "300", 93], "water follows the grams");
   await G.page.click("[data-pack=fine]");
   assert.deepEqual(await G.page.evaluate(() => [$("amtC").value, $("amtW").value, tempOf("v60")]), ["18", "300", 91], "a finer pack keeps the grams and cools the water");
+  assert.deepEqual(await G.page.evaluate(() => { // the bag's robusta counts: "some" adds a note, 30% or more also cools the water
+    const q = mset("v60"), o = [q.bean, q.pack], r = []; q.pack = "medium";
+    for (const b of ["g-delta-universal", "chavena", "g-illy-espresso"]) { q.bean = b; r.push([tempOf("v60"), planNotes("v60").filter(t => /robusta/.test(t)).length]);
+      for (const l of ["pt", "nl"]) { setup.lang = l; for (const t of planNotes("v60")) if (trText(t) == null) r.push([l, t]); } setup.lang = "en"; }
+    [q.bean, q.pack] = o; return r;
+  }), [[90, 1], [89, 1], [93, 0]], "a dark robusta blend gets cooler water and a robusta note, in three languages");
   await G.page.click("[data-pack=xfine]"); assert.match(await G.page.textContent("#packHint.noGo"), /clogs/);
   assert.deepEqual(await G.page.evaluate(() => {
     mset("v60").pack = "medium"; refit("v60"); const out = []; let id = 9000;
