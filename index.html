@@ -624,7 +624,8 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
       <p class="hint" style="margin-top:10px">Not in the library? Describe your own bag:</p>
       <div class="grid" style="margin-top:10px"><label class="field"><span>Roaster</span><input id="nbRoaster" placeholder="e.g. Delta"></label><label class="field"><span>Blend name</span><input id="nbName" placeholder="e.g. Signature"></label>
       <label class="field"><span>Roast</span><select id="nbRoast"><option>light</option><option>medium</option><option selected>dark</option></select></label>
-      <label class="field"><span>Robusta %</span><input id="nbRob" placeholder="unknown" class="num"></label><label class="field"><span>Roast date</span><input id="nbDate" type="date"></label></div>
+      <label class="field"><span>Robusta %</span><input id="nbRob" placeholder="unknown" class="num"></label><label class="field"><span>Roast date</span><input id="nbDate" type="date"></label>
+      <label class="field"><span>Whole or ground?</span><select id="nbForm"><option value="whole">Whole beans</option><option value="xfine">Ground: extra fine</option><option value="fine">Ground: fine</option><option value="medium">Ground: medium</option><option value="coarse">Ground: coarse</option><option value="ground">Ground: not sure</option></select></label></div>
       <button type="button" id="addBean" style="margin-top:10px;width:100%">Add bag</button></details>
     <button type="button" class="lrow linkRow" data-learn="label"><span class="lthumb" id="labelThumb"></span><span class="ltxt"><b>Reading a coffee bag</b><span>What the words on the label mean for your cup.</span></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </section>
@@ -739,6 +740,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <script src="rescue.js"></script>
 <script src="ground.js"></script>
 <script src="art.js"></script>
+<script src="dialin.js"></script>
 <script src="app.js"></script>
 <script src="effects.js"></script>
 <script src="native.js"></script>

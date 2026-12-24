@@ -334,6 +334,41 @@ try {
   assert.deepEqual(await G.page.evaluate(() => ["Delete bag", "Italy, 20 bags", "medium, 40% robusta"].filter(t => trText(t) == null)), [], "translated texts");
   console.log("✔ brew timer after a locked phone, full storage, small screens");
 
+  // 10c. Dial-in for every brewer: your own numbers are kept, and drive the next cup
+  await G.page.setViewportSize({ width: 390, height: 800 });
+  await G.page.evaluate(() => { setup.lang = "en"; setup.ground = "pre"; setup.simple = {}; applyLang(); pickMethod("moka"); cups = 6; mset("moka").cups = 6; renderRecipe(); });
+  assert.deepEqual(await G.page.evaluate(() => amounts("moka")), { c: 25, w: 250 }, "a 6-cup moka pot gets what fits its basket");
+  await G.page.fill("#amtC", "23"); await G.page.click("[data-pack=fine]");
+  await G.page.click("#logBrew");
+  assert.equal(await G.page.inputValue("[data-rf=c]"), "23");
+  await G.page.fill("[data-rf=c]", "24"); await G.page.fill("[data-rf=time]", "4:30");
+  await G.page.click("[data-q=taste] [data-v='1']"); await G.page.click("[data-q=strength] [data-v='0']");
+  await G.page.click("#saveRate");
+  assert.deepEqual(await G.page.evaluate(() => { const s = shots.at(-1); return [s.style, s.dose, s.yield, s.time, s.gsize, s.cups]; }), ["moka", 24, 250, 270, "fine", 6]);
+  assert.match(await G.page.textContent("#tip"), /lower heat/);
+  await G.page.click("#again");
+  assert.equal(await G.page.inputValue("#amtC"), "24", "the next recipe starts from what you really used");
+  assert.match(await G.page.textContent(".dialNote"), /bitter/);
+  await G.page.evaluate(() => openShot(shots.at(-1).id)); await G.page.click("[data-editbrew]");
+  await G.page.fill("[data-rf=c]", "25"); await G.page.click("#saveRate");
+  assert.deepEqual(await G.page.evaluate(() => [shots.at(-1).dose, amounts("moka").c]), [25, 25], "a brew can be corrected afterwards");
+  const advice = await G.page.evaluate(() => {
+    const bad = [];
+    for (const pre of [true, false]) for (const k in METHODS) for (const gsize of PACK_ORDER) for (const taste of [-1, 0, 1]) for (const strength of [-1, 0, 1]) {
+      const n = METHODS[k].sizes ? 6 : 1, a = stdAmounts(k, n), s = { style: METHODS[k].style, simple: true, dose: a.c, yield: a.w, cups: n, time: k === "cold" ? 50400 : k === "espresso" ? 28 : 240, temp: METHODS[k].temp, grind: pre ? "pre-ground" : "20", gsize: pre ? gsize : undefined, grinder: "encore", machine: setup.machine, taste, strength };
+      const x = dialNext(k, s), same = !taste && !strength;
+      if (!x.heads.length || !x.why || (x.heads[0] === "Keep everything the same") !== same || !(x.c > 0 && x.w > 0)) bad.push([k, pre, taste, strength, x.heads]);
+      for (const lang of ["pt", "nl"]) { setup.lang = lang; for (const t of [...x.heads, x.why, ...x.tips]) if (trText(t) == null) bad.push([lang, t]); }
+      setup.lang = "en";
+    }
+    return bad.slice(0, 5);
+  });
+  assert.deepEqual(advice, [], "every brewer gives one change for every taste, in three languages");
+  await G.page.evaluate(() => { shots.push({ id: 77, at: "2026-12-01T10:00", simple: true, style: "cold", grind: "pre-ground", dose: 20, yield: 160, time: 50400, taste: 0, strength: 0, cups: 1 }); save(); });
+  await G.page.reload(); await G.page.waitForFunction(() => window.cafeLabReady);
+  assert.equal(await G.page.evaluate(() => shots.find(s => s.id === 77).style), "cold", "a cold brew is still a cold brew after a restart");
+  console.log("✔ dial-in for every brewer, ground packs, correcting a brew");
+
   // 11. Content Security Policy: no violations anywhere
   for (const [n, d] of [["A", A], ["B", B], ["C", C], ["D", D], ["E", E], ["F", F], ["G", G]]) {
     const v = await d.page.evaluate(() => window.__csp);
