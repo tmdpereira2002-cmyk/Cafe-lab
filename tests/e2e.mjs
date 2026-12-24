@@ -370,6 +370,24 @@ try {
     return bad.slice(0, 5);
   });
   assert.deepEqual(advice, [], "every brewer gives one change for every taste, in three languages");
+  // whole beans: a number on your own grinder, moved by every cup
+  assert.deepEqual(await G.page.evaluate(() => {
+    const keep = [shots, setup.grinder, setup.simple], bad = []; shots = []; setup.ground = "whole"; const order = ["espresso", "moka", "v60", "drip", "french"];
+    for (const id in GRINDERS) { setup.grinder = id; setup.simple = {}; const g = G(), at = order.map(k => startGrind(k).v).map(v => v === "" ? null : parseGrind(v, g));
+      if (at.some((x, i) => i && x != null && (x < at[i - 1] || x > maxIdx(g))) || (at.includes(null) && at.some(x => x != null) && !/filter/i.test(g.how))) bad.push([id, at]); }
+    for (const l of ["pt", "nl"]) { setup.lang = l; for (const id of ["encore", "bpro", "jurbi7", "none", "wilfasvartaroma"]) for (const k in METHODS) { setup.grinder = id; setup.simple = {}; for (const t of [grindFrom(k), ...brewSteps(k).map(s => s[1])]) if (trText(t) == null) bad.push([l, t]); } }
+    [shots, setup.grinder, setup.simple] = keep; setup.lang = "en"; return bad.slice(0, 5);
+  }), [], "every grinder goes from fine to coarse, in three languages");
+  await G.page.evaluate(() => { globalThis.keepG = [shots, setup.simple]; shots = []; setup.simple = {}; setup.grinder = "encore"; setup.ground = "pre"; pickMethod("v60"); });
+  await G.page.click("[data-ground=whole]");
+  assert.equal(await G.page.inputValue("#sGrind"), "15", "a starting number for this grinder");
+  await G.page.click("#logBrew"); assert.equal(await G.page.inputValue("[data-rf=grind]"), "15");
+  await G.page.click("[data-q=taste] [data-v='-1']"); await G.page.click("[data-q=strength] [data-v='0']"); await G.page.click("#saveRate");
+  assert.match(await G.page.textContent("#tip"), /Grind at 14 instead of 15/); await G.page.click("#again");
+  assert.equal(await G.page.inputValue("#sGrind"), "14", "the next cup uses the finer setting");
+  await G.page.fill("#sGrind", '"><img src=x onerror=alert(1)>'.slice(0, 12)); await G.page.press("#sGrind", "Tab");
+  assert.equal(await G.page.evaluate(() => { const n = document.querySelectorAll("#recipe img").length; startGuide(); const m = document.querySelectorAll("#guide img").length; stopRun(); recipeStep("recipe"); return n + m; }), 0, "a typed setting stays text");
+  await G.page.evaluate(() => { [shots, setup.simple] = globalThis.keepG; setup.ground = "pre"; save(); saveSetup(); });
   await G.page.evaluate(() => { shots.push({ id: 77, at: "2026-12-01T10:00", simple: true, style: "cold", grind: "pre-ground", dose: 20, yield: 160, time: 50400, taste: 0, strength: 0, cups: 1 }); save(); });
   await G.page.reload(); await G.page.waitForFunction(() => window.cafeLabReady);
   assert.equal(await G.page.evaluate(() => shots.find(s => s.id === 77).style), "cold", "a cold brew is still a cold brew after a restart");
