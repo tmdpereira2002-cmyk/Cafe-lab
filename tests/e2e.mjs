@@ -373,7 +373,33 @@ try {
   await G.page.evaluate(() => { shots.push({ id: 77, at: "2026-12-01T10:00", simple: true, style: "cold", grind: "pre-ground", dose: 20, yield: 160, time: 50400, taste: 0, strength: 0, cups: 1 }); save(); });
   await G.page.reload(); await G.page.waitForFunction(() => window.cafeLabReady);
   assert.equal(await G.page.evaluate(() => shots.find(s => s.id === 77).style), "cold", "a cold brew is still a cold brew after a restart");
-  console.log("✔ dial-in for every brewer, ground packs, correcting a brew");
+  // the formula: type grams, the rest follows
+  assert.deepEqual(await G.page.evaluate(() => {
+    shots = []; setup.simple = {}; setup.ground = "pre"; const bad = [];
+    for (const k in METHODS) for (const pack of PACK_ORDER) for (const mul of [1, 2]) {
+      pickMethod(k); mset(k).pack = pack; const c = round(METHODS[k].c * mul, .5), std = METHODS[k]; setCoffee(k, c); renderRecipe();
+      const a = amounts(k), steps = brewSteps(k), t = tempOf(k);
+      if (a.c !== c || (!std.sizes && Math.abs(a.w / a.c - std.w / std.c) > .06 * std.w / std.c)) bad.push([k, pack, a]);
+      if (steps.some(s => s[2] < 0) || (t != null && (t < 80 || t > 96)) || $("amtC").value !== String(c)) bad.push([k, pack, t, steps.map(s => s[2])]);
+      for (const l of ["pt", "nl"]) { setup.lang = l; for (const x of [grindNote(k).t, ...planNotes(k), takes(k), planState(k), ...steps.flatMap(s => [s[0], s[1]])]) if (trText(x) == null) bad.push([l, x]); } setup.lang = "en";
+    }
+    return bad.slice(0, 5);
+  }), [], "every brewer turns grams into a full recipe, in three languages");
+  await G.page.evaluate(() => { setup.simple = {}; shots = []; pickMethod("v60"); });
+  await G.page.click("[data-pack=medium]"); await G.page.fill("#amtC", "18");
+  assert.deepEqual(await G.page.evaluate(() => [$("amtC").value, $("amtW").value, tempOf("v60")]), ["18", "300", 93], "water follows the grams");
+  await G.page.click("[data-pack=fine]");
+  assert.deepEqual(await G.page.evaluate(() => [$("amtC").value, $("amtW").value, tempOf("v60")]), ["18", "300", 91], "a finer pack keeps the grams and cools the water");
+  await G.page.click("[data-pack=xfine]"); assert.match(await G.page.textContent("#packHint.noGo"), /clogs/);
+  assert.deepEqual(await G.page.evaluate(() => {
+    mset("v60").pack = "medium"; refit("v60"); const out = []; let id = 9000;
+    for (const [taste, strength] of [[-1, 0], [1, 0], [0, 1], [0, -1], [0, 0]]) { const a = amounts("v60"), s = { id: id++, at: "2026-12-24T10:00", simple: true, style: "v60", grind: "pre-ground", gsize: "medium", dose: a.c, yield: a.w, cups, time: 180, temp: tempOf("v60"), dt: 0, taste, strength }; shots.push(s); applyNext("v60", s, a.c); out.push([amounts("v60").c, amounts("v60").w, tempOf("v60")]); }
+    return [...out, planState("v60")];
+  }), [[18, 300, 95], [18, 300, 94], [18, 330, 94], [18, 315, 94], [18, 315, 94], "Dialled in"], "sour then bitter goes in between, and the grams stay");
+  await G.page.evaluate(() => { shots = []; setup.simple = {}; save(); saveSetup(); show("journal"); });
+  await G.page.click("#logAny"); await G.page.click("[data-logm=french]");
+  assert.equal(await G.page.isVisible("#saveRate"), true, "a coffee can be logged from the journal");
+  console.log("✔ dial-in for every brewer, formula from grams, ground packs, correcting a brew");
 
   // 11. Content Security Policy: no violations anywhere
   for (const [n, d] of [["A", A], ["B", B], ["C", C], ["D", D], ["E", E], ["F", F], ["G", G]]) {

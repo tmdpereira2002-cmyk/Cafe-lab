@@ -309,5 +309,13 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .dialLog{display:flex;flex-direction:column;gap:8px}
 .dialLog .jList .jrow{grid-template-columns:minmax(0,1fr) 32px;padding-left:14px}
 .dialLog .jt .hint span+span::before{content:" · "}
-#logBrew,#rateBack{align-self:center;min-height:44px}
+#rateBack{align-self:center;min-height:44px}
 @media(max-width:350px){.amtRow{flex-wrap:wrap}.amtCtl{margin-left:auto}}
+.planBox{display:flex;flex-direction:column;gap:10px}
+.planBox h3{margin:0}
+.planBox .pill{color:var(--crema)}
+#packHint.noGo{color:var(--bitter);font-weight:600}
+#logAny{width:100%;margin-bottom:12px}
+.logPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#amtKettle{margin:0 0 8px}
+@media(max-width:400px){.recTop .stepper{gap:4px}.recTop .stepper span{font-size:12px}.recTop svg.mpic{width:60px;height:60px}.amtRow{gap:4px}.amtRow>div:first-child{font-size:13px}.amtCtl{gap:2px}}
