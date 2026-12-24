@@ -303,7 +303,10 @@ function saveRate(btn){const R=rateState,f=R.f,s=mset(sm),bad=(m,k)=>{toast(m);$
   $("tip").innerHTML=`<div class="tipCard fresh">${verdict(sm,shot)}<h3>Next time</h3>${x.heads.map(h=>`<p><b>${escH(h)}</b></p>`).join("")}<p>${escH(x.why)}</p>${x.tips.map(t=>`<p class="hint">${escH(t)}</p>`).join("")}<div class="row"><button type="button" id="again">Brew again</button><button type="button" class="ghost" data-share="${escH(shot.id)}">${SHARE_ICO}Share</button><button type="button" class="ghost" data-goto="journal">See journal</button></div></div>`;
   if(R.pre===isPre())guideFixes(sm,R.taste,R.strength);
   btn.disabled=true;btn.textContent="Saved";renderRecipe();toast("Saved to your journal");$("tip").scrollIntoView({behavior:calm()?"auto":"smooth",block:"nearest"})}
-document.getElementById("rate").addEventListener("click",e=>{const b=e.target.closest(".rbtn,[data-rpack],[data-rwt]");
+// a tap that lands in the gap between two choices, or while the page is still settling, counts for the nearest choice
+const nearChoice=e=>{const q=e.target.closest(".rq");if(!q||!e.detail)return null;const far=b=>{const r=b.getBoundingClientRect();return Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom))};
+  return [...q.querySelectorAll(".rbtn")].sort((a,b)=>far(a)-far(b))[0]};
+document.getElementById("rate").addEventListener("click",e=>{const b=e.target.closest(".rbtn,[data-rpack],[data-rwt]")||nearChoice(e);
   if(b){const R=rateState,mark=(sel,on)=>$("rate").querySelectorAll(sel).forEach(x=>x.setAttribute("aria-pressed",on(x)));
     // mark the choice in place: redrawing the form would lose a second tap that follows quickly
     if(b.dataset.rwt){R.f.wt=b.dataset.rwt;mark("[data-rwt]",x=>x===b)}

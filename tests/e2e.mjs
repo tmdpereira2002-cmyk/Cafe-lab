@@ -435,6 +435,7 @@ try {
   await G.page.click("[data-msr=tbsp]"); assert.equal(await G.page.textContent("#amtC"), "3", "15 g is 3 tablespoons");
   await G.page.click("[data-amt=c][data-dir='1']"); assert.deepEqual(await G.page.evaluate(() => amounts("v60")), { c: 17.5, w: 292 }, "half a spoon more, and the water follows");
   await G.page.click("[data-msr=tsp]"); await G.page.click("#logBrew"); assert.equal(await G.page.inputValue("[data-rf=c]"), "10.5");
+  assert.equal(await G.page.evaluate(() => { const [a, b] = document.querySelectorAll("[data-q=taste] .rbtn"), r = a.getBoundingClientRect(), q = b.parentElement; q.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX: r.left + 9, clientY: r.bottom + 1 })); return a.getAttribute("aria-pressed"); }), "true", "a tap in the gap counts for the nearest choice");
   await G.page.fill("[data-rf=c]", "9"); await G.page.click("[data-q=taste] [data-v='-1']"); await G.page.click("[data-q=strength] [data-v='0']"); await G.page.click("#saveRate");
   assert.equal(await G.page.evaluate(() => shots.at(-1).dose), 15, "spoons are kept as grams");
   await G.page.click("#again"); assert.equal(await G.page.locator("#cmpBox th[scope=col]").count(), 2, "last cup next to the next one");
