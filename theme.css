@@ -332,3 +332,11 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 #grindFrom{margin:0}
 #pickGrinder{min-height:44px;margin-bottom:4px}
 #sGrind{padding:8px 6px}
+/* find-coffee.js */
+.fcBar{display:flex;gap:8px;margin-top:10px}.fcBar input{flex:1;min-width:0}.fcBar button{flex:none}
+#fcOut{display:flex;flex-direction:column;gap:12px}#fcOut:not(:empty){margin-top:14px}
+.fcCard{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+.fcCard a{color:var(--crema)}.fcCard .row{gap:8px;flex-wrap:wrap;margin-top:4px}.fcCard details{margin-top:4px}.fcCard .grid{margin-top:10px}
+.fcBusy{display:flex;align-items:center;gap:10px}.fcBusy::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--crema);animation:fcSpin 1s linear infinite}
+@keyframes fcSpin{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.fcBusy::before{animation-duration:4s}}
+.linkBtn[data-find][hidden]{display:inline-block!important}
