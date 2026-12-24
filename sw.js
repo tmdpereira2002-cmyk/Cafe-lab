@@ -1,7 +1,7 @@
 // Café Lab service worker: keeps the app on the phone so it opens without internet.
 // Pages: network first (so fixes arrive straight away), falling back to the saved copy when offline or slow.
 // Other files: saved copy first, refreshed in the background.
-const VERSION = "azul-6";
+const VERSION = "azul-7";
 const CACHE="bica-"+VERSION;
 const SHELL=["./","./index.html","./rescue.js","./art.js","./app.js","./effects.js","./native.js","./pwa.js","./compat.js","./chips.js","./dots.js","./icons.js","./ground.js","./knowledge.js","./library.js","./lib/trad.js","./lib/methods.js","./lib/history.js","./lib/decaf.js","./lib/preground.js","./lib/learn.js","./lib/words.js","./milk.js","./ui-kit.js","./config.js","./fonts.css","./theme.css","./logo.svg","./manifest.webmanifest","./icon-v6-192.png","./icon-v6-512.png","./icon-v6-maskable-512.png","./apple-touch-icon-v6.png","./favicon-v6-48.png","./fonts/bricolage-grotesque-latin-ext-wdth-normal.woff2","./fonts/bricolage-grotesque-latin-wdth-normal.woff2","./fonts/bricolage-grotesque-vietnamese-wdth-normal.woff2","./fonts/geist-mono-latin-ext-wght-normal.woff2","./fonts/geist-mono-latin-wght-normal.woff2","./fonts/instrument-sans-latin-ext-wght-normal.woff2","./fonts/instrument-sans-latin-wght-normal.woff2","./privacy.html","./terms.html","./contact.html","./licenses.html"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});

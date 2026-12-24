@@ -299,6 +299,41 @@ try {
   assert.equal((await at())[0], "recipe");
   console.log("✔ tabs, back button, journal undo and the brew in progress");
 
+  // 10b. Real phones: the brew timer is right after the phone was locked, a failed save says so, nothing sticks out on a small screen
+  await G.page.evaluate(() => { pickMethod("french"); stopRun(); sm = "v60"; startGuide(); });
+  await G.page.waitForFunction(() => run && run.lock !== undefined && !$("guide").hidden);
+  const late = await G.page.evaluate(() => {
+    goStep(run.steps.findIndex(s => s[2])); const first = run.i, wait = run.steps[first][2] + 5;
+    run.t0 -= wait * 1000; run.stepT0 -= wait * 1000; // as if the phone slept past the end of this step
+    document.dispatchEvent(new Event("visibilitychange"));
+    return { moved: run.i - first, left: $("gLeft").textContent, full: run.steps[run.i][2] };
+  });
+  assert.equal(late.moved, 1, "the guide moves on to the step it should be at");
+  const [mm, ss] = late.left.split(":").map(Number);
+  assert.ok(Math.abs(mm * 60 + ss - (late.full - 5)) <= 1, `the next step is already 5 s in (${late.left} of ${late.full} s left)`);
+  await G.page.evaluate(() => { stopRun(); recipeStep("recipe"); show("brew"); });
+  await G.page.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException("full", "QuotaExceededError"); }; save(); Storage.prototype.setItem = set; });
+  await G.page.waitForTimeout(100);
+  assert.match(await G.page.textContent("#toast"), /Not saved/, "a full phone doesn't pretend the coffee was saved");
+  await G.page.setViewportSize({ width: 320, height: 568 });
+  for (const lang of ["en", "nl", "pt"]) {
+    const wide = await G.page.evaluate(async lang => {
+      setup.lang = lang; const out = [];
+      for (const m of Object.keys(METHODS)) {
+        sm = m; cups = 1; recipeStep("recipe"); show("recipe"); applyLang();
+        // measure what people see: the picker is in place and the page has finished sliding in
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        for (const a of document.getAnimations()) if (a.effect.getComputedTiming().endTime < Infinity) a.finish();
+        const w = document.documentElement.scrollWidth;
+        if (w > innerWidth) out.push(`${m} ${w}>${innerWidth}: ` + [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map(e => `${e.tagName}#${e.id}.${e.getAttribute("class")} ${Math.round(e.getBoundingClientRect().right)}`).join(", "));
+      }
+      return out;
+    }, lang);
+    assert.equal(wide.join("\n"), "", `${lang}: every recipe fits a 320 px wide phone\n${wide.join("\n")}`);
+  }
+  assert.deepEqual(await G.page.evaluate(() => ["Delete bag", "Italy, 20 bags", "medium, 40% robusta"].filter(t => trText(t) == null)), [], "translated texts");
+  console.log("✔ brew timer after a locked phone, full storage, small screens");
+
   // 11. Content Security Policy: no violations anywhere
   for (const [n, d] of [["A", A], ["B", B], ["C", C], ["D", D], ["E", E], ["F", F], ["G", G]]) {
     const v = await d.page.evaluate(() => window.__csp);
