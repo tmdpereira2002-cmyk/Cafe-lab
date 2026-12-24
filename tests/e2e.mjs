@@ -360,7 +360,7 @@ try {
   assert.deepEqual(await G.page.evaluate(() => [shots.at(-1).dose, amounts("moka").c]), [25, 25], "a brew can be corrected afterwards");
   const advice = await G.page.evaluate(() => {
     const bad = [];
-    for (const pre of [true, false]) for (const k in METHODS) for (const gsize of PACK_ORDER) for (const taste of [-1, 0, 1]) for (const strength of [-1, 0, 1]) {
+    for (const pre of [true, false]) for (const k in METHODS) for (const gsize of PACK_ORDER) for (const taste of [-1, -.5, 0, .5, 1]) for (const strength of [-1, -.5, 0, .5, 1]) {
       const n = METHODS[k].sizes ? 6 : 1, a = stdAmounts(k, n), s = { style: METHODS[k].style, simple: true, dose: a.c, yield: a.w, cups: n, time: k === "cold" ? 50400 : k === "espresso" ? 28 : 240, temp: METHODS[k].temp, grind: pre ? "pre-ground" : "20", gsize: pre ? gsize : undefined, grinder: "encore", machine: setup.machine, taste, strength };
       const x = dialNext(k, s), same = !taste && !strength;
       if (!x.heads.length || !x.why || (x.heads[0] === "Keep everything the same") !== same || !(x.c > 0 && x.w > 0)) bad.push([k, pre, taste, strength, x.heads]);
@@ -396,9 +396,16 @@ try {
     for (const [taste, strength] of [[-1, 0], [1, 0], [0, 1], [0, -1], [0, 0]]) { const a = amounts("v60"), s = { id: id++, at: "2026-12-24T10:00", simple: true, style: "v60", grind: "pre-ground", gsize: "medium", dose: a.c, yield: a.w, cups, time: 180, temp: tempOf("v60"), dt: 0, taste, strength }; shots.push(s); applyNext("v60", s, a.c); out.push([amounts("v60").c, amounts("v60").w, tempOf("v60")]); }
     return [...out, planState("v60")];
   }), [[18, 300, 95], [18, 300, 94], [18, 330, 94], [18, 315, 94], [18, 315, 94], "Dialled in"], "sour then bitter goes in between, and the grams stay");
+  assert.deepEqual(await G.page.evaluate(() => {
+    shots = []; const s = { style: "v60", simple: true, dose: 15, yield: 250, cups: 1, temp: 93, grind: "pre-ground", gsize: "medium", taste: 0, strength: 0 }, n = o => { const x = dialNext("v60", { ...s, ...o }); return [x.w, x.temp]; };
+    return [n({ taste: 1 }), n({ taste: .5 }), n({ strength: 1 }), n({ strength: .5 }), tasteWord({ ...s, taste: .5 }), strengthWord({ strength: -.5 })];
+  }), [[250, 91], [250, 92], [275, 93], [265, 93], "A bit bitter", "A bit weak"], "an in-between taste gets a smaller change");
   await G.page.evaluate(() => { shots = []; setup.simple = {}; save(); saveSetup(); show("journal"); });
   await G.page.click("#logAny"); await G.page.click("[data-logm=french]");
-  assert.equal(await G.page.isVisible("#saveRate"), true, "a coffee can be logged from the journal");
+  await G.page.click("[data-q=taste] [data-v='0.5']"); await G.page.click("[data-q=strength] [data-v='0']"); await G.page.click("#saveRate");
+  assert.deepEqual(await G.page.evaluate(() => [shots.at(-1).style, shots.at(-1).taste]), ["french", 0.5], "a coffee can be logged from the journal, with an in-between taste");
+  await G.page.evaluate(() => { openShot(shots.at(-1).id); }); await G.page.click("[data-editbrew]");
+  assert.equal(await G.page.getAttribute("[data-q=taste] [data-v='0.5']", "aria-pressed"), "true", "correcting a cup keeps the in-between taste");
   console.log("✔ dial-in for every brewer, formula from grams, ground packs, correcting a brew");
 
   // 11. Content Security Policy: no violations anywhere
