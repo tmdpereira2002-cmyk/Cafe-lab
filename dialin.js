@@ -272,7 +272,12 @@ function saveRate(btn){const R=rateState,f=R.f,s=mset(sm),bad=(m,k)=>{toast(m);$
   if(R.pre===isPre())guideFixes(sm,R.taste,R.strength);
   btn.disabled=true;btn.textContent="Saved";renderRecipe();toast("Saved to your journal");$("tip").scrollIntoView({behavior:calm()?"auto":"smooth",block:"nearest"})}
 document.getElementById("rate").addEventListener("click",e=>{const b=e.target.closest(".rbtn,[data-rpack],[data-rwt]");
-  if(b){if(b.dataset.rwt)rateState.f.wt=b.dataset.rwt;else if(b.dataset.rpack)rateState.f.pack=rateState.f.pack===b.dataset.rpack?null:b.dataset.rpack;else rateState[b.closest(".rq").dataset.q]=+b.dataset.v;drawRate();return}
+  if(b){const R=rateState,mark=(sel,on)=>$("rate").querySelectorAll(sel).forEach(x=>x.setAttribute("aria-pressed",on(x)));
+    // mark the choice in place: redrawing the form would lose a second tap that follows quickly
+    if(b.dataset.rwt){R.f.wt=b.dataset.rwt;mark("[data-rwt]",x=>x===b)}
+    else if(b.dataset.rpack){R.f.pack=R.f.pack===b.dataset.rpack?null:b.dataset.rpack;mark("[data-rpack]",x=>x.dataset.rpack===R.f.pack)}
+    else{const k=b.closest(".rq").dataset.q;R[k]=+b.dataset.v;mark(`[data-q="${k}"] .rbtn`,x=>x===b)}
+    const sv=$("saveRate");sv.disabled=R.taste==null||R.strength==null;sv.textContent=R.edit?"Save changes":"Save to journal";$("tip").innerHTML="";trTree($("rate"));return}
   const id=e.target.id;if(id==="saveRate")saveRate(e.target);
   if(id==="rateBack"||id==="again"){recipeStep("recipe");renderRecipe();scrollTo({top:0,behavior:"instant"})}
   if(e.target.dataset.goto)show(e.target.dataset.goto)});

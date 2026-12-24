@@ -348,7 +348,7 @@ try {
   await G.page.click("#logBrew");
   assert.equal(await G.page.inputValue("[data-rf=c]"), "23");
   await G.page.fill("[data-rf=c]", "24"); await G.page.fill("[data-rf=time]", "4:30");
-  await G.page.click("[data-q=taste] [data-v='1']"); await G.page.click("[data-q=strength] [data-v='0']");
+  assert.deepEqual(await G.page.evaluate(() => { const s = document.querySelector("[data-q=strength] [data-v='0']"); document.querySelector("[data-q=taste] [data-v='1']").click(); const kept = s.isConnected; s.click(); return [kept, $("saveRate").disabled]; }), [true, false], "two quick taps both count");
   await G.page.click("#saveRate");
   assert.deepEqual(await G.page.evaluate(() => { const s = shots.at(-1); return [s.style, s.dose, s.yield, s.time, s.gsize, s.cups]; }), ["moka", 24, 250, 270, "fine", 6]);
   assert.match(await G.page.textContent("#tip"), /lower heat/);
