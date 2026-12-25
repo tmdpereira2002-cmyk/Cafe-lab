@@ -340,3 +340,15 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .fcBusy{display:flex;align-items:center;gap:10px}.fcBusy::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--crema);animation:fcSpin 1s linear infinite}
 @keyframes fcSpin{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.fcBusy::before{animation-duration:4s}}
 .linkBtn[data-find][hidden]{display:inline-block!important}
+/* scale, tablespoon or teaspoon */
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3::before{width:calc((100% - 16px)/3)}
+.seg3:has(>button:nth-child(3)[aria-pressed="true"])::before{transform:translateX(calc(200% + 8px))}
+.seg3 button{padding:10px 4px;line-height:1.2;font-size:14px}
+/* one cup next to another */
+.cmp{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.cmp thead td{width:31%}
+.cmp th,.cmp td{padding:8px 4px;text-align:center;border-top:1px solid var(--line);overflow-wrap:break-word;hyphens:auto;line-height:1.25}
+.cmp thead th,.cmp thead td{border-top:0;font-size:13px;color:var(--muted);font-weight:600}
+.cmp tbody th{text-align:left;font-weight:400;color:var(--muted);padding-left:0;font-size:13px}
+.cmp td.chg{font-weight:700;color:var(--crema)}
+.cmpSay{font-weight:600;margin:0}.cmpWrap,#cmpBox{display:flex;flex-direction:column;gap:8px}

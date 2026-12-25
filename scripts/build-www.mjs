@@ -10,7 +10,7 @@ const out = join(root, "www");
 
 // Every file the app needs at run time. A missing one stops the build.
 const REQUIRED = [
-  "index.html", "rescue.js", "art.js", "dialin.js", "grind.js", "app.js", "find-coffee.js", "effects.js", "native.js", "pwa.js", "compat.js", "chips.js", "dots.js",
+  "index.html", "rescue.js", "art.js", "dialin.js", "grind.js", "cups.js", "app.js", "find-coffee.js", "effects.js", "native.js", "pwa.js", "compat.js", "chips.js", "dots.js",
   "knowledge.js", "library.js", "lib", "milk.js", "ui-kit.js", "config.js", "fb.js", "sw.js",
   "fonts.css", "fonts", "manifest.webmanifest",
   "theme.css", "icons.js", "ground.js", "logo.svg",

@@ -53,7 +53,7 @@ function grindRow(k){const g=G(),v=grindNow(k),num=!g.none&&parseGrind(v,g)!=nul
   return `<div class="amtRow"><div><span>Grind</span><small>${METHODS[k].grind}</small></div><div class="amtCtl">${btn(-1,"Finer","−")}<span class="amtIn"><input id="sGrind" value="${escH(v)}" maxlength="12" autocomplete="off" aria-label="Your grinder setting" placeholder="?"></span>${btn(1,"Coarser","+")}</div></div>
    <p class="hint ${s==="over"||s==="under"?"noGo":""}" id="grindFrom">${grindFrom(k)}</p><button type="button" class="linkBtn" id="pickGrinder">${s==="ask"?"Choose your grinder":"Change grinder"}</button>`}
 document.getElementById("recipe").addEventListener("click",e=>{const b=e.target.closest("[data-gstep],#pickGrinder");if(!b)return;if(b.id==="pickGrinder"){openSetup();return}
-  const g=G(),i=parseGrind($("sGrind").value,g);if(i==null)return;$("sGrind").value=fmtGrind(i+ +b.dataset.gstep,g);setGrind(sm,$("sGrind").value);saveSetup();$("grindFrom").innerHTML=grindFrom(sm);applyLang()});
+  const g=G(),i=parseGrind($("sGrind").value,g);if(i==null)return;$("sGrind").value=fmtGrind(i+ +b.dataset.gstep,g);setGrind(sm,$("sGrind").value);saveSetup();$("grindFrom").innerHTML=grindFrom(sm);paintAmts();applyLang()});
 document.getElementById("recipe").addEventListener("change",e=>{if(e.target.id!=="sGrind")return;setGrind(sm,e.target.value);saveSetup();renderRecipe()});
 // ---------- Translations, added to dialin.js's ----------
 Object.assign(DIAL_TR.pt,{"Already ground":"Já moído","I grind my own":"Eu moo o meu","Your beans (optional)":"Os teus grãos (opcional)","Finer":"Mais fina","Coarser":"Mais grossa","Change grinder":"Mudar de moinho","Choose your grinder":"Escolher o teu moinho","Grind your beans":"Moer os grãos",
