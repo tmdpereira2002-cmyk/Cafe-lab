@@ -430,6 +430,29 @@ try {
   assert.deepEqual(await G.page.evaluate(() => [shots.at(-1).style, shots.at(-1).taste]), ["french", 0.5], "a coffee can be logged from the journal, with an in-between taste");
   await G.page.evaluate(() => { openShot(shots.at(-1).id); }); await G.page.click("[data-editbrew]");
   assert.equal(await G.page.getAttribute("[data-q=taste] [data-v='0.5']", "aria-pressed"), "true", "correcting a cup keeps the in-between taste");
+  // spoons instead of a scale, and one cup next to another
+  await G.page.evaluate(() => { shots = []; setup.simple = {}; setup.ground = "pre"; save(); saveSetup(); pickMethod("v60"); });
+  await G.page.click("[data-msr=tbsp]"); assert.equal(await G.page.textContent("#amtC"), "3", "15 g is 3 tablespoons");
+  await G.page.click("[data-amt=c][data-dir='1']"); assert.deepEqual(await G.page.evaluate(() => amounts("v60")), { c: 17.5, w: 292 }, "half a spoon more, and the water follows");
+  await G.page.click("[data-msr=tsp]"); await G.page.click("#logBrew"); assert.equal(await G.page.inputValue("[data-rf=c]"), "10.5");
+  assert.equal(await G.page.evaluate(() => { const [a, b] = document.querySelectorAll("[data-q=taste] .rbtn"), r = a.getBoundingClientRect(), q = b.parentElement; q.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX: r.left + 9, clientY: r.bottom + 1 })); return a.getAttribute("aria-pressed"); }), "true", "a tap in the gap counts for the nearest choice");
+  await G.page.fill("[data-rf=c]", "9"); await G.page.click("[data-q=taste] [data-v='-1']"); await G.page.click("[data-q=strength] [data-v='0']"); await G.page.click("#saveRate");
+  assert.equal(await G.page.evaluate(() => shots.at(-1).dose), 15, "spoons are kept as grams");
+  await G.page.click("#again"); assert.equal(await G.page.locator("#cmpBox th[scope=col]").count(), 2, "last cup next to the next one");
+  await G.page.click("#logBrew"); await G.page.click("[data-q=taste] [data-v='0']"); await G.page.click("[data-q=strength] [data-v='0']"); await G.page.click("#saveRate");
+  assert.match(await G.page.textContent("#tip"), /Better than the cup before/); await G.page.click("#again");
+  assert.equal(await G.page.locator("#cmpBox th[scope=col]").count(), 3); assert.ok(await G.page.locator("#cmpBox td.chg").count() > 0, "what changed is marked");
+  assert.deepEqual(await G.page.evaluate(() => { // every tip and step in spoons, in three languages
+    const bad = []; for (const sp of ["tbsp", "tsp"]) { setup.spoon = sp; for (const k in METHODS) { setup.simple = {}; pickMethod(k); const a = amounts(k);
+      for (const taste of [-1, 0, 1]) for (const strength of [-1, 0, 1]) { const x = dialNext(k, { style: METHODS[k].style, simple: true, dose: a.c, yield: a.w, cups, time: k === "espresso" ? 28 : 240, temp: METHODS[k].temp, grind: "pre-ground", gsize: "medium", taste, strength });
+        for (const l of ["pt", "nl"]) { setup.lang = l; for (const t of [...x.heads, x.why, ...planNotes(k), ...brewSteps(k).map(s => s[1])]) if (trText(t) == null) bad.push([l, t]); } setup.lang = "en"; if (x.heads.some(h => /\d g\b/.test(h))) bad.push(x.heads); } } }
+    setup.noScale = false; return bad.slice(0, 5); }), [], "tips in spoons");
+  // learning: a new coffee starts from what this person liked, one cup counts for half; two cups on both sides narrow it down
+  assert.deepEqual(await G.page.evaluate(() => { const mk = (id, o) => ({ id, at: "2026-12-24T10:00", simple: true, style: "v60", grind: "pre-ground", gsize: "medium", cups: 1, dose: 15, yield: 250, temp: 93, time: 180, dt: 0, taste: 0, strength: 0, ...o });
+    setup.simple = {}; shots = []; const none = learned("v60").n; shots = [mk(1, { bean: "gone", temp: 97, yield: 220 })]; const one = learned("v60"), other = learned("french"); mset("v60").bean = "g-illy-espresso"; pickMethod("v60"); dialBag("v60"); renderRecipe(); const rec = [tempOf("v60") - formulaNow("v60").temp, amounts("v60").w < 250, planState("v60")]; resetDial("v60"); const reset = [amounts("v60").w, offs("v60").temp];
+    shots = [mk(1, { taste: -1, temp: 92 }), mk(2, { taste: 1, temp: 98 }), mk(3, { taste: .5, temp: 95 })]; const b = dialNext("v60", shots[2]).temp;
+    setup.simple = {}; shots = []; return [none, one.temp, one.ratio < 1 && one.ratio > .9, other.temp, other.ratio > one.ratio, rec, reset, b]; }), [0, 2, true, 0, true, [2, true, "Learned from your cups"], [250, 0], 94], "the app learns from liked cups");
+  await G.page.evaluate(() => { setup.lang = "en"; save(); saveSetup(); });
   console.log("✔ dial-in for every brewer, formula from grams, ground packs, correcting a brew");
 
   // 11. Content Security Policy: no violations anywhere

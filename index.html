@@ -385,6 +385,8 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 .preview-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--crema)}
 @media (prefers-reduced-motion:no-preference){
   .enter>*{animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms)}
+  /* these three replace each other inside the page: moving them would shift the buttons under a quick tap */
+  .enter>#recipe,.enter>#guide,.enter>#rate{animation:none}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .suggest.fresh{animation:pop .5s var(--spring)}@keyframes pop{0%{transform:scale(.97)}100%{transform:none}}
   .dial .arrow{stroke-dasharray:300;stroke-dashoffset:300;animation:draw .8s .25s var(--ease) forwards}@keyframes draw{to{stroke-dashoffset:0}}
@@ -743,6 +745,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <script src="art.js"></script>
 <script src="dialin.js"></script>
 <script src="grind.js"></script>
+<script src="cups.js"></script>
 <script src="app.js"></script>
 <script src="effects.js"></script>
 <script src="native.js"></script>
