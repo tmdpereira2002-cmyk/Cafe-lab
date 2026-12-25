@@ -35,6 +35,10 @@ jobs:
       - name: No inline scripts or event handlers (blocked by the CSP)
         run: |
           ! grep -nE '<script>|<script [^>]*>[^<]|\son[a-z]+="' index.html
+      - name: Coffee finder (server logic, then in a browser with stand-ins)
+        run: |
+          npm run test:find
+          npm run test:find-ui
       - name: Firestore rules tests
         run: npm run test:rules
       - name: Two-device end-to-end test (Chromium)

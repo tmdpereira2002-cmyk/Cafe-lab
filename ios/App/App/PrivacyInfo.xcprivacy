@@ -6,6 +6,8 @@
   - Collected only when someone creates the optional account (Firebase Auth + Firestore):
     the email address, the account's user ID, and their coffee log (gear, bags, shots, progress),
     all linked to the account and used only to make sync work. Without an account nothing leaves the device.
+  - Photos and search texts leave the device only for the online coffee finder (find-coffee.js), after the person
+    agrees: our function passes them to Anthropic without the account, so they are not linked to it.
   - Required-reason APIs: the Filesystem plugin (used to hand backups to the share sheet) reads file
     timestamps, and its package ships no manifest of its own, so it is declared here (C617.1: files
     inside the app's own container). Capacitor itself declares none.
@@ -47,6 +49,30 @@
 			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePhotosorVideos</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeSearchHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>

@@ -7,3 +7,5 @@ window.BICA_FIREBASE={
   messagingSenderId:"979873187518",
   appId:"1:979873187518:web:572333eebb7ab49762c0ef"
 };
+// "Find any coffee" online (functions/). Switch on only when the function and its key are set up: see README.
+window.CAFE_FIND={on:false,url:"https://europe-west1-cafe-lab-6fd23.cloudfunctions.net/findCoffee"};
