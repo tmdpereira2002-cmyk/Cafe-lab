@@ -16,6 +16,7 @@ const shot = (id, style, o) => ({ id, at: `2026-12-0${id}T09:00`, bean: "mine", 
 const SHOTS = [shot(1, "v60", { taste: -1 }), shot(2, "v60"), shot(3, "french"), shot(4, "moka", { dose: 18, yield: 185, temp: null })];
 async function open({ lang = "en", setup = {}, bean = {}, shots = SHOTS } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce" }), page = await ctx.newPage();
+  await page.route("**/*.cloudfunctions.net/**", r => r.abort()); // never the live server
   page.on("pageerror", e => problems.push(e.message));
   await page.addInitScript(([s, b, sh]) => { window.__csp = []; document.addEventListener("securitypolicyviolation", e => __csp.push(e.blockedURI)); if (localStorage.getItem("setup")) return;
     localStorage.setItem("tourDone", "2"); localStorage.setItem("setup", JSON.stringify(s)); localStorage.setItem("shots", JSON.stringify(sh)); localStorage.setItem("beans", JSON.stringify([b])); },

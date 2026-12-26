@@ -105,19 +105,47 @@ function cleanCoffees(out, seen) {
   }).filter(c => c.name || c.roaster);
 }
 
+// ---------- The shared coffee list ----------
+/* Coffees that an online search found with a real page as its source, and that the person then kept, so the next person
+   gets them without a paid search. Facts about the product only: no photo, no notes, nothing about who found or kept it.
+   The app can only say "keep number so-and-so": the facts always come from our own search, never from a phone. */
+const ID = /^[0-9a-f]{24}$/;
+const flat = t => t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const shareId = c => crypto.createHash('sha256').update(['s1', flat(c.roaster), flat(c.name), c.form, c.grind || '', c.decaf === true].join('|')).digest('hex').slice(0, 24);
+const shareable = c => !!(c.sure && c.source && c.roaster && c.name && c.form && (c.roast || c.robusta !== null));
+const factsOf = c => ({ roaster: c.roaster, name: c.name, roast: c.roast, robusta: c.robusta, withRobusta: c.withRobusta, decaf: c.decaf, form: c.form, grind: c.grind, source: c.source });
+async function offer(store, coffees, now) {
+  return Promise.all(coffees.map(async c => {
+    if (!shareable(c)) return c;
+    const id = shareId(c);
+    try { await store.offer(id, { at: now, coffee: factsOf(c) }); return { ...c, share: id }; } catch { return c; } // sharing is an extra: never lose the answer over it
+  }));
+}
+// what is new since the app last asked. A minute of overlap, so an entry saved during the last answer isn't missed.
+async function list(store, since) {
+  const all = await store.shared(), from = Number.isSafeInteger(since) && since > 0 ? since - 60000 : 0;
+  return { at: all.at, coffees: Object.entries(all.list).filter(([, c]) => c.at > from).map(([id, c]) => ({ ...c, id })) };
+}
+
 // ---------- One lookup ----------
-/* deps: client (Anthropic), model, store {cached, remember, spend}, perMonth, now.
+/* deps: client (Anthropic), model, store {cached, remember, spend, offer, publish, shared}, perMonth, now.
    user: { uid, verified } or null */
 async function find(deps, user, data) {
+  if (data && typeof data === 'object' && Object.hasOwn(data, 'list')) return list(deps.store, data.list); // public facts, so no account needed
   if (!user) throw fail('sign-in');
   if (!user.verified) throw fail('unverified');
+  if (data && typeof data === 'object' && Object.hasOwn(data, 'keep')) {
+    if (typeof data.keep !== 'string' || !ID.test(data.keep)) throw fail('bad-request');
+    await deps.store.publish(data.keep, deps.now());
+    return { ok: true };
+  }
   const r = readRequest(data), now = deps.now(), key = r.q ? cacheKey(r) : null;
   if (key) { const hit = await deps.store.cached(key); if (hit && now - hit.at < KEEP_DAYS * 864e5) return { coffees: hit.coffees }; }
   const iso = new Date(now).toISOString();
   // counted before the paid call, so many requests at once can't slip past the limits
   const why = await deps.store.spend(user.uid, iso.slice(0, 10), iso.slice(0, 7), PER_DAY, deps.perMonth);
   if (why) throw fail(why);
-  const coffees = await askClaude(deps.client, deps.model, r);
+  const coffees = await offer(deps.store, await askClaude(deps.client, deps.model, r), now);
   if (key && coffees.length) await deps.store.remember(key, { at: now, coffees }).catch(() => {});
   return { coffees };
 }
@@ -133,4 +161,4 @@ function count(doc, uid, day, month, perDay, perMonth) {
 // The daily check: the smallest possible call. It fails the same way a search would when the key or the credit is gone.
 const check = (client, model) => client.messages.create({ model, max_tokens: 16, messages: [{ role: 'user', content: 'Say ok' }] });
 
-module.exports = { find, check, count, readRequest, cleanCoffees, SCHEMA, PER_DAY };
+module.exports = { find, check, count, readRequest, cleanCoffees, SCHEMA, PER_DAY, KEEP_DAYS };

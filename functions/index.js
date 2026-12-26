@@ -5,12 +5,12 @@
 'use strict';
 const Anthropic = require('@anthropic-ai/sdk');
 const { initializeApp } = require('firebase-admin/app');
-const { getFirestore } = require('firebase-admin/firestore');
+const { FieldPath, getFirestore } = require('firebase-admin/firestore');
 const { onCall, HttpsError } = require('firebase-functions/https');
 const { onSchedule } = require('firebase-functions/scheduler');
 const { logger } = require('firebase-functions');
 const { defineSecret } = require('firebase-functions/params');
-const { find, check, count } = require('./find.js');
+const { find, check, count, KEEP_DAYS } = require('./find.js');
 
 initializeApp();
 const db = getFirestore();
@@ -18,7 +18,9 @@ const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
 const MODEL = 'claude-haiku-5-5';
 const PER_MONTH = 500; // lookups a month for everyone together, so the bill can't run away
 
-// Only this function touches these two places: firestore.rules lets no app read or write them.
+// Only this function touches these places: firestore.rules lets no app read or write them.
+// coffeeNew: found, waiting for someone to keep it. coffeeShared: the list, in 16 parts so it can grow. To take a coffee out, replace its entry by {gone: true, at: <now in ms>}.
+let listed = null; // the list in memory for ten minutes, so it isn't read again for every phone
 const store = {
   async cached(key) { const s = await db.doc(`coffeeFinds/${key}`).get(); return s.exists ? s.data() : null; },
   remember: (key, data) => db.doc(`coffeeFinds/${key}`).set(data),
@@ -27,6 +29,18 @@ const store = {
     if (c.next) t.set(ref, c.next);
     return c.why || null;
   }),
+  offer: (id, data) => db.doc(`coffeeNew/${id}`).set(data),
+  publish: (id, at) => db.runTransaction(async t => {
+    const from = db.doc(`coffeeNew/${id}`), to = db.doc(`coffeeShared/${id[0]}`), [s, l] = await t.getAll(from, to);
+    if (!s.exists || (l.exists && l.data().list[id] && l.data().list[id].gone)) return; // already on the list, or taken out by hand
+    t.set(to, { list: { [id]: { ...s.data().coffee, at } } }, { mergeFields: [new FieldPath('list', id)] });
+    t.delete(from);
+  }),
+  async shared() {
+    if (listed && Date.now() - listed.at < 600000) return listed;
+    const at = Date.now(), parts = await db.collection('coffeeShared').get();
+    return (listed = { at, list: Object.assign({}, ...parts.docs.map(d => d.data().list)) });
+  },
 };
 // a short reason the app can show, so a problem can be found without opening the logs. Never the text of an error.
 function why(e) {
@@ -64,4 +78,7 @@ exports.checkCoffee = onSchedule({
     const k = ANTHROPIC_API_KEY.value().trim();
     logger.error('coffee-check failed', why(e), { says: String(e && e.message).replaceAll(k, 'KEY').slice(0, 300), startsRight: k.startsWith('sk-ant-api'), looksComplete: k.length > 90, hasSpaces: /\s/.test(k) });
   }
+  // coffees that nobody kept
+  try { const old = await db.collection('coffeeNew').where('at', '<', Date.now() - KEEP_DAYS * 864e5).limit(400).get(), b = db.batch(); old.docs.forEach(d => b.delete(d.ref)); await b.commit(); }
+  catch (e) { logger.error('coffee-tidy failed', e && e.code); }
 });
