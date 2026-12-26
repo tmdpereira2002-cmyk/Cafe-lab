@@ -59,5 +59,9 @@ exports.checkCoffee = onSchedule({
   schedule: 'every day 07:00', timeZone: 'Europe/Amsterdam', region: 'europe-west1', maxInstances: 1, retryCount: 1, secrets: [ANTHROPIC_API_KEY],
 }, async () => {
   try { await check(claude(), MODEL); logger.info('coffee-check ok'); }
-  catch (e) { logger.error('coffee-check failed', why(e)); }
+  catch (e) {
+    // What Claude says about this fixed test call, and whether the key looks complete. Never the key itself.
+    const k = ANTHROPIC_API_KEY.value().trim();
+    logger.error('coffee-check failed', why(e), { says: String(e && e.message).replaceAll(k, 'KEY').slice(0, 300), startsRight: k.startsWith('sk-ant-api'), looksComplete: k.length > 90, hasSpaces: /\s/.test(k) });
+  }
 });
