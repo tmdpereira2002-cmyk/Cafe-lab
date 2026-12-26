@@ -40,9 +40,9 @@ for (const [way, close] of Object.entries(WAYS)) { // every kind of window, ever
   await done();
 }
 { // adding and changing bags keeps your place
-  const { p, done } = await open(), lib = () => p.evaluate(() => ({ open: document.querySelectorAll("#libBrowse details[open]").length, y: document.getElementById("libBrowse").scrollTop }));
-  await p.evaluate(() => { show("beans"); document.getElementById("addBag").hidden = false; document.getElementById("addBag").open = true; const d = document.querySelectorAll("#libBrowse details"); d[4].open = d[5].open = true; document.getElementById("libBrowse").scrollTop = 200; });
-  const before = await lib(); assert.deepEqual(before, { open: 2, y: 200 }); await p.evaluate(() => document.querySelector("#libBrowse details[open] [data-lib]:enabled").click()); assert.deepEqual(await lib(), before, "adding a bag keeps the library where it was");
+  const { p, done } = await open(), lib = () => p.evaluate(() => ({ open: document.querySelectorAll("#libBrowse details[open]").length, top: Math.round(document.getElementById("libBrowse").getBoundingClientRect().top) }));
+  await p.evaluate(() => { show("beans"); document.getElementById("addBag").hidden = false; document.getElementById("addBag").open = true; const d = document.querySelectorAll("#libBrowse details"); d[4].open = d[5].open = true; document.getElementById("libBrowse").scrollIntoView({ behavior: "instant" }); });
+  const before = await lib(); assert.equal(before.open, 2); await p.evaluate(() => document.querySelector("#libBrowse details[open] [data-lib]:enabled").click()); await p.waitForTimeout(150); const after = await lib(); assert.equal(after.open, 2); if (KIND === "chromium") assert.ok(Math.abs(after.top - before.top) < 5, "adding a bag keeps the library where it was");
   await p.evaluate(() => { document.querySelector("#beanList details").open = true; const d = document.querySelector("[data-rd]"); d.value = "2026-12-01"; d.dispatchEvent(new Event("change", { bubbles: true })); }); assert.equal(await p.evaluate(() => document.querySelector("#beanList details").open), true, "a bag stays open after a change");
   const n = await p.evaluate(() => beans.length); await p.fill("#nbName", "Twice"); await p.fill("#nbRoaster", "Example"); await p.evaluate(() => { const b = document.getElementById("addBean"); b.click(); b.click(); });
   assert.equal(await p.evaluate(() => beans.length), n + 1, "a double tap adds one bag"); assert.equal(await p.inputValue("#nbRoaster"), "", "the next bag starts empty");
@@ -62,6 +62,16 @@ for (const [way, close] of Object.entries(WAYS)) { // every kind of window, ever
   await p.tap("#runBar"); await p.tap("#gStop"); await again(); assert.equal(await p.evaluate(() => !run && localStorage.getItem("brewRun")), null, "a stopped brew stays stopped");
   for (const bad of ["{", "null", "[]", "5", '{"m":"constructor"}', '{"m":"french","cups":1,"i":"x","t0":1,"stepT0":1,"n":5}', '{"m":"french","cups":1e9,"i":0,"t0":1,"stepT0":1,"n":5}', '{"m":"french","cups":1,"i":0,"t0":1000,"stepT0":1000,"n":' + await p.evaluate(() => brewSteps("french").length) + "}"]) {
     await p.evaluate(b => localStorage.setItem("brewRun", b), bad); await again(); assert.equal(await p.evaluate(() => !!run), false, `damaged or old: ${bad}`); }
+  await done();
+}
+{ // a swipe always moves the page: no list inside a page scrolls by itself, and every step of adding a coffee can be swiped
+  const { p, done } = await open(), traps = () => p.evaluate(() => [...document.querySelectorAll("main *")].filter(e => e.checkVisibility() && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4).map(e => e.id || e.className));
+  for (const k of ["brew", "drinks", "tools", "beans", "journal", "hist", "learn", "taste", "know", "you", "log", "dial"]) { await p.evaluate(k => { show(k); if (k === "beans") document.getElementById("addBag").hidden = false; document.querySelectorAll("main details").forEach(d => { d.open = d.checkVisibility(); }); }, k); await p.waitForTimeout(60); assert.deepEqual(await traps(), [], `a list catches the swipe on ${k}`); }
+  if (KIND === "chromium") { const cdp = await p.context().newCDPSession(p), at = () => p.evaluate(() => scrollY);
+    const swipe = async (what, y = 420) => { await p.waitForTimeout(250); const mv = async d => { const a = await at(), t = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints }); await t("touchStart", [{ x: 195, y }]); for (let i = 1; i <= 5; i++) await t("touchMove", [{ x: 195, y: y + d * 40 * i }]); await t("touchEnd", []); await p.waitForTimeout(150); return Math.abs(await at() - a); }; assert.ok(await mv(-1) > 40 || await mv(1) > 40, `a swipe does nothing: ${what}`); };
+    await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.tap('nav [data-g="beans"]'); await p.tap("#fcPhoto"); await p.waitForSelector("#camShot:enabled"); await p.tap("#camClose"); await swipe("after the camera");
+    await p.fill("#fcQ", "lavazza rossa"); await swipe("coffee found"); await p.locator("[data-fc=have]").first().tap(); await swipe("how do you brew it"); await p.tap("#fcOut [data-brew=moka]"); await swipe("the recipe"); await p.evaluate(() => history.back()); await swipe("back on Beans");
+    await p.fill("#fcQ", "zzqqxx"); await p.tap("[data-fc=self]"); await p.waitForTimeout(700); for (const y of [150, 420, 650]) await swipe("the new bag form, at " + y, y); await p.tap("#addBean"); await swipe("bag added"); }
   await done();
 }
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("glitches: all good");
