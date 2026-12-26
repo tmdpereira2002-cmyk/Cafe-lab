@@ -95,10 +95,13 @@ if (KIND === "chromium") { // the camera inside the app: one tap, agreement befo
 // ---------- Photos read on the device ----------
 const bag = (page, lines) => page.evaluate(ls => { const c = document.createElement("canvas"); c.width = 1200; c.height = 1600; const x = c.getContext("2d"); x.fillStyle = "#6b1420"; x.fillRect(0, 0, 1200, 1600); x.fillStyle = "#f7ecd8"; x.textAlign = "center"; ls.forEach(([t, h, y]) => { x.font = `700 ${h}px sans-serif`; x.fillText(t, 600, y); }); return c.toDataURL("image/png").split(",")[1]; }, lines).then(b => ({ name: "bag.png", mimeType: "image/png", buffer: Buffer.from(b, "base64") }));
 const DELTA = [["DELTA", 170, 350], ["Roast Portugal", 90, 520], ["Café torrado moído", 52, 800], ["Torra média", 52, 900]], KALDI = [["Kaldi Koffie", 130, 350], ["Huisblend Donker", 90, 520], ["Hele bonen", 54, 800], ["70% arabica / 30% robusta", 50, 900], ["Donkere branding", 54, 1000]];
+// wait for what was read; if it doesn't come, say what the screen shows and what the reader itself says
+const readIt = async p => { const from = Date.now(); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }).catch(async () => { const see = await p.innerText("#fcOut"), b = (await bag(p, DELTA)).buffer.toString("base64");
+  const says = await p.evaluate(async b64 => { const t = Date.now(), files = (await (await caches.open("bica-reader-1")).keys()).length; const r = await Promise.race([BagReader.read(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer).then(x => `${x.lines.length} lines`, String), new Promise(ok => setTimeout(() => ok("no answer"), 40000))]); return `${files} files, ${r}, ${Date.now() - t} ms`; }, b); assert.fail(`nothing read after ${Date.now() - from} ms. Screen: ${see} Reader: ${says}`); }); };
 const vals = p => p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#fcOut [data-f]")].map(x => [x.dataset.f, x.value])));
 { // no account: nothing is sent, the known coffee comes first, and blanks can stay blank
   const t = await open({ signedIn: false, lang: "nl" }), p = t.page;
-  await p.setInputFiles("#fcFile", await bag(p, KALDI)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 });
+  await p.setInputFiles("#fcFile", await bag(p, KALDI)); await readIt(p);
   assert.deepEqual(await vals(p), { roaster: "Kaldi Koffie", name: "Huisblend Donker", roast: "dark", robusta: "30", form: "whole", roastDate: "" });
   assert.equal(await p.locator("#fcOut .fcGuess").count(), 2); assert.doesNotMatch(await p.innerText("#fcOut"), /\b(your|the|with|bag)\b/i); await t.snap("8-read-nl");
   await p.click("[data-word='Hele bonen']"); assert.equal((await vals(p)).name, "Hele bonen"); await p.fill("[data-f=roaster]", ""); await p.fill("[data-f=name]", ""); await p.selectOption("[data-f=roast]", ""); await p.click("[data-fc=have]");
@@ -109,11 +112,11 @@ const vals = p => p.evaluate(() => Object.fromEntries([...document.querySelector
 }
 { // the online search fails: the same photo is read on the device, and the reason stays visible
   const t = await open(), p = t.page; await p.evaluate(() => { setup.aiOk = "x"; }); t.reply({ error: { message: "try-later", status: "UNAVAILABLE", details: { why: "claude-401" } } });
-  await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.equal(t.sent.length, 1); assert.match(await p.innerText("#fcOut"), /claude-401/); await t.snap("9-fallback");
+  await p.setInputFiles("#fcFile", await bag(p, DELTA)); await readIt(p); assert.equal(t.sent.length, 1); assert.match(await p.innerText("#fcOut"), /claude-401/); await t.snap("9-fallback");
   assert.match(await p.innerText("[data-i='0']"), /Delta Cafés Roast Portugal/); assert.equal((await vals(p)).roast, "medium"); await p.click("[data-i='0'] [data-fc=have]"); assert.equal((await bean(p)).id, "g-delta-universal"); await t.done();
 }
 { // "No" to sending still reads the photo here
-  const t = await open(), p = t.page; await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.click("[data-fc=here]"); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.equal(t.sent.length, 0); assert.equal(await p.evaluate(() => !!setup.aiOk), false); await t.done();
+  const t = await open(), p = t.page; await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.click("[data-fc=here]"); await readIt(p); assert.equal(t.sent.length, 0); assert.equal(await p.evaluate(() => !!setup.aiOk), false); await t.done();
 }
 { // the phone looks first: a coffee it knows costs no online search, and "not this one" still searches
   const t = await open(), p = t.page; await p.evaluate(() => { setup.aiOk = "x"; });
@@ -121,7 +124,7 @@ const vals = p => p.evaluate(() => Object.fromEntries([...document.querySelector
   t.reply({ result: { coffees: [A] } }); await p.setInputFiles("#fcFile", await photo(p)); await p.waitForSelector("[data-fc=have]"); assert.equal(t.sent.length, 1); t.sent.length = 0;
   await p.waitForFunction(() => $("fcGet").hidden).catch(async () => assert.fail("no reader: " + await p.evaluate(async () => JSON.stringify([await caches.keys(), (await (await caches.open("bica-reader-1")).keys()).map(r => r.url), await BagReader.have(), await BagReader.get().then(() => "ok", String)]))));
   const S = "ab".repeat(12); t.reply({ result: { coffees: [{ ...A, share: S }, { ...B, share: "constructor" }] } });
-  await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.equal(t.sent.length, 0, "no paid search for a known coffee"); assert.match(await p.innerText("#fcOut"), /Delta Cafés Roast Portugal[^]*Not this one\?/); await t.snap("10-known");
+  await p.setInputFiles("#fcFile", await bag(p, DELTA)); await readIt(p); assert.equal(t.sent.length, 0, "no paid search for a known coffee"); assert.match(await p.innerText("#fcOut"), /Delta Cafés Roast Portugal[^]*Not this one\?/); await t.snap("10-known");
   await p.click("[data-fc=more]"); await p.waitForSelector("[data-i='1']"); assert.equal(t.sent.length, 1);
   // kept as found: the shared list hears its number and nothing else. Changed by hand: it stays here.
   await p.click("[data-i='0'] [data-fc=have]"); await p.waitForFunction(() => /Saved/.test($("fcOut").innerText)); await p.click("[data-i='1'] [data-fc=have]"); await p.waitForTimeout(300); assert.deepEqual(t.kept, [S]);
@@ -134,7 +137,7 @@ const vals = p => p.evaluate(() => Object.fromEntries([...document.querySelector
   Object.assign(t.shared, { at: 5, coffees: [fact("a", { roaster: "Kaldi Koffie", name: "Huisblend Donker", roast: "dark", robusta: 30 }), fact("b", { name: "Zebrano" }), fact("c", { name: X, roaster: X }), fact("d", { source: "javascript:alert(1)", name: "Zebrano bad" }), { ...fact("e"), id: "__proto__" }, null] });
   await p.evaluate(() => localStorage.removeItem("fcShared")); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(() => { setup.aiOk = "x"; show("beans"); }); await p.waitForFunction(() => /Zebrano/.test(localStorage.getItem("fcShared"))); await t.ctx.setOffline(true);
   await p.fill("#fcQ", "zebrano"); assert.equal(await p.locator("#fcOut .fcCard").count(), 1); assert.match(await p.innerText("#fcOut"), /example\.com/); await p.fill("#fcQ", "onerror"); assert.equal(await p.evaluate(() => window.__pwned || document.querySelectorAll("#fcOut img").length), 0);
-  await t.ctx.setOffline(false); await p.click("#fcGet"); await p.waitForFunction(() => $("fcGet").hidden); await p.setInputFiles("#fcFile", await bag(p, KALDI)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.match(await p.innerText("#fcOut"), /Kaldi Koffie Huisblend Donker[^]*Not this one/); assert.equal(t.sent.length, 0);
+  await t.ctx.setOffline(false); await p.click("#fcGet"); await p.waitForFunction(() => $("fcGet").hidden); await p.setInputFiles("#fcFile", await bag(p, KALDI)); await readIt(p); assert.match(await p.innerText("#fcOut"), /Kaldi Koffie Huisblend Donker[^]*Not this one/); assert.equal(t.sent.length, 0);
   await p.click("[data-fc=have]"); assert.deepEqual(await p.evaluate(() => { const b = beans.at(-1); return [b.roaster, b.name, b.roast, b.robusta, !!b.ground]; }), ["Kaldi Koffie", "Huisblend Donker", "dark", 30, false]); assert.deepEqual(t.kept, []);
   t.shared.coffees = [{ id: "b".repeat(24), at: 9, gone: true }]; await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("fcShared")); x.got = 1; localStorage.setItem("fcShared", JSON.stringify(x)); }); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(() => show("beans")); await p.waitForFunction(() => !/Zebrano"/.test(localStorage.getItem("fcShared"))); await p.fill("#fcQ", "zebrano"); assert.equal(await p.locator("#fcOut .fcCard").count(), 0);
   await t.done();
