@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" translate="no"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://europe-west1-cafe-lab-6fd23.cloudfunctions.net https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F3F1EC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F0D0B" media="(prefers-color-scheme: dark)">
@@ -11,10 +11,10 @@
 /* review fixes: thumb-sized fold-out rows, no unreadable text in tiny thumbnails */
 details>summary{min-height:44px;box-sizing:border-box}
 .lthumb svg text{display:none}
-.kchips,.lchips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
-.kchips.atEnd,.lchips.atEnd{-webkit-mask-image:none;mask-image:none}
+.kchips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+.kchips.atEnd{-webkit-mask-image:none;mask-image:none}
 .methods .mWorld{grid-column:1/-1;margin:10px 0 0}.methods p.mWorld{margin:0 0 2px}
-.editShot{padding:0}.editShot>summary{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:14px 18px;font-weight:700;min-height:52px}.editShot>summary::-webkit-details-marker{display:none}.editShot .eT{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.editShot .eT .hint{font-weight:400;margin:0}.editShot[open]>summary{border-bottom:1px solid var(--line)}.editForm{padding:14px 18px 18px}.editForm .grid{align-items:end}.editBtns{gap:10px;margin-top:14px;flex-wrap:wrap}.editBtns button{flex:1 1 140px}@media(max-width:520px){.chFilt{grid-template-columns:minmax(0,1fr)}}.chFilt{margin:4px 0 10px}.stars{display:flex;gap:2px}.star{position:relative;background:none;border:0;padding:4px;min-width:40px;min-height:44px;display:grid;place-items:center;color:var(--line);cursor:pointer;box-shadow:none}.star>span{display:grid;place-items:center;grid-area:1/1;transition:transform .2s var(--spring,ease)}.star svg{width:28px;height:28px;fill:currentColor}.sFg{color:#d49a1f;clip-path:inset(0 100% 0 0)}.on .sFg{clip-path:none}.half .sFg{clip-path:inset(0 50% 0 0)}.star.pop>span{transform:scale(1.3)}.stars:focus-visible{outline:2px solid var(--crema);outline-offset:2px;border-radius:10px}.rNum{font:700 12px var(--mono,monospace);color:#a8730f;margin-left:5px}.rNumBig{font-size:16px;margin-left:0}.rateRow .stars{flex-basis:100%;margin-left:-4px}.stars{align-items:center}.star:focus-visible{outline:2px solid var(--crema);border-radius:10px}.rateRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 12px}.rateL{font-weight:600}.rateH{flex-basis:100%;margin:0}.starsRO{display:inline-flex;gap:1px;vertical-align:middle}.starsRO{align-items:center}.starsRO i{display:inline-grid;color:var(--line)}.starsRO i>span{grid-area:1/1;display:inline-flex}.starsRO svg{width:15px;height:15px;fill:currentColor}.favBox{background:color-mix(in srgb,#d49a1f 12%,var(--surface));border:1px solid color-mix(in srgb,#d49a1f 35%,var(--line));border-radius:14px;padding:12px 14px;margin:6px 0 12px}.favT{margin:0 0 6px;font-weight:700}.favBox ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.favBox li{display:flex;align-items:flex-start;gap:10px;min-width:0}.favTx{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.favN{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#d49a1f;color:#fff;font:700 12px var(--body)}.favName{min-width:0;overflow-wrap:anywhere}.favBox .starsRO{flex:none}.favN{margin-top:1px}.favEmpty{display:flex;align-items:center;gap:6px}.favEmpty .ico{fill:#d49a1f;stroke:none}.gauge.ticked{margin-bottom:22px}.gauge.swOn{margin-top:28px}.gauge .sw{position:absolute;top:-3px;bottom:-3px;background:color-mix(in srgb,var(--good) 80%,var(--ink));border-radius:99px}.gauge .swl{position:absolute;bottom:14px;transform:translateX(-50%);font:700 11px var(--mono,monospace);color:#fff;background:color-mix(in srgb,var(--good) 80%,var(--ink));padding:2px 6px;border-radius:99px;white-space:nowrap}.gauge .tick{position:absolute;top:12px;transform:translateX(-50%);font:600 11px var(--mono,monospace);color:var(--good);white-space:nowrap}
+.editShot{padding:0}.editShot>summary{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:14px 18px;font-weight:700;min-height:52px}.editShot>summary::-webkit-details-marker{display:none}.editShot .eT{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.editShot .eT .hint{font-weight:400;margin:0}.editShot[open]>summary{border-bottom:1px solid var(--line)}.editForm{padding:14px 18px 18px}.editForm .grid{align-items:end}.editBtns{gap:10px;margin-top:14px;flex-wrap:wrap}.editBtns button{flex:1 1 140px}@media(max-width:520px){.chFilt{grid-template-columns:minmax(0,1fr)}}.chFilt{margin:4px 0 10px}.stars{display:flex;gap:2px}.star{position:relative;background:none;border:0;padding:4px;min-width:40px;min-height:44px;display:grid;place-items:center;color:var(--line);cursor:pointer;box-shadow:none}.star>span{display:grid;place-items:center;grid-area:1/1;transition:transform .2s var(--spring,ease)}.star svg{width:28px;height:28px;fill:currentColor}.sFg{color:#d49a1f;clip-path:inset(0 100% 0 0)}.on .sFg{clip-path:none}.half .sFg{clip-path:inset(0 50% 0 0)}.star.pop>span{transform:scale(1.3)}.stars:focus-visible{outline:2px solid var(--crema);outline-offset:2px;border-radius:10px}.rNum{font:700 12px var(--mono,monospace);color:var(--ink);margin-left:5px}.rNumBig{font-size:16px;margin-left:0}.rateRow .stars{flex-basis:100%;margin-left:-4px}.stars{align-items:center}.star:focus-visible{outline:2px solid var(--crema);border-radius:10px}.rateRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 12px}.rateL{font-weight:600}.rateH{flex-basis:100%;margin:0}.starsRO{display:inline-flex;gap:1px;vertical-align:middle}.starsRO{align-items:center}.starsRO i{display:inline-grid;color:var(--line)}.starsRO i>span{grid-area:1/1;display:inline-flex}.starsRO svg{width:15px;height:15px;fill:currentColor}.favBox{background:color-mix(in srgb,#d49a1f 12%,var(--surface));border:1px solid color-mix(in srgb,#d49a1f 35%,var(--line));border-radius:14px;padding:12px 14px;margin:6px 0 12px}.favT{margin:0 0 6px;font-weight:700}.favBox ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.favBox li{display:flex;align-items:flex-start;gap:10px;min-width:0}.favTx{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.favN{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#d49a1f;color:#fff;font:700 12px var(--body)}.favName{min-width:0;overflow-wrap:anywhere}.favBox .starsRO{flex:none}.favN{margin-top:1px}.favEmpty{display:flex;align-items:center;gap:6px}.favEmpty .ico{fill:#d49a1f;stroke:none}.gauge.ticked{margin-bottom:22px}.gauge.swOn{margin-top:28px}.gauge .sw{position:absolute;top:-3px;bottom:-3px;background:color-mix(in srgb,var(--good) 80%,var(--ink));border-radius:99px}.gauge .swl{position:absolute;bottom:14px;transform:translateX(-50%);font:700 11px var(--mono,monospace);color:#fff;background:color-mix(in srgb,var(--good) 80%,var(--ink));padding:2px 6px;border-radius:99px;white-space:nowrap}.gauge .tick{position:absolute;top:12px;transform:translateX(-50%);font:600 11px var(--mono,monospace);color:var(--good);white-space:nowrap}
 .panel.sweetCard{background:linear-gradient(135deg,var(--crema) 0%,#7a3f0c 100%);color:#fff8ef;border:0;box-shadow:0 10px 28px rgba(120,60,10,.35)}
 .panel.sweetCard h3{color:#fff8ef;margin:2px 0 0;font-size:20px}.sweetKick{margin:0;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.85}.sweetSub{margin:2px 0 12px;font-size:13px;opacity:.85}
 .sweetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sweetGrid div:first-child{grid-column:1/-1}@media(min-width:600px){.sweetGrid{grid-template-columns:repeat(5,minmax(0,1fr))}.sweetGrid div:first-child{grid-column:auto}}.sweetGrid div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}.sweetGrid span{font-size:12px;opacity:.85}.sweetGrid b{font:600 19px var(--mono,monospace);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sweetGrid small{font-size:12px;opacity:.85}
@@ -59,7 +59,7 @@ p{margin:0}
 .fresh-note{display:flex;gap:8px;align-items:flex-start}
 .lib{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px}
 .lib details{border-bottom:1px solid var(--line)}.lib details:last-child{border-bottom:0}
-.lib summary{padding:10px 8px;font-weight:600;gap:8px;min-height:44px;box-sizing:border-box}.lib summary .hint{font-weight:400;margin-left:6px}
+.lib summary{padding:10px 8px;font-weight:600;gap:8px;min-height:44px;box-sizing:border-box}.lib summary .hint{font-weight:400;margin-left:auto}
 .libBag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 8px 10px 16px;border-top:1px dashed var(--line)}
 .libBag p{font-size:13px}.libBag .roast{font-size:12px;color:var(--muted)}
 .libBag button{padding:8px 12px;min-height:40px;font-size:14px}
@@ -82,12 +82,8 @@ p{margin:0}
 .dangerBtn{background:var(--heat);color:#fff}.delConfirm{border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
 html.locked,html.locked body{overflow:hidden}
 dialog{overscroll-behavior:contain}
-.modeSw{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--sunk);border:1px solid var(--line);border-radius:14px}
-.modeSw button{background:transparent;color:var(--muted);flex-direction:column;gap:0;padding:8px;border-radius:10px;font-size:15px}
-.modeSw button .ico{display:none}.modeSw button .sub{font-size:12px;font-weight:400}
-.modeSw button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(40,20,10,.15)}
 body.simple #setupLine{display:none}body.simple .setupBtn{padding:8px 10px;max-width:none}
-.sIntro h2{font-size:26px}.methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .mtile{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;text-align:left;font-weight:500}
 .mtile svg{width:40px;height:40px;stroke:var(--crema);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
 .mtile b{font-size:16px}.mtile span{font-size:13px;color:var(--muted)}
@@ -119,9 +115,9 @@ body.simple #setupLine{display:none}body.simple .setupBtn{padding:8px 10px;max-w
 #navInd{position:fixed;left:0;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);height:3px;border-radius:3px;background:var(--crema);z-index:6;opacity:0;pointer-events:none;transition:transform .5s var(--spring),width .4s var(--ease),opacity .2s}
 nav button::before{display:none}
 .bean{position:fixed;width:9px;height:12px;margin:-6px 0 0 -4px;border-radius:50%;background:var(--bitter);z-index:20;pointer-events:none;box-shadow:inset 2px 0 0 rgba(255,255,255,.25)}
-.modeSw,.seg{position:relative}.modeSw::before,.seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 12px)/2);background:var(--surface);border-radius:10px;box-shadow:0 1px 4px rgba(40,20,10,.15);transition:transform .5s var(--spring)}
-.modeSw:has(>button:nth-child(2)[aria-pressed="true"])::before,.seg:has(>button:nth-child(2)[aria-pressed="true"])::before{transform:translateX(calc(100% + 4px))}.modeSw.on2::before,.seg.on2::before{transform:translateX(calc(100% + 4px))}
-.modeSw button,.seg button{position:relative;z-index:1;transition:color .3s}.modeSw button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:transparent!important;box-shadow:none!important}
+.seg{position:relative}.seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 12px)/2);background:var(--surface);border-radius:10px;box-shadow:0 1px 4px rgba(40,20,10,.15);transition:transform .5s var(--spring)}
+.seg:has(>button:nth-child(2)[aria-pressed="true"])::before{transform:translateX(calc(100% + 4px))}.seg.on2::before{transform:translateX(calc(100% + 4px))}
+.seg button{position:relative;z-index:1;transition:color .3s}.seg button[aria-pressed="true"]{background:transparent!important;box-shadow:none!important}
 .ico,.mtile svg,.chosen svg,.jico,.face{transition:transform .35s var(--spring),color .25s,stroke .25s}
 @media (prefers-reduced-motion:no-preference){
  html{scroll-behavior:smooth}
@@ -163,45 +159,27 @@ nav button::before{display:none}
  .card .art svg{animation:breathe 7s ease-in-out infinite}
  /* card illustrations: slow, quiet loops */
  .cupS .st path{transform-box:fill-box;transform-origin:center;animation:steamUp 3.2s ease-in-out infinite}.cupS .st path:last-child{animation-delay:1.6s}@keyframes steamUp{0%{transform:translateY(4px);opacity:0}40%{opacity:1}100%{transform:translateY(-6px);opacity:0}}
- .ia .feed ellipse,.ia .fall circle,.ia .fb,.ia .eyes,.ia .lemon,.ia .drops circle,.ia .choc,.ia .bob,.ia .teeth,.ia .fling circle,.ia .blade,.ia .valve,.ia .stamp,.ia-water path,.ia-clean circle,.ia-caffeine .bob,.ia-phone rect,.ia-channel2 g path,.ia-milk g path,.ia-roast .rb,.ia-bica g path,.ia-delta g,.ia-grind circle,.ia-ratio g path,.ia-methods g,.ia-sette g path,.ia-sip path,.ia-mouth g path,.ia-crema circle{transform-box:fill-box;transform-origin:center}
- .ia .eyes{animation:blink 6s infinite}
- .ia-sour .fb{animation:pucker 5s ease-in-out infinite}@keyframes pucker{0%,70%,100%{transform:none}74%{transform:rotate(-5deg) scale(.97)}78%{transform:rotate(5deg) scale(.97)}82%{transform:rotate(-3deg)}86%{transform:none}}
- .ia-sour .lemon{animation:sway 4s ease-in-out infinite}.ia-sour .drops circle{animation:drip 2.6s ease-in infinite}.ia-sour .drops circle:last-child{animation-delay:1.1s}
- @keyframes drip{0%{transform:translateY(-8px);opacity:0}30%{opacity:1}100%{transform:translateY(6px);opacity:0}}
- .ia-bitter .fb{animation:sigh 5s ease-in-out infinite}@keyframes sigh{0%,100%{transform:none}50%{transform:translateY(2px) rotate(-3deg)}}
- .ia-bitter .choc{animation:sway 6s ease-in-out infinite}
- @keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
- @keyframes bobY{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
- .ia-beans .bob{animation:bobY 3.6s ease-in-out infinite}.ia-beans .b2{animation-delay:1.8s}
- .ia-burr .teeth{animation:teethDown 1.6s linear infinite}@keyframes teethDown{0%{transform:translateY(-2px);opacity:.6}50%{opacity:1}100%{transform:translateY(2px);opacity:.6}}
- .ia-burr .feed ellipse{animation:feedIn 2.4s ease-in infinite}.ia-burr .feed ellipse:last-child{animation-delay:1.2s}@keyframes feedIn{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(10px);opacity:0}}
- .ia-burr .fall circle{animation:fallOut 1.8s ease-in infinite}.ia-burr .fall circle:nth-child(2){animation-delay:.6s}.ia-burr .fall circle:nth-child(3){animation-delay:1.2s}@keyframes fallOut{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(8px);opacity:0}}.ia-burr .fling circle{animation:fling 2s ease-out infinite}.ia-burr .fling circle:nth-child(odd){--fx:-8px}.ia-burr .fling circle:nth-child(even){--fx:8px}.ia-burr .fling circle:nth-child(n+3){animation-delay:1s}
- @keyframes fling{0%{transform:translateX(0);opacity:0}20%{opacity:1}100%{transform:translateX(var(--fx));opacity:0}}
- .ia-burr .blade{animation:spinR 6s linear infinite}@keyframes spinR{to{transform:rotate(360deg)}}
- .ia-label .valve{animation:breatheS 3.2s ease-in-out infinite}@keyframes breatheS{50%{transform:scale(1.18)}}.ia-label .stamp{animation:glow 3.2s ease-in-out infinite}@keyframes glow{50%{opacity:.55}}
- .ia-world .spinx{animation:globe 26s linear infinite;transform-box:view-box;transform-origin:0 0}@keyframes globe{to{transform:translateX(-88px)}}
- .ia-wheel .spin{transform-box:view-box;transform-origin:100px 60px;animation:spinR 60s linear infinite}
- .ia-bloom .puff{transform-box:fill-box;transform-origin:50% 100%;animation:swell 3s ease-in-out infinite}.ia-bloom .gas path{transform-box:fill-box;animation:steamUp 3s ease-in-out infinite}.ia-bloom .gas path:last-child{animation-delay:1.5s}
- .ia-water path{animation:bobY 3.4s ease-in-out infinite}
- @keyframes rise{0%{transform:translateY(4px);opacity:0}30%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
- .ia-caffeine .bob{animation:sway 5s ease-in-out infinite}
- .ia-phone rect:nth-of-type(n+2){animation:glow 4s ease-in-out infinite}.ia-phone rect:nth-of-type(3){animation-delay:1s}.ia-phone rect:nth-of-type(4){animation-delay:2s}.ia-phone rect:nth-of-type(5){animation-delay:3s}
- 
- .ia-milk g path:last-child{animation:sway 2.4s ease-in-out infinite}
- .ia-roast .rb{animation:sway 7s ease-in-out infinite}
- .ia-bica g path:last-child,.ia-delta g{animation:bobY 3.5s ease-in-out infinite}
- .ia-grind circle:nth-child(4n){animation:glow 3s ease-in-out infinite}.ia-grind circle:nth-child(4n+2){animation:glow 3s 1.5s ease-in-out infinite}
- .ia-ratio g path:nth-child(3){animation:nudgeX 2.4s ease-in-out infinite}@keyframes nudgeX{50%{transform:translateX(4px)}}
- .ia-fresh g path:last-child{transform-box:view-box;transform-origin:100px 62px;animation:spinR 10s linear infinite}
- .ia-methods g{animation:bobY 4.5s ease-in-out infinite}
- .ia-pre g path:nth-child(3){stroke-dasharray:240;animation:draw2 4s ease-in-out infinite}@keyframes draw2{0%{stroke-dashoffset:240}50%,100%{stroke-dashoffset:0}}
- .ia-channel g path:last-child{stroke-dasharray:4 4;animation:flow 1.2s linear infinite}@keyframes flow{to{stroke-dashoffset:-16}}
- .ia-h10a g path:nth-child(4){stroke-dasharray:3 3;animation:flow 1.2s linear infinite}
- .ia-temp rect{animation:glow 4s ease-in-out infinite}
- .ia-sette g path:first-child{animation:bobY 3.8s ease-in-out infinite}
- .ia-sip path:nth-of-type(2),.ia-sip path:nth-of-type(3){transform-origin:50% 100%;animation:swell 3.4s ease-in-out infinite}.ia-sip path:nth-of-type(3){animation-delay:1.7s}@keyframes swell{50%{transform:scaleY(1.15)}}
- 
- 
+ .ia .feed ellipse,.ia .fall circle,.ia .lemon,.ia .choc,.ia .bob,.ia .teeth,.ia .fling circle,.ia .valve,.ia .stamp,.ia .rb,.ia .mol,.ia .swirl,.ia .a-glow,.ia .spark path{transform-box:fill-box;transform-origin:center}
+ @keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}@keyframes bobY{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes glow{50%{opacity:.6}}@keyframes swell{50%{transform:scaleY(1.12)}}
+ .ia .lemon,.ia .choc{animation:sway 6s ease-in-out infinite}.ia .bob{animation:bobY 3.8s ease-in-out infinite}.ia .b2{animation-delay:1.9s}.ia .rb{animation:sway 7s ease-in-out infinite}.ia .a-glow{animation:glow 4s ease-in-out infinite}
+ .ia .teeth{animation:teethDown 1.6s linear infinite}@keyframes teethDown{0%{transform:translateX(-1.2px)}100%{transform:translateX(1.2px)}}
+ .ia .feed ellipse{animation:feedIn 2.4s ease-in infinite}.ia .feed ellipse:last-child{animation-delay:1.2s}@keyframes feedIn{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+ .ia .fall circle{animation:fallOut 1.8s ease-in infinite}.ia .fall circle:nth-child(2){animation-delay:.6s}.ia .fall circle:nth-child(3){animation-delay:1.2s}@keyframes fallOut{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(6px);opacity:0}}
+ .ia .fling circle{animation:fling 2s ease-out infinite}.ia .fling circle:nth-child(odd){--fx:-8px}.ia .fling circle:nth-child(even){--fx:8px}.ia .fling circle:nth-child(n+3){animation-delay:1s}@keyframes fling{0%{transform:translateX(0);opacity:0}20%{opacity:1}100%{transform:translateX(var(--fx));opacity:0}}
+ .ia .valve{animation:breatheS 3.2s ease-in-out infinite}@keyframes breatheS{50%{transform:scale(1.14)}}.ia .stamp{animation:glow 3.2s ease-in-out infinite}
+ .ia .spinx,.kpic .spinx{animation:globe 48s linear infinite;transform-box:view-box;transform-origin:0 0}@keyframes globe{to{transform:translateX(-176px)}}
+ .ia-wheel .spin{transform-box:view-box;transform-origin:100px 60px;animation:spinR 60s linear infinite}@keyframes spinR{to{transform:rotate(360deg)}}
+ .ia .hand{transform-box:view-box;transform-origin:159px 74px;animation:spinR 6s steps(12) infinite}.ia .hand2{transform-box:view-box;transform-origin:100px 58px;animation:spinR 14s linear infinite}
+ .ia .puff{transform-box:fill-box;transform-origin:50% 100%;animation:swell 3s ease-in-out infinite}
+ .ia .drops{animation:clDrip 2.8s ease-in infinite}@keyframes clDrip{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+ .ia .mol{animation:bobY 4s ease-in-out infinite}.ia .swirl{animation:spinR 14s linear infinite}
+ .ia .brush{transform-box:view-box;transform-origin:112px 14px;animation:clBrush 1.8s ease-in-out infinite}@keyframes clBrush{50%{transform:rotate(-9deg)}}
+ .ia .spark path{animation:clSpark 2.4s ease-in-out infinite}.ia .spark path:nth-child(2){animation-delay:.6s}.ia .spark path:nth-child(3){animation-delay:1.2s}@keyframes clSpark{0%,100%{transform:scale(.5);opacity:.35}50%{transform:scale(1);opacity:1}}
+ .ia .tamp{animation:clTamp 3s ease-in-out infinite}@keyframes clTamp{0%,25%,100%{transform:translateY(0)}55%,70%{transform:translateY(15px)}}
+ .ia .a-press{animation:clPress 1.8s ease-in-out infinite}@keyframes clPress{0%{opacity:.25;transform:translateY(-4px)}60%{opacity:1;transform:translateY(2px)}100%{opacity:.25;transform:translateY(2px)}}
+ .ia .bag{transform-box:view-box;transform-origin:150px 8px;animation:sway 3.4s ease-in-out infinite}.ia .a-sway{transform-box:view-box;transform-origin:130px 6px;animation:sway 3s ease-in-out infinite}
+ .ia .a-draw{stroke-dasharray:230;animation:draw2 5s ease-in-out infinite}@keyframes draw2{0%{stroke-dashoffset:230}50%,100%{stroke-dashoffset:0}}
+ .ia .a-flow,.ia .pour{animation:glow 1.4s ease-in-out infinite}.ia .a-hill{transform-box:fill-box;transform-origin:50% 100%;animation:swell 3.6s ease-in-out infinite}.ia .h2{animation-delay:1.8s}
  .card .art svg.ia{animation:none}
 @keyframes breathe{50%{transform:scale(1.02)}}
  .badge svg,.timerBtn.run svg{animation:none}
@@ -222,13 +200,13 @@ nav button::before{display:none}
 @media (max-width:420px){.brand h1{font-size:24px}.brand .setupBtn #setupLine{display:none}}
 .whoList{display:flex;flex-direction:column;gap:6px}.whoPick{background:var(--sunk);color:var(--ink);justify-content:flex-start;border:1px solid var(--line);font-weight:600}.whoPick.on{border:2px solid var(--crema)}
 .avatar{width:30px;height:30px;border-radius:50%;background:var(--crema);color:var(--on-crema);display:grid;place-items:center;font:600 14px var(--body);flex:none}
-.lfind{display:flex;flex-direction:column;gap:10px}.lchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.lchips .chip{flex:none;white-space:nowrap}
+.lfind{display:flex;flex-direction:column;gap:10px}
 #learnCards{display:flex;flex-direction:column;gap:16px}.lgroup{display:flex;flex-direction:column;gap:8px}.lgroup h3{font-size:15px;color:var(--muted);font-family:var(--body);font-weight:600;letter-spacing:.02em}
 .lrow{display:grid;grid-template-columns:72px minmax(0,1fr) 20px;gap:12px;align-items:center;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;text-align:left;font-weight:400}
 .lrow:hover{box-shadow:none;border-color:var(--crema)}.lthumb{width:72px;height:54px;border-radius:10px;background:var(--crema-soft);display:grid;place-items:center;overflow:hidden}.lthumb svg{width:100%;height:100%}
 .ltxt{display:flex;flex-direction:column;gap:2px;min-width:0}.ltxt b{font-family:var(--display);font-size:16px}.ltxt span{font-size:13px;color:var(--muted)}.lrow>.ico{color:var(--muted)}
-#drinkCards,#sDrinks{grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:560px){#drinkCards,#sDrinks{grid-template-columns:repeat(3,minmax(0,1fr))}}
-#drinkCards .card .txt p,#sDrinks .card .txt p{display:none}#drinkCards .card .txt,#sDrinks .card .txt{padding:8px 10px}#drinkCards .card h3,#sDrinks .card h3{font-size:15px}
+#drinkCards{grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:560px){#drinkCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#drinkCards .card .txt p{display:none}#drinkCards .card .txt{padding:8px 10px}#drinkCards .card h3{font-size:15px}
 .stepHead{display:flex;align-items:center;gap:10px;margin-top:4px}.stepHead h3{font-size:16px}.stepNo{width:26px;height:26px;border-radius:50%;background:var(--crema);color:var(--on-crema);display:grid;place-items:center;font:600 13px var(--mono)}
 .extra summary{font-weight:600;color:var(--muted)}
 #saveBtn{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:4;box-shadow:0 8px 24px -10px rgba(40,20,10,.5)}
@@ -237,7 +215,7 @@ nav button::before{display:none}
 .bagChart{display:flex;flex-direction:column;gap:4px}.bagChart svg{width:100%;height:auto}.bagChart text{font:11px var(--mono);fill:var(--muted)}
 .friends h3{margin-bottom:2px}.frec{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.frec:nth-of-type(1){border-top:0}.frec .avatar{width:32px;height:32px}
 .tour{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
-.tour p{font-size:15px;line-height:1.45}.tour .ghost{color:var(--bg);border-color:rgba(244,237,230,.35);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}.tdots{display:flex;gap:6px}.tdots i{width:7px;height:7px;border-radius:50%;background:rgba(244,237,230,.35);background:color-mix(in srgb,var(--bg) 35%,transparent)}.tdots i.on{background:var(--crema)}
+.tour p{font-size:15px;line-height:1.45}.tour .ghost{background:transparent;color:var(--bg);border-color:rgba(244,237,230,.35);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}.tdots{display:flex;gap:6px}.tdots i{width:7px;height:7px;border-radius:50%;background:rgba(244,237,230,.35);background:color-mix(in srgb,var(--bg) 35%,transparent)}.tdots i.on{background:var(--crema)}
 .tourHi{outline:3px solid var(--crema)!important;outline-offset:3px;border-radius:14px;position:relative;z-index:6}
 @media (prefers-reduced-motion:no-preference){.tour:not([hidden]){animation:slideIn .45s var(--spring) both}.tourHi{animation:tourPulse 1.6s ease-in-out infinite}@keyframes tourPulse{50%{outline-color:transparent}}}
 .rstats b.tb{font-size:20px;line-height:1.2}.scaleTog{flex-wrap:nowrap!important;align-items:center;gap:10px}.scaleTog input{flex:none;width:20px;height:20px}
@@ -245,7 +223,7 @@ nav button::before{display:none}
 .wInfo{min-height:86px;width:100%;max-width:420px;padding:12px 14px;border-radius:14px;background:rgba(150,120,95,.12);background:color-mix(in srgb,var(--line) 30%,transparent);text-align:left;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
 .bigWheel .wseg{cursor:pointer;transition:opacity .35s var(--ease)}.bigWheel .wseg:focus-visible path{stroke:var(--ink);stroke-width:3}
 .scaCard{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5}.ghostLink{align-self:flex-start;color:var(--crema);font-weight:600}
-.jrow .iconOnly,.shot [data-share]{padding:8px;min-width:0}
+.shot [data-share]{padding:8px;min-width:0}
 .langWrap{position:relative;display:flex;flex-shrink:0}.brand .setupBtn{flex-shrink:0;min-width:44px;justify-content:center}.langBtn{min-height:44px;padding:8px 10px;gap:5px;font-size:13px;font-weight:600;letter-spacing:.03em}.langBtn svg{width:18px;height:18px}
 .langMenu{position:absolute;top:calc(100% + 6px);right:0;z-index:35;min-width:160px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
 .langMenu[hidden]{display:none}.langMenu button{justify-content:flex-start;background:transparent;color:var(--ink);border:0;border-radius:10px;padding:10px 12px;min-height:44px;font-weight:500;box-shadow:none}
@@ -253,20 +231,9 @@ nav button::before{display:none}
 @media (prefers-reduced-motion:no-preference){.langMenu:not([hidden]){animation:slideIn .25s var(--spring) both}}
 @media (max-width:420px){.brand{gap:5px}.brand h1{font-size:20px;letter-spacing:-.01em}.langBtn{padding:8px 7px;gap:3px}.brand .setupBtn{padding:8px}.whoBtn{padding:8px 9px;max-width:9em}.whoBtn svg{width:18px;height:18px}}@media (max-width:370px){.whoBtn svg{display:none}.brand h1{font-size:19px}}
 @media (prefers-reduced-motion:no-preference){
-.ia-start .hand{transform-box:view-box;transform-origin:148px 62px;animation:clTick 6s steps(12) infinite}@keyframes clTick{to{transform:rotate(360deg)}}
-.ia-bloom .pour{animation:clPour 1.4s linear infinite}@keyframes clPour{to{stroke-dashoffset:-16}}
-.ia-decaf .drops{animation:clDrip 2.4s ease-in infinite}@keyframes clDrip{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(14px);opacity:0}}
-.ia-decaf .mol{transform-box:fill-box;transform-origin:center;animation:clFloat 4s ease-in-out infinite}@keyframes clFloat{50%{transform:translate(4px,-5px) rotate(-6deg)}}
-.ia-clean .brush{transform-box:view-box;transform-origin:120px 14px;animation:clBrush 1.6s ease-in-out infinite}@keyframes clBrush{50%{transform:rotate(-12deg)}}
-.ia-clean .spark path{transform-box:fill-box;transform-origin:center;animation:clSpark 2.2s ease-in-out infinite}.ia-clean .spark path:nth-child(2){animation-delay:.6s}.ia-clean .spark path:nth-child(3){animation-delay:1.2s}@keyframes clSpark{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1);opacity:1}}
-.ia-channel2 .tamp{animation:clTamp 2.8s ease-in-out infinite}@keyframes clTamp{0%,25%{transform:translateY(0)}55%,70%{transform:translateY(16px)}100%{transform:translateY(0)}}
-.ia-mouth .wave{animation:clWave 2.6s ease-in-out infinite}@keyframes clWave{50%{transform:translateY(2px)}}
-.ia-mouth .bag{transform-box:view-box;transform-origin:150px 8px;animation:clSway 3s ease-in-out infinite}@keyframes clSway{50%{transform:rotate(6deg)}}
-.ia-crema .swirl{transform-box:fill-box;transform-origin:center;animation:clSwirl 9s linear infinite}@keyframes clSwirl{to{transform:rotate(360deg)}}}
-@media (prefers-reduced-motion:no-preference){
 .bagIco{transform-origin:50% 100%;animation:uiSway 6s ease-in-out infinite}details.bag[open] .bagIco{animation:uiPop .5s var(--spring)}@keyframes uiSway{0%,80%,100%{transform:rotate(0)}88%{transform:rotate(-5deg)}94%{transform:rotate(4deg)}}
 @keyframes uiPop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
-.setupBtn .cog{transform-origin:50% 50%;animation:uiCog 9s ease-in-out infinite}.setupBtn:hover .cog,.setupBtn:active .cog{animation:uiCogFast .8s var(--spring)}@keyframes uiCog{0%,85%{transform:rotate(0)}100%{transform:rotate(90deg)}}@keyframes uiCogFast{to{transform:rotate(120deg)}}
+
 .langBtn svg{transform-origin:50% 50%;transition:transform .5s var(--spring)}.langBtn:hover svg,.langBtn[aria-expanded="true"] svg{transform:rotate(-25deg)}
 .whoBtn svg{transition:transform .4s var(--spring)}.whoBtn:hover svg,.whoBtn:active svg{transform:translateY(-2px) scale(1.08)}
 .big-btn svg,#saveBtn svg{transition:transform .35s var(--spring)}.big-btn:hover svg,.big-btn:active svg{transform:translateX(3px) scale(1.12)}#startBrew svg{animation:uiNudge 4s ease-in-out infinite}@keyframes uiNudge{0%,85%,100%{transform:none}92%{transform:translateX(3px)}}
@@ -364,7 +331,7 @@ button.chip[aria-pressed="true"]{background:var(--crema);color:var(--on-crema);b
 .todo input:checked+span{background-size:100% 1.5px;color:var(--muted)}
 details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details summary::after{content:"+";font-size:20px;transition:transform .3s var(--ease)}
-details[open] summary::after{transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(45deg)}
 table{width:100%;border-collapse:collapse;font-size:14px} td{padding:7px 4px 7px 0;border-top:1px solid var(--line);vertical-align:top}
 .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid currentColor}
 .pill.ok{color:var(--good)} .pill.warn{color:#7d5c00}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.warn{color:var(--sour)}}:root[data-theme="dark"] .pill.warn{color:var(--sour)} .pill.bad{color:var(--bitter)}
@@ -418,6 +385,8 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 .preview-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--crema)}
 @media (prefers-reduced-motion:no-preference){
   .enter>*{animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms)}
+  /* these three replace each other inside the page: moving them would shift the buttons under a quick tap */
+  .enter>#recipe,.enter>#guide,.enter>#rate{animation:none}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .suggest.fresh{animation:pop .5s var(--spring)}@keyframes pop{0%{transform:scale(.97)}100%{transform:none}}
   .dial .arrow{stroke-dasharray:300;stroke-dashoffset:300;animation:draw .8s .25s var(--ease) forwards}@keyframes draw{to{stroke-dashoffset:0}}
@@ -447,12 +416,71 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 .acctErr{color:var(--heat);font-weight:600;margin:0}.acctSeg{width:100%}.acctSeg button{flex:1}.acctNote{margin:0}
 .legalLinks a,.acctForm a,.legalBox a{color:var(--crema);font-weight:600}.legalBox{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.legalBox h3{margin:0}</style>
 <link rel="stylesheet" href="theme.css">
+<style>
+/* Layout: five places in the bottom bar; other pages open from one of them and have a back arrow */
+.brand{min-height:44px}.backBtn{width:44px;height:44px;padding:0;flex:none}.backBtn .ico{width:22px;height:22px}.brand h1{white-space:normal;overflow-wrap:anywhere;font-size:28px!important}
+.secHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:8px 0 -4px}.secHead h2{font-size:21px}.secHead .linkBtn{padding:8px 0;min-height:40px}
+.subnav[hidden]{display:none}.subnav{width:100%}.subnav button{flex:1}
+.nextCup:not([hidden]){display:flex;flex-direction:column;gap:14px;border-radius:var(--r-xl);padding:20px 18px 18px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#3454E6 0%,#2340C8 45%,#14247A 100%);box-shadow:0 22px 40px -22px rgba(35,64,200,.8)}
+.nextCup .kick{font:600 14px var(--body);opacity:.92}.nextCup .bagNm{display:block;font:700 22px/1.15 var(--display);font-stretch:84%;overflow-wrap:anywhere;margin-top:2px}
+.nextMain{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:14px;align-items:center}.nextMain>svg.dial,.nextMain>svg{width:116px;height:116px}.nextMain .art{width:116px;height:116px;border-radius:50%;background:#F6E9D6;display:grid;place-items:center}.nextMain .art svg{width:92px;height:92px}
+.nextCup p{margin:0}.nextCup .dial>text:nth-last-of-type(-n+2){display:none}.askHint{margin:-4px 0 0}#beanFull{display:none}.nextCup .big{color:#fff;font-size:48px;line-height:1.05}.nextCup .big.word{font-size:27px}.nextMv{font-weight:600}
+.nextNums{display:flex;flex-wrap:wrap;gap:8px}.nextNums{gap:6px}.nextNums span{background:rgba(255,255,255,.14);border-radius:12px;padding:7px 10px;font-size:13.5px}.nextNums b{font-size:15px;letter-spacing:-.02em}
+.nextGo{display:flex;gap:8px;align-items:center}.nextGo button{min-height:50px}.nextGo .go{flex:1;background:#fff;color:#16298A;font:700 16.5px var(--display);font-stretch:90%;border-radius:16px}.nextGo .why{background:transparent;color:#fff;border:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);border-radius:16px;padding:12px 16px}
+.methods{grid-template-columns:repeat(3,minmax(0,1fr))}@media (min-width:640px){.methods{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.mtile{align-items:center;text-align:center;padding:12px 6px 13px;gap:1px;justify-content:flex-start}.mtile b{font-size:15.5px;line-height:1.15}.mtile span{font-size:12.5px;line-height:1.3}
+.shelf{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 14px;scroll-padding-inline:16px;scroll-snap-type:x proximity}.shelf::-webkit-scrollbar{display:none}
+.shelf .card{flex:none;width:132px;scroll-snap-align:start}.shelf .card .art{aspect-ratio:1/.86}.shelf .card .txt{padding:9px 10px 11px}.shelf .card h3{font-size:15px}
+.toolRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.toolRow button{background:var(--surface);background-image:none;color:var(--ink);box-shadow:var(--sh-1);border-radius:var(--r-l);justify-content:flex-start;text-align:left;gap:10px;padding:13px 12px;min-height:56px;font-weight:600;font-size:14.5px;line-height:1.2;min-width:0}.toolRow .ico{width:22px;height:22px;color:var(--crema);flex:none}
+#guide:not([hidden]),#rate:not([hidden]),#recipe:not([hidden]){display:block}.recTop{display:flex;align-items:center;justify-content:space-between;gap:12px}.recTop svg.mpic{width:84px;height:84px;flex:none;margin:-4px 0}.recTop .stepper{margin-left:auto}@media(max-width:350px){.recTop{flex-wrap:wrap;gap:8px}.recTop svg.mpic{width:46px;height:46px}}
+.simplerLink{align-self:center;min-height:44px}
+#beanList{display:flex;flex-direction:column;gap:10px}#goAddBag{padding:10px 14px;font-size:14.5px}#addBag>*+*{margin-top:4px}
+.linkRow{width:100%}.linkRow .chev{color:var(--muted)}
+.jKinds[hidden]{display:none}.jDay{font:600 13.5px var(--body);color:var(--muted);margin:18px 4px 8px}.jDay::first-letter{text-transform:uppercase}#journal>.jDay:first-child{margin-top:4px}
+.jList{background:var(--surface);border-radius:var(--r-l);box-shadow:var(--sh-1);overflow:hidden}
+.jList .jrow{width:100%;display:grid;grid-template-columns:46px minmax(0,1fr) 32px;gap:12px;align-items:center;padding:11px 14px 11px 10px;background:transparent;background-image:none;color:var(--ink);text-align:left;border-radius:0;font:inherit;border:0;border-top:1px solid var(--line)}.jList .jrow:first-child{border-top:0}.jList .jrow:hover{background:var(--sunk)}
+.jt{display:flex;flex-direction:column;gap:1px;min-width:0}.jt b{font:700 16px/1.2 var(--display);font-stretch:88%}.jt .hint{font-size:13.5px;overflow-wrap:anywhere}.jrow .face{width:32px;height:32px}#jMore{margin-top:12px;width:100%}
+.shotSheet{display:flex;flex-direction:column;gap:14px}.shotSheet h2{padding-right:52px}.shotSheet p{margin:0}.shotSheet .rstats{grid-template-columns:repeat(3,minmax(0,1fr))}.shotSheet .rstats b.num{font-size:18px}@media (max-width:400px){.shotSheet .rstats div{padding:10px 9px}.shotSheet .rstats span{font-size:12px;letter-spacing:-.01em}.nextNums{gap:5px}.nextNums span{padding-inline:8px;font-size:12.5px;letter-spacing:-.01em}.nextNums b.num{font-size:14px}}.shotSheet .row>button{flex:1 1 auto;padding-inline:14px}.shotSheet .go{width:100%}.shotSheet .danger{color:var(--heat)}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (min-width:640px){.topics{grid-template-columns:repeat(4,minmax(0,1fr))}}.topics .card .txt{padding:10px 12px 13px;gap:2px}.topics .card h3{font-size:16.5px}.topics .card .art text{display:none}
+#learnHome:not([hidden]){display:flex;flex-direction:column;gap:16px}.fixIt h2{font-size:21px}
+.gearCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface);background-image:none!important;color:var(--ink);font:inherit;padding:14px}.gearPics{display:flex;gap:6px}.gearPics span{width:62px;height:66px;border-radius:14px;background:var(--gold-soft);display:grid;place-items:center;overflow:hidden}.gearPics svg{width:56px;height:58px}.gearTx{display:flex;flex-direction:column;gap:2px;min-width:0}.gearTx b{font:700 17px var(--display);font-stretch:88%}.gearGo{color:var(--crema);font-weight:600;font-size:14.5px}
+.gearCard #setupLine{display:block;white-space:normal;font-size:13.5px}.youList>.youRow,.youLang>.langBtn{border-radius:0}.youRow[data-state="synced"]>.ico:first-child{color:var(--good)}
+.runBar{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;z-index:5;display:flex;justify-content:flex-start;gap:12px;align-items:center;background:var(--ink);background-image:none!important;color:var(--bg);border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 16px 34px -14px rgba(0,0,0,.6);text-align:left}.runBar[hidden]{display:none}.runBar svg.mpic{width:44px;height:44px;border-radius:12px;background:#F6E9D6}.runBar .rbTx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.runBar .rbTx span{font-weight:500;font-size:13.5px;opacity:.85}.runBar .num{font-size:19px}
+@media (max-width:360px){.nextMain{grid-template-columns:minmax(0,1fr) 92px}.nextMain>svg.dial,.nextMain>svg,.nextMain .art{width:92px;height:92px}.nextMain .art svg{width:74px;height:74px}.mtile svg.mpic{width:58px;height:58px}.gearCard{grid-template-columns:auto minmax(0,1fr)}.gearGo{display:none}}
+.youList{padding:6px;gap:0;position:relative;z-index:6;overflow:visible}.youRow,.youLang>.langBtn{width:100%;display:flex;align-items:center;gap:14px;justify-content:flex-start;text-align:left;background:transparent;color:var(--ink);border:0;box-shadow:none;border-radius:14px;padding:12px;min-height:60px;max-width:none;font:inherit}
+.youRow:hover,.youLang>.langBtn:hover{background:var(--sunk)}.youList>*+*{border-top:1px solid var(--line)}
+.youRow>.ico,.youLang>.langBtn>svg:first-child{width:24px;height:24px;flex:none;color:var(--crema)}.youRow .chev{width:18px;height:18px;margin-left:auto;color:var(--muted);flex:none}
+.youTxt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.youTxt b{font-weight:600;font-size:16px}.youTxt .hint{font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+.youLang{width:100%}.youLang #langCode{margin-left:auto;font:600 13px var(--mono);color:var(--muted)}.youLang .langMenu{top:calc(100% - 4px)}
+#setupLine{display:block!important}
+.toast{top:max(12px,calc(env(safe-area-inset-top,0px) + 8px));bottom:auto!important;transform:translate(-50%,-24px) scale(.96)}.toast.on{transform:translate(-50%,0) scale(1)}
+#saveBtn{position:static;width:100%}
+/* effects.js: exploded views and before/after sliders */
+/* art.js pictures: they bring their own colours, so the line-icon strokes must not reach them */
+svg.mpic,svg.cupS,svg.eqArt,svg.bagIco,svg.ia{stroke:none!important}.mtile svg.mpic{width:72px;height:72px;margin:-2px 0 4px}
+svg.jpic{width:44px;height:44px;flex:none}.kicon svg.kpic{width:50px!important;height:50px!important}.bagIco{width:38px;height:46px}.card .art svg{width:86%;height:90%}.sheetArt{padding:14px 14px 34px}.sheetArt:has(.wInfo){padding:14px}.lthumb svg:has(text):not(.ia-dialorder){transform:scale(1.14) translateY(5%)}.sheetArt svg{width:min(330px,88%)}
+html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .sheetArt::after{content:"Tik om te vergroten"}
+.fxBox{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}.fxStage{background:var(--gold-soft);border-radius:18px;padding:8px 8px 4px;display:grid;place-items:center}
+.fxStage svg{width:min(340px,100%);height:auto;cursor:pointer;overflow:visible}.fxToggle{align-self:center}
+.fxPart{transform:translateY(var(--a));transition:transform .75s var(--spring,cubic-bezier(.34,1.56,.64,1));transition-delay:calc((4 - var(--i)) * 45ms)}.fxEx.open .fxPart{transform:translateY(var(--e));transition-delay:calc(var(--i) * 60ms)}
+.fxNum{opacity:0;transition:opacity .3s}.fxEx.open .fxNum{opacity:1;transition-delay:.45s}.fxNum text{font:700 12px var(--body);fill:var(--on-crema)!important}
+.fxLegend{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}.fxLegend li::marker{color:var(--crema);font-weight:700}.fxLegend b{display:block}
+.fxCmp{margin:6px 0 10px;display:flex;flex-direction:column;gap:8px}.fxCmpStage{position:relative;border-radius:18px;overflow:hidden;background:var(--gold-soft);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;aspect-ratio:300/190}
+.fxCmpStage svg{position:absolute;inset:0;width:100%;height:100%}.fxCmpA{position:absolute;inset:0;background:var(--gold-soft);clip-path:inset(0 calc(100% - var(--p)) 0 0)}.fxCmpB{position:absolute;inset:0}
+.fxCmpLine{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:var(--surface);box-shadow:0 0 0 1px rgba(0,0,0,.12)}.fxCmpLine span{position:absolute;top:50%;left:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.fxCmpLine span::before{content:"";position:absolute;inset:9px 7px;border-left:2px solid var(--muted);border-right:2px solid var(--muted)}
+.fxTag{position:absolute;top:8px;max-width:44%;font:600 11.5px/1.25 var(--body);padding:5px 8px;border-radius:9px;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--ink)}.fxTag.l{left:8px}.fxTag.r{right:8px;text-align:right}
+.fxCmp.glide .fxCmpA{transition:clip-path .65s var(--ease,ease)}.fxCmp.glide .fxCmpLine{transition:left .65s var(--ease,ease)}.fxRange{width:100%}
+@media (prefers-reduced-motion:reduce){.fxPart,.fxNum,.fxCmp.glide .fxCmpA,.fxCmp.glide .fxCmpLine{transition:none!important}}
+</style>
+
 </head><body><main>
   <div class="brand">
-    <img class="logo" src="logo.svg" alt="" width="38" height="38">
-    <h1>Café Lab</h1><button type="button" class="ghost whoBtn" id="whoBtn"><svg class="ico" viewBox="0 0 24 24"><circle class="t" cx="12" cy="8.2" r="3.7"/><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg><span id="whoName">Sign in</span></button><button type="button" class="ghost setupBtn" id="setupBtn" aria-label="Settings" title="Settings" ><svg class="ico cog" viewBox="0 0 24 24"><circle class="t" cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.2 2.3 2.5-.6.9 2.4 2.5.5-.2 2.6 2.2 1.4-1.3 2.2 1.3 2.2-2.2 1.4.2 2.6-2.5.5-.9 2.4-2.5-.6-1.2 2.3-1.2-2.3-2.5.6-.9-2.4-2.5-.5.2-2.6-2.2-1.4 1.3-2.2-1.3-2.2 2.2-1.4-.2-2.6 2.5-.5.9-2.4 2.5.6z" transform="translate(1.2 1.2) scale(.9)"/></svg><span id="setupLine"></span></button><div class="langWrap"><button type="button" class="ghost langBtn" id="langBtn" aria-label="Language: English (EN)" aria-controls="langMenu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24"><circle class="t" cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.6 2.4 3.9 5.3 3.9 8.6s-1.3 6.2-3.9 8.6c-2.6-2.4-3.9-5.3-3.9-8.6s1.3-6.2 3.9-8.6z"/></svg><span id="langCode">EN</span></button><div class="langMenu" id="langMenu" hidden><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="pt" lang="pt">Português</button><button type="button" data-lang="nl" lang="nl">Nederlands</button></div></div>
+    <button type="button" class="ghost backBtn" id="backBtn" aria-label="Back" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <img class="logo" id="logo" src="logo.svg" alt="Café Lab" width="38" height="38">
+    <h1 id="pageTitle">Café Lab</h1>
   </div>
-  <div class="modeSw" role="group" aria-label="Mode"><button type="button" data-mode="simple" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path class="t" d="M4.5 9.5h11.5v3.2a5.75 5.75 0 0 1-11.5 0z"/><path d="M4.5 9.5h11.5v3.2a5.75 5.75 0 0 1-11.5 0z"/><path d="M16 10.7h1.4a2.3 2.3 0 0 1 0 4.6h-1.9M4 21h12.5M8 3.2c-.9 1.1.9 1.9 0 3.1M12.2 3.2c-.9 1.1.9 1.9 0 3.1"/></svg>Simple<span class="sub">any brewer</span></button><button type="button" data-mode="pro" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path class="t" d="M5.4 18.2a8.8 8.8 0 1 1 13.2 0z"/><path d="M5.4 18.2a8.8 8.8 0 1 1 13.2 0"/><path d="M12 13.4l3.8-4.6"/><circle class="f" cx="12" cy="13.4" r="1.6"/><path d="M12 5.800v1.400M6.600 9.800l1.200.7M5 14.400h1.400M19 14.400h-1.400"/></svg>Pro<span class="sub">espresso dial-in</span></button></div>
+  <div class="seg subnav" id="subnav" role="group" aria-label="Espresso" hidden></div>
 
   <!-- LOG -->
   <section id="tab-log" data-tab>
@@ -463,7 +491,7 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
       <p class="hint">Not sure? Pick "Other" for both and adjust later. Everything stays on this device.</p>
     </div>
     <form class="panel" id="shotForm" novalidate>
-      <div class="row spread"><h2>Log a shot</h2><button type="button" class="ghost" id="copyLast"><svg class="ico" viewBox="0 0 24 24"><path class="t" d="M12 3.2l1.9 4.9 4.9 1.9-4.9 1.9-1.9 4.9-1.9-4.9L5.2 10l4.9-1.9z"/><path d="M12 3.2l1.9 4.9 4.9 1.9-4.9 1.9-1.9 4.9-1.9-4.9L5.2 10l4.9-1.9z"/><path d="M18.6 15.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5.4 16.6v3.2M3.8 18.2H7"/></svg>Load suggested next shot</button></div>
+      <div class="row"><button type="button" class="ghost" id="copyLast"><svg class="ico" viewBox="0 0 24 24"><path class="t" d="M12 3.2l1.9 4.9 4.9 1.9-4.9 1.9-1.9 4.9-1.9-4.9L5.2 10l4.9-1.9z"/><path d="M12 3.2l1.9 4.9 4.9 1.9-4.9 1.9-1.9 4.9-1.9-4.9L5.2 10l4.9-1.9z"/><path d="M18.6 15.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8zM5.4 16.6v3.2M3.8 18.2H7"/></svg>Load suggested next shot</button></div>
       <div class="grid">
         <label class="field"><span><svg class="ico" viewBox="0 0 24 24"><ellipse class="t" cx="12" cy="12" rx="6.3" ry="8.7" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="6.3" ry="8.7" transform="rotate(35 12 12)"/><path d="M7.6 17.6c2.9-1.9 1.9-4.6 4.2-5.9s3.4-2.4 4.4-5.5"/></svg>Beans</span><select id="bean" data-picker></select><span class="sub" id="beanFull" hidden></span></label>
         <label class="field"><span><svg class="ico" viewBox="0 0 24 24"><path class="t" d="M4.5 9.5h11.5v3.2a5.75 5.75 0 0 1-11.5 0z"/><path d="M4.5 9.5h11.5v3.2a5.75 5.75 0 0 1-11.5 0z"/><path d="M16 10.7h1.4a2.3 2.3 0 0 1 0 4.6h-1.9M4 21h12.5M8 3.2c-.9 1.1.9 1.9 0 3.1M12.2 3.2c-.9 1.1.9 1.9 0 3.1"/></svg>Drink</span><select id="style"></select></label>
@@ -500,11 +528,12 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
       <div id="advice"></div>
       <button type="submit" id="saveBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M4.8 12.6l4.6 4.6L19.4 6.8"/></svg><span>Save shot</span></button>
     </form>
+    <button type="button" class="linkBtn simplerLink" data-setmode="simple">Just want a simple recipe with a timer?</button>
   </section>
 
   <!-- DIAL-IN -->
   <section id="tab-dial" data-tab hidden>
-    <h2>Your next shot</h2><select id="dialShot" aria-label="Shot to analyse"></select>
+    <select id="dialShot" aria-label="Shot to analyse"></select>
     <div id="dialMain"></div>
     <details class="panel"><summary>How the assistant decides</summary>
       <p>It checks how much came out, how long it took, and how it tasted. Grind is the main dial: it changes only the grind, by a size that matches how far off the shot was. When the clock and your tongue disagree, your tongue wins. Temperature is the fine-tuner, used once timing is close.</p>
@@ -540,81 +569,110 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 
   <!-- LEARN -->
   <section id="tab-learn" data-tab hidden>
-    <details class="panel fold" id="pathPanel"><summary><h2>Learning path</h2><span class="num hint" id="pathCount"></span></summary>
-      <div class="pbar"><i id="pathBar"></i></div>
-      <p class="hint">Seven steps from your first weighed shot to steamed milk. Steps tick themselves as you log shots, or tick them yourself.</p>
-      <ol class="path" id="path"></ol></details>
-    <details class="panel fold"><summary><h2>Tools</h2><span class="hint">Ratio, cost per cup, caffeine</span></summary>
-      <div class="tool"><h3>Ratio</h3><div class="grid"><label class="field"><span>Coffee (g)</span><input id="tcDose" type="number" inputmode="decimal" value="18" class="num"></label><label class="field"><span>Ratio 1:</span><input id="tcRatio" type="number" inputmode="decimal" step="0.1" value="2" class="num"></label></div><p id="tcOut" class="tcOut"></p></div>
-      <div class="tool"><h3>Cost per cup</h3><div class="grid"><label class="field"><span>Bag price</span><input id="tcPrice" type="number" inputmode="decimal" step="0.01" value="12" class="num"></label><label class="field"><span>Bag size (g)</span><input id="tcBag" type="number" inputmode="decimal" value="1000" class="num"></label><label class="field"><span>Dose per cup (g)</span><input id="tcCupDose" type="number" inputmode="decimal" step="0.1" value="9" class="num"></label><label class="field"><span>Cups a day</span><input id="tcCups" type="number" inputmode="decimal" value="2" class="num"></label></div><p id="tcCost" class="tcOut"></p></div>
-      <div id="eyTool"></div><div class="tool"><h3>Caffeine (rough)</h3><div class="grid"><label class="field"><span>Dose (g)</span><input id="tcCafDose" type="number" inputmode="decimal" value="9" class="num"></label><label class="field"><span>Robusta %</span><input id="tcRob" type="number" inputmode="decimal" value="0" class="num"></label></div><p id="tcCaf" class="tcOut"></p></div>
-    </details>
-    <h2>Learn</h2>
-    <div class="lfind"><input id="learnSearch" type="search" placeholder="Search, e.g. crema, milk" autocomplete="off" aria-label="Search lessons"><div class="chips lchips" id="learnChips" role="group" aria-label="Topics"></div></div>
-    <div id="learnCards"></div>
+    <div class="lfind"><input id="learnSearch" type="search" placeholder="Search, e.g. crema, milk" autocomplete="off" aria-label="Search lessons"></div>
+    <div id="learnCards" hidden></div>
+    <div id="learnHome">
+      <div class="panel fixIt"><h2>Something off with your coffee?</h2><p class="hint">Tap what you taste. You get the cause and the fix.</p><div class="rq" id="fixIt"></div></div>
+      <details class="panel fold" id="pathPanel"><summary><h2>Learning path</h2><span class="num hint" id="pathCount"></span></summary>
+        <div class="pbar"><i id="pathBar"></i></div>
+        <p class="hint">Seven steps from your first weighed shot to steamed milk. Steps tick themselves as you log shots, or tick them yourself.</p>
+        <ol class="path" id="path"></ol></details>
+      <div class="topics" id="learnTopics"></div>
+    </div>
   </section>
+  <section id="s-topic" data-stab hidden><div class="lgroup" id="topicCards"></div></section>
 
   <!-- DRINKS -->
   <section id="tab-drinks" data-tab hidden>
-    <h2>Drinks</h2>
     <p class="hint">What's in each cup and how to make it. Tap a drink for the recipe.</p>
     <div class="cards" id="drinkCards"></div>
   </section>
 
-  <!-- HISTORY -->
+  <!-- BREW: the start page -->
+  <section id="s-brew" data-stab hidden>
+    <div class="nextCup" id="nextCup" hidden></div>
+    <div class="secHead"><h2>What are you making?</h2></div>
+    <p class="hint askHint" id="askHint" hidden>Tap it: you get the amounts, a timer, and one tip for next time.</p>
+    <div class="methods" id="methods"></div>
+    <div class="secHead"><h2>Drinks</h2><button type="button" class="linkBtn" data-show="drinks">See all</button></div>
+    <div class="shelf" id="drinkShelf"></div>
+    <div class="secHead"><h2>Calculators</h2></div>
+    <div class="toolRow" id="toolRow"></div>
+  </section>
+  <!-- ONE BREWER: recipe, then the timer, then how it tasted -->
+  <section id="s-recipe" data-stab hidden>
+    <div id="recipe"></div>
+    <div id="guide" hidden></div>
+    <div id="rate" hidden></div>
+    <div class="panel proHint" id="proHint" hidden><p><b>Want to dial it in properly?</b> Log each shot and Café Lab tells you exactly how to change your grind.</p><button type="button" class="ghost" data-setmode="pro">Open espresso dial-in</button></div>
+  </section>
+  <!-- CALCULATORS -->
+  <section id="tab-tools" data-tab hidden>
+    <div class="panel" id="toolRatio"><h2>Ratio</h2><p class="hint">How much to stop at, or how much water to pour.</p><div class="grid"><label class="field"><span>Coffee (g)</span><input id="tcDose" type="number" inputmode="decimal" value="18" class="num"></label><label class="field"><span>Ratio 1:</span><input id="tcRatio" type="number" inputmode="decimal" step="0.1" value="2" class="num"></label></div><p id="tcOut" class="tcOut"></p></div>
+    <div class="panel" id="toolCost"><h2>Cost per cup</h2><div class="grid"><label class="field"><span>Bag price</span><input id="tcPrice" type="number" inputmode="decimal" step="0.01" value="12" class="num"></label><label class="field"><span>Bag size (g)</span><input id="tcBag" type="number" inputmode="decimal" value="1000" class="num"></label><label class="field"><span>Dose per cup (g)</span><input id="tcCupDose" type="number" inputmode="decimal" step="0.1" value="9" class="num"></label><label class="field"><span>Cups a day</span><input id="tcCups" type="number" inputmode="decimal" value="2" class="num"></label></div><p id="tcCost" class="tcOut"></p></div>
+    <div class="panel" id="toolCaf"><h2>Caffeine (rough)</h2><div class="grid"><label class="field"><span>Dose (g)</span><input id="tcCafDose" type="number" inputmode="decimal" value="9" class="num"></label><label class="field"><span>Robusta %</span><input id="tcRob" type="number" inputmode="decimal" value="0" class="num"></label></div><p id="tcCaf" class="tcOut"></p></div>
+    <div class="panel" id="toolEy"><div id="eyTool"></div></div>
+  </section>
+
+  <!-- BEANS -->
+  <section id="tab-beans" data-tab hidden>
+    <div class="panel" id="findBox"><h2>Find your coffee</h2><p class="hint" id="fcHint"></p>
+      <div class="fcBar"><input id="fcQ" type="search" placeholder="e.g. Delta" aria-label="Name of the coffee" autocomplete="off" maxlength="100"><button type="button" id="fcPhoto" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.200h3.400L9 5.600h6l1.600 2.600H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.400" r="3.400"/></svg>Photo</button></div>
+      <input id="fcFile" type="file" accept="image/*" hidden aria-label="Photo of the bag">
+      <div id="fcOut" aria-live="polite"></div></div>
+    <div class="panel"><div class="row spread"><h2>Your bags</h2><button type="button" id="goAddBag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a bag</button></div>
+      <p class="hint">Tap a bag for its blend, flavour and starting setup.</p><div id="favList"></div><div id="beanList" data-clamp="6"></div></div>
+    <details class="panel fold" id="addBag" hidden><summary><h2>Find or add a coffee</h2></summary>
+      <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+        <label class="field"><span>Bean library: 58 brands</span><input id="libSearch" type="search" placeholder="Search, e.g. Lavazza" autocomplete="off"></label>
+        <div id="libBrowse" class="lib"></div>
+      </div>
+      <p class="hint" style="margin-top:10px">Not in the library? Describe your own bag:</p>
+      <div class="grid" style="margin-top:10px"><label class="field"><span>Roaster</span><input id="nbRoaster" placeholder="e.g. Delta"></label><label class="field"><span>Blend name</span><input id="nbName" placeholder="e.g. Signature"></label>
+      <label class="field"><span>Roast</span><select id="nbRoast"><option>light</option><option>medium</option><option selected>dark</option></select></label>
+      <label class="field"><span>Robusta %</span><input id="nbRob" placeholder="unknown" class="num"></label><label class="field"><span>Roast date</span><input id="nbDate" type="date"></label>
+      <label class="field"><span>Whole or ground?</span><select id="nbForm"><option value="whole">Whole beans</option><option value="xfine">Ground: extra fine</option><option value="fine">Ground: fine</option><option value="medium">Ground: medium</option><option value="coarse">Ground: coarse</option><option value="ground">Ground: not sure</option></select></label></div>
+      <button type="button" id="addBean" style="margin-top:10px;width:100%">Add bag</button></details>
+    <button type="button" class="lrow linkRow" data-learn="label"><span class="lthumb" id="labelThumb"></span><span class="ltxt"><b>Reading a coffee bag</b><span>What the words on the label mean for your cup.</span></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </section>
+
+  <!-- ESPRESSO CHART -->
   <section id="tab-hist" data-tab hidden>
     <div class="panel"><h2>Ratio vs time</h2>
       <div class="grid chFilt"><label class="field"><span>Drink</span><select id="chStyle" data-picker></select></label><label class="field"><span>Coffee</span><select id="chBean" data-picker></select></label></div>
       <svg id="chart" viewBox="0 0 600 300" role="img" aria-label="Shots plotted by time and ratio"></svg>
       <div class="row hint"><span class="row" style="gap:4px"><i class="dot" style="background:var(--sour)"></i>sour</span><span class="row" style="gap:4px"><i class="dot" style="background:var(--good)"></i>balanced</span><span class="row" style="gap:4px"><i class="dot" style="background:var(--bitter)"></i>bitter</span><span id="chartBox"></span></div><p class="hint" id="chHint"></p>
     </div>
-    <div class="panel friends" id="friendsPro" hidden></div>
-    <div class="panel"><div class="row spread"><h3>Every shot</h3><button class="ghost" id="exportBtn" type="button">Copy as CSV</button></div><div id="shotList" data-clamp="3"></div></div>
-    <div class="panel"><h3>Backup and restore</h3>
+    <button class="ghost" id="exportBtn" type="button">Copy as CSV</button>
+  </section>
+
+  <section id="s-know" data-stab hidden>
+    <p class="hint">History, traditions, brew methods, decaf and every coffee word explained.</p>
+    <div id="knowSimple"></div>
+  </section>
+  <section id="s-journal" data-stab hidden>
+    <button type="button" class="lrow linkRow" id="chartLink" data-show="hist" hidden><span class="lthumb" id="chartThumb"></span><span class="ltxt"><b>Espresso chart</b><span>See your shots side by side and find your sweet spot.</span></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" class="ghost" id="logAny">Log a coffee</button>
+    <div class="kchips jKinds" id="jKinds" role="group" aria-label="Show" hidden></div>
+    <div id="journal"></div>
+  </section>
+  <section id="s-you" data-stab hidden>
+    <button type="button" class="panel gearCard" id="setupBtn"><span class="gearPics" id="gearPics" aria-hidden="true"></span><span class="gearTx"><b>Your gear</b><span class="hint" id="setupLine"></span></span><span class="gearGo">Change</span></button>
+    <div class="panel youList">
+      <button type="button" class="youRow" id="whoBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="t" cx="12" cy="8.2" r="3.7"/><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg><span class="youTxt"><b id="whoName">Sign in</b><span class="hint" id="youAcctLine">Optional: keep your coffee in step on all your devices.</span></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="langWrap youLang"><button type="button" class="youRow langBtn" id="langBtn" aria-label="Language: English (EN)" aria-controls="langMenu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24"><circle class="t" cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.6 2.4 3.9 5.3 3.9 8.6s-1.3 6.2-3.9 8.6c-2.6-2.4-3.9-5.3-3.9-8.6s1.3-6.2 3.9-8.6z"/></svg><span class="youTxt"><b>Language</b><span class="hint">English, Português, Nederlands</span></span><span id="langCode">EN</span></button><div class="langMenu" id="langMenu" hidden><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="pt" lang="pt">Português</button><button type="button" data-lang="nl" lang="nl">Nederlands</button></div></div>
+      <button type="button" class="youRow" data-learn="phone"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect class="t" x="6.6" y="2.8" width="10.800" height="18.400" rx="2.600"/><rect x="6.6" y="2.8" width="10.800" height="18.400" rx="2.600"/><path d="M10.600 18.200h2.800"/></svg><span class="youTxt"><b id="phoneT"></b><span class="hint" id="phoneS"></span></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="youRow" id="tourRow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="t" cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="8.6"/><path d="M12 11.200v5M12 8h.01"/></svg><span class="youTxt"><b>Show the tour again</b><span class="hint">Where everything is, in four steps.</span></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <details class="panel fold" id="backupPanel"><summary><h2>Backup and restore</h2></summary>
       <p class="hint">Your shots and bags are saved on this device, and in your account if you sync. Download a backup to keep a copy or to move it to another phone or computer.</p>
       <div class="row"><button type="button" id="backupFile"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.6v11M7.4 10.4l4.6 4.4 4.6-4.4M4.6 16.6v1.6a2.2 2.2 0 0 0 2.2 2.2h10.4a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></svg>Download backup</button><button type="button" class="ghost" id="backupBtn"><svg class="ico" viewBox="0 0 24 24"><rect class="t" x="8.4" y="8.4" width="12" height="12" rx="2.6"/><rect x="8.4" y="8.4" width="12" height="12" rx="2.6"/><path d="M15.6 5.2A2.2 2.2 0 0 0 13.6 3.6H5.8a2.2 2.2 0 0 0-2.2 2.2v7.800a2.2 2.2 0 0 0 1.600 2"/></svg>Copy backup</button><label class="chip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:99px"><svg class="ico" viewBox="0 0 24 24"><path d="M12 14.8V3.8M7.4 8.2L12 3.8l4.6 4.4M4.6 16.6v1.6a2.2 2.2 0 0 0 2.2 2.2h10.4a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></svg>Restore from file<input type="file" id="restoreFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
       <textarea id="backupOut" rows="3" readonly hidden aria-label="Backup text"></textarea>
       <details><summary>Paste a backup instead</summary><textarea id="restoreText" rows="3" placeholder="Paste the backup text here" style="margin-top:8px"></textarea><button type="button" id="restorePaste" class="ghost" style="margin-top:8px;width:100%">Check backup</button></details>
       <div id="restoreConfirm" class="panel suggest" hidden></div>
-    </div>
-    <div class="panel"><h3>Your bean bags</h3><p class="hint">Tap a bag for its blend, flavour and starting setup.</p><div id="favList"></div><div id="beanList" data-clamp="3" style="display:flex;flex-direction:column;gap:10px"></div>
-      <details><summary>Add another bag</summary>
-      <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
-        <label class="field"><span>Bean library: 29 brands</span><input id="libSearch" type="search" placeholder="Search, e.g. Lavazza" autocomplete="off"></label>
-        <div id="libBrowse" class="lib"></div>
-      </div>
-      <p class="hint" style="margin-top:10px">Not in the library? Describe your own bag:</p>
-      <div class="grid" style="margin-top:10px"><label class="field"><span>Roaster</span><input id="nbRoaster" placeholder="e.g. Delta"></label><label class="field"><span>Blend name</span><input id="nbName" placeholder="e.g. Signature"></label>
-      <label class="field"><span>Roast</span><select id="nbRoast"><option>light</option><option>medium</option><option selected>dark</option></select></label>
-      <label class="field"><span>Robusta %</span><input id="nbRob" placeholder="unknown" class="num"></label><label class="field"><span>Roast date</span><input id="nbDate" type="date"></label></div>
-      <button type="button" id="addBean" style="margin-top:10px;width:100%">Add bag</button></details>
-    </div>
-  </section>
-  <!-- SIMPLE MODE -->
-  <section id="s-brew" data-stab hidden>
-    <div class="sIntro"><h2>What are you brewing?</h2><p class="hint">Pick your brewer. You'll get the amounts, a step-by-step timer, and one tip for next time.</p></div>
-    <div class="methods" id="methods"></div>
-    <div class="chosen" id="chosen" hidden></div>
-    <div id="recipe"></div>
-    <div id="guide" hidden></div>
-    <div id="rate" hidden></div>
-    <div class="panel proHint"><p><b>Make espresso and want to dial it in properly?</b> Pro mode logs every shot and tells you exactly how to change your grind.</p><button type="button" class="ghost" data-setmode="pro">Switch to Pro</button></div>
-  </section>
-  <section id="s-guides" data-stab hidden>
-    <h2>Guides</h2><p class="hint">The basics, in a few minutes each.</p>
-    <div class="cards" id="sLearn"></div>
-    <h2 style="margin-top:10px">Coffee drinks</h2><p class="hint">What's in each cup and how to make it.</p>
-    <div class="cards" id="sDrinks"></div>
-  </section>
-  <section id="s-know" data-stab hidden>
-    <h2>The coffee library</h2><p class="hint">History, traditions, brew methods, decaf and every coffee word explained.</p>
-    <div id="knowSimple"></div>
-  </section>
-  <section id="s-journal" data-stab hidden>
-    <h2>Journal</h2><p class="hint">Every brew you've rated, newest first.</p>
-    <div id="sRecipes"></div>
-    <div class="panel friends" id="friendsSimple" hidden></div>
-    <div class="panel" id="journal" data-clamp="3"></div>
+    </details>
+    <div class="panel youLegal"><h3>Privacy and legal</h3><p class="hint">No ads, no tracking, no analytics. Without an account, everything stays on this device.</p>
+      <p class="hint legalLinks"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="contact.html">Contact</a> · <a href="licenses.html">Licences</a></p></div>
   </section>
 </main>
 
@@ -682,12 +740,19 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 <dialog id="zoomDlg" class="zoomDlg" aria-label="Enlarged picture"><button class="close" type="button" id="closeZoom" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="zoomArt"></div><p class="hint">Tap anywhere to close</p></dialog>
 <dialog id="whoDlg" aria-labelledby="whoTitle"><div class="sheetBody"><div class="row spread" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><h2 id="whoTitle" style="flex:1;min-width:0;margin:0">Account and sync</h2><button class="close" style="position:static" type="button" id="closeWho" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="whoBody" style="display:flex;flex-direction:column;gap:12px"></div></div></dialog>
 <div class="tour" id="tour" role="dialog" aria-live="polite" hidden></div>
-<nav id="nav"></nav><span id="navInd" aria-hidden="true"></span>
+<button type="button" class="runBar" id="runBar" hidden></button>
+<nav id="nav" aria-label="Sections"></nav><span id="navInd" aria-hidden="true"></span>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="rescue.js"></script>
 <script src="ground.js"></script>
+<script src="art.js"></script>
+<script src="dialin.js"></script>
+<script src="grind.js"></script>
+<script src="cups.js"></script>
 <script src="app.js"></script>
+<script src="find-coffee.js"></script>
+<script src="effects.js"></script>
 <script src="native.js"></script>
 
 <script src="pwa.js"></script>

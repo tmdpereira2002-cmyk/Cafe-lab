@@ -1,0 +1,75 @@
+// "Find your coffee" in a browser: search without internet, one photo of two bags, hostile answers, limits.
+// Run: npm run test:find-ui   (the function and the account are stand-ins; nothing leaves this computer)
+import { createRequire } from "node:module";
+const pw = createRequire(import.meta.url)("playwright");
+import { createServer } from "node:http";
+import { readFileSync, existsSync } from "node:fs";
+import { join, extname } from "node:path";
+import assert from "node:assert/strict";
+const root = new URL("..", import.meta.url).pathname, SHOTS = process.env.SHOTS;
+const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
+const server = createServer((q, s) => { const f = join(root, new URL(q.url, "http://x").pathname.replace(/\/$/, "/index.html")); if (!existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": TYPE[extname(f)] || "text/plain" }); s.end(readFileSync(f)); });
+await new Promise(r => server.listen(8766, "127.0.0.1", r));
+const browser = await pw[process.env.E2E_BROWSER || "chromium"].launch();
+const FN = "https://europe-west1-cafe-lab-6fd23.cloudfunctions.net/findCoffee", CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+const problems = [];
+async function open({ on = true, signedIn = true, lang = "en" } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" }), page = await ctx.newPage(), sent = [];
+  let answer = { result: { coffees: [] } };
+  await page.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.BICA_FIREBASE={projectId:"demo"};window.CAFE_FIND={on:${on},url:"${FN}"}` }));
+  await page.route("**/fb.js", r => r.fulfill({ contentType: "text/javascript", body: `window.cafeSync={configured:true,start:async()=>true,user:async()=>({uid:"u1",email:"ana@example.com",verified:true}),token:async()=>"tok",sendConfirmation:async()=>{},doc:()=>({get:async()=>({exists:false,data:()=>({})}),set:async()=>{},onSnapshot:()=>()=>{}}),cleanupLegacy:async()=>{}}` }));
+  await page.route(FN, r => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: CORS }); sent.push({ auth: r.request().headers().authorization, ...JSON.parse(r.request().postData()).data }); return r.fulfill({ json: answer, headers: CORS }); });
+  await page.addInitScript(([s, l]) => { window.__csp = []; document.addEventListener("securitypolicyviolation", e => __csp.push(e.blockedURI)); if (localStorage.getItem("setup")) return; localStorage.setItem("tourDone", "1"); if (s) { localStorage.setItem("acctUid", "u1"); localStorage.setItem("acctEmail", "ana@example.com"); }
+    localStorage.setItem("setup", JSON.stringify({ grinder: "custom", machine: "custom", drink: "espresso", dose: 18, done: true, mode: "simple", units: "C", lang: l, langSet: true, cg: {}, cm: {}, sec: {}, simple: {}, myG: {}, myM: {}, ground: "pre" })); }, [signedIn, lang]);
+  page.on("pageerror", e => problems.push(e.message));
+  await page.goto("http://127.0.0.1:8766/index.html"); await page.waitForFunction(() => window.cafeLabReady === true);
+  await page.evaluate(() => show("beans"));
+  return { ctx, page, sent, reply: a => { answer = a; }, snap: n => SHOTS && page.screenshot({ path: join(SHOTS, n + ".png") }), done: async () => { problems.push(...await page.evaluate(() => __csp)); await ctx.close(); } };
+}
+const photo = page => page.evaluate(() => { const c = document.createElement("canvas"); c.width = 3000; c.height = 2000; c.getContext("2d").fillRect(5, 5, 900, 900); return c.toDataURL("image/png").split(",")[1]; }).then(b => ({ name: "bag.png", mimeType: "image/png", buffer: Buffer.from(b, "base64") }));
+const bean = page => page.evaluate(() => beans[beans.length - 1]);
+
+{ // switched off, or no internet: names inside the app only
+  const t = await open({ on: false, signedIn: false }), p = t.page;
+  assert.equal(await p.isVisible("#fcPhoto"), false);
+  await t.ctx.setOffline(true);
+  await p.fill("#fcQ", "lavaza rossa"); // one typing mistake
+  assert.match(await p.innerText("#fcOut"), /Lavazza.*Rossa/i); assert.equal(await p.locator("[data-fc=web]").count(), 0);
+  await t.snap("1-offline");
+  await p.click("[data-fc=have] >> nth=0"); await p.click("[data-brew=moka]");
+  const r = await p.evaluate(() => ({ page, sm, bean: setup.simple.moka.bean, sel: $("sBean").value })); assert.equal(r.page, "recipe"); assert.equal(r.sm, "moka"); assert.equal(r.sel, r.bean);
+  await p.evaluate(() => show("beans")); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=self]"); assert.equal(await p.inputValue("#nbName"), "zzqqxx");
+  assert.equal(t.sent.length, 0); await t.done();
+}
+const A = { roaster: "Example Roasters", name: "Morning", roast: "light", robusta: 0, withRobusta: false, decaf: false, form: "whole", grind: null, origin: "Ethiopia", notes: "Peach", source: "https://example.com/m", sure: true };
+const B = { roaster: "Example Roasters", name: "Night", roast: null, robusta: null, withRobusta: true, decaf: null, form: "ground", grind: "fine", origin: "", notes: "", source: null, sure: false };
+{ // one photo, two bags
+  const t = await open(), p = t.page; t.reply({ result: { coffees: [A, B] } });
+  await t.snap("2-start");
+  await p.setInputFiles("#fcFile", await photo(p)); await p.waitForSelector("[data-fc=ok]"); assert.equal(t.sent.length, 0, "nothing is sent before the person agrees");
+  await t.snap("3-first-time"); await p.click("[data-fc=ok]"); await p.waitForSelector("[data-i='1']");
+  assert.equal(t.sent[0].auth, "Bearer tok"); const jpg = Buffer.from(t.sent[0].photo, "base64"); assert.equal(jpg.readUInt16BE(0), 0xffd8); assert.ok(jpg.length < 2e6);
+  assert.ok(!JSON.stringify(t.sent[0]).includes("ana@")); await t.snap("4-found");
+  await p.selectOption("[data-i='1'] [data-f=roast]", "dark"); await p.click("[data-i='1'] [data-fc=past]");
+  let b = await bean(p); assert.deepEqual([b.name, b.roast, b.robusta, b.withRobusta, b.ground, b.gsize, b.archived], ["Night", "dark", null, true, true, "fine", true]);
+  await p.click("[data-i='0'] [data-fc=have]"); b = await bean(p); assert.deepEqual([b.name, b.roast, b.robusta, !!b.ground, b.archived, b.src[0][1]], ["Morning", "light", 0, false, false, "https://example.com/m"]);
+  await p.click("[data-brew=v60]"); assert.match(await p.innerText("#recipe"), /Light roast/i); assert.equal(await p.evaluate(() => setup.ground), "whole");
+  await t.snap("5-recipe");
+  // the same photo again updates the bags instead of doubling them, and the choice survives a restart
+  const n = await p.evaluate(() => { show("beans"); return beans.length; }); await p.setInputFiles("#fcFile", await photo(p)); await p.click("[data-fc=all]"); assert.equal(await p.evaluate(() => beans.length), n);
+  await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); assert.equal(await p.evaluate(() => beans.length), n);
+  // from a recipe page: back to that brewer with the new coffee
+  await p.evaluate(() => { pickMethod("french"); const x = document.createElement("button"); x.dataset.find = ""; x.id = "tFind"; $("recipe").append(x); }); await p.click("#tFind"); await p.fill("#fcQ", "delta"); await p.click("[data-fc=have] >> nth=0");
+  assert.equal(await p.evaluate(() => page + sm), "recipefrench"); await t.done();
+}
+{ // hostile answers and refusals
+  const t = await open({ lang: "nl" }), p = t.page, X = `"'><img src=x onerror="window.__pwned=1">`;
+  t.reply({ result: { coffees: [null, 5, { ...A, roaster: X, name: X, notes: X, origin: X, roast: X, robusta: X, grind: "constructor", form: X, source: "javascript:alert(1)" }] } });
+  await p.evaluate(() => { setup.aiOk = "2026-12-24"; }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("[data-fc=have]"); await p.click("[data-fc=have]"); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => window.__pwned || document.querySelectorAll("#fcOut img").length), 0); assert.equal(t.sent[0].lang, "nl");
+  for (const [m, rx] of [["day-limit", /laatste online/], ["unverified", /Bevestig/], ["constructor", /werkt nu niet/]]) { t.reply({ error: { message: m, status: "X" } }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("[role=alert]"); assert.match(await p.innerText("#fcOut"), rx); }
+  // every text of this screen has a Dutch version
+  assert.doesNotMatch(await p.innerText("#findBox"), /\b(your|the|with)\b/i); await t.done();
+}
+{ const t = await open({ signedIn: false }), p = t.page; await p.evaluate(() => { setup.aiOk = "x"; }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("[data-fc=sign]"); assert.equal(t.sent.length, 0); await t.done(); }
+assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("find-ui: all good");

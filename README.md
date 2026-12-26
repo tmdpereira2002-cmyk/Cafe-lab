@@ -10,6 +10,14 @@ Espresso dial-in and brew guide that works offline. Install it from your browser
 - Read `CLAUDE.md` before changing anything: it lists the security rules (escaping, no inline scripts, CSP).
 - **Café Lab Business** lives in its own repository and address: https://tmdpereira2002-cmyk.github.io/cafe-lab-business/ (the old `business/` folder forwards there).
 
+## Find your coffee (search and bag photos)
+
+- `find-coffee.js`: typing searches the coffees inside the app and works offline. A photo or an online search goes to our own Cloud Function `findCoffee` (`functions/`, region europe-west1), which asks Claude (`claude-haiku-5-5` with web search). The API key exists only as the secret `ANTHROPIC_API_KEY` in Google Secret Manager, never in the app or in this repository.
+- Finds are saved as normal bags, so the dial-in uses their roast, robusta and grind. Unknown facts stay unknown.
+- Limits: signed in with a confirmed email, 15 online searches per person per day (`PER_DAY` in `functions/find.js`) and 500 a month for everyone together (`PER_MONTH` in `functions/index.js`). The function keeps answers to typed searches (`coffeeFinds`) and one counter (`coffeeUse/now`); `firestore.rules` gives no app access to either.
+- **Switching it on:** 1. Firebase project on the Blaze plan. 2. Claude API key saved as the secret `ANTHROPIC_API_KEY` in Secret Manager. 3. `cd functions && npm ci && cd .. && firebase deploy --only functions:coffee --project cafe-lab-6fd23`. 4. Set `on:true` in `config.js` and raise `VERSION` in `sw.js`. Switching it off again is `on:false`.
+- Tests without a key: `npm run test:find` (server logic) and `npm run test:find-ui` (in a browser).
+
 ## iPhone app
 
 The iPhone app is this web app inside a small native shell ([Capacitor](https://capacitorjs.com) 9, Swift Package Manager). Nothing is downloaded at run time: the web files ship inside the app.
@@ -41,7 +49,7 @@ The iPhone app is this web app inside a small native shell ([Capacitor](https://
   - `ios.webContentsDebuggingEnabled` is left out on purpose. Capacitor's default is: Safari's Web Inspector works in Debug builds (Run from Xcode) and is off in Release builds (TestFlight and the App Store).
   - `ios.limitsNavigationsToAppBoundDomains` is `false` and there is no `WKAppBoundDomains` list. App-bound domains would add little here: Capacitor already refuses to load other sites in the app, and the Content-Security-Policy limits connections to Firebase. Their main extra (service workers) doesn't work on the app's own `capacitor://` address anyway.
   - `CapacitorHttp` and `CapacitorCookies` are off, so Firebase uses the web view's own networking. `ios.allowsLinkPreview` is off, so a long press on a link doesn't load the other site inside the app.
-- `ios/App/App/Info.plist`: iPhone only, portrait and landscape; no non-exempt encryption (`ITSAppUsesNonExemptEncryption` = NO, HTTPS only); no permission prompts; the app's languages (English, Dutch, Portuguese) so it starts in the phone's language. iPad can be added later (Targeted Device Family), but once a version with iPad is on the App Store it can't be removed again.
+- `ios/App/App/Info.plist`: iPhone only, portrait and landscape; no non-exempt encryption (`ITSAppUsesNonExemptEncryption` = NO, HTTPS only); the camera prompt text for "Find your coffee" (`NSCameraUsageDescription`), and no other permission prompts; the app's languages (English, Dutch, Portuguese) so it starts in the phone's language. iPad can be added later (Targeted Device Family), but once a version with iPad is on the App Store it can't be removed again.
 - `ios/App/App/PrivacyInfo.xcprivacy` (Apple's privacy manifest): no tracking. Collected only when someone creates an account: email address, user ID and their coffee log ("Other User Content"), linked to the person, for app functionality. It also declares the file-timestamp API (reason C617.1) that the Filesystem plugin uses for backups. Keep it in step with `privacy.html`.
 - App icon: `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` is `icon-v5-512.png` scaled up to 1024 × 1024. That is a placeholder: replace it with a real 1024 px export (square, no transparency) before release.
 - Launch screen: plain `#f4ede6` (`#17110d` in dark mode), the `LaunchBackground` colour.
@@ -55,7 +63,7 @@ The iPhone app is this web app inside a small native shell ([Capacitor](https://
 
 - **Apple Developer Program** membership for the account that will publish.
 - **App Store Connect record:** name, the bundle ID from step 4, primary language, category (Food & Drink).
-- **App Privacy answers** that match `PrivacyInfo.xcprivacy`: Email Address, User ID and Other User Content; linked to the user; used for App Functionality; not used for tracking. (Apple asks whether data is collected at all, so say yes even though it only happens with an account.) Privacy Policy URL: the published `privacy.html`.
+- **App Privacy answers** that match `PrivacyInfo.xcprivacy`: Email Address, User ID and Other User Content, linked to the user; Photos and Search History (coffee finder), not linked to the user; all used for App Functionality, none for tracking. (Apple asks whether data is collected at all, so say yes even though it only happens with an account.) Privacy Policy URL: the published `privacy.html`.
 - **Screenshots:** 6.9-inch iPhone (for example 1320 × 2868), from the iPhone 17 Pro Max simulator or a real phone. The CI screenshots are only a check, not store-ready.
 - **Demo account for App Review:** create an account with a few shots in it and put the email and password under App Review Information, with a note that the account is optional and that "Delete account" is in the account screen.
 - **Firebase sign-in from the app (the 403):** the cause is the API key. Google only accepts the website's key (`apiKey` in `config.js`) from the website's own addresses (its *Application restrictions* are *Websites*: the GitHub Pages site and `cafe-lab-6fd23.firebaseapp.com`). Requests from the app (`capacitor://localhost`), with no referrer, or from any other site get `403 PERMISSION_DENIED`, "Permission denied on the service", reason `ACCESS_DENIED` (checked in December 2026 with Identity Toolkit's public `GET /v1/projects` call: allowed with the website as referrer, refused otherwise). Identity Toolkit itself is enabled and working. The fix is a second key just for the app:
