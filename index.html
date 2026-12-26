@@ -650,7 +650,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
     <div class="panel"><h2>Ratio vs time</h2>
       <div class="grid chFilt"><label class="field"><span>How you made it</span><select id="chStyle" data-picker></select></label><label class="field"><span>Coffee</span><select id="chBean" data-picker></select></label></div>
       <svg id="chart" viewBox="0 0 600 380" role="img" aria-label="Cups plotted by time and ratio"></svg><div id="chNone" hidden></div>
-      <div class="row hint"><span class="row" style="gap:4px"><i class="dot" style="background:var(--sour)"></i>sour</span><span class="row" style="gap:4px"><i class="dot" style="background:var(--good)"></i>balanced</span><span class="row" style="gap:4px"><i class="dot" style="background:var(--bitter)"></i>bitter</span><span id="chartBox"></span></div><p class="hint" id="chHint"></p><p class="hint" id="chNoTime" hidden>Dots on the left, above the dash, have no time.</p><p class="hint" id="chTapHint" hidden>Tap a dot to see that cup.</p>
+      <div class="row hint"><span class="row" style="gap:4px"><i class="dot" style="background:var(--sour)"></i>sour</span><span class="row" style="gap:4px"><i class="dot" style="background:var(--good)"></i>balanced</span><span class="row" style="gap:4px"><i class="dot" style="background:var(--bitter)"></i>bitter</span><span id="chartBox"></span></div><p class="hint" id="chHint"></p><ul class="brewTips" id="chTips" hidden></ul><details id="chSure" hidden></details><p class="hint" id="chNoTime" hidden>Dots on the left, above the dash, have no time.</p><p class="hint" id="chTapHint" hidden>Tap a dot to see that cup.</p>
     </div>
     <button class="ghost" id="exportBtn" type="button">Copy as CSV</button>
   </section>
