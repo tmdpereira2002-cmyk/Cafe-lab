@@ -453,6 +453,19 @@ try {
     shots = [mk(1, { taste: -1, temp: 92 }), mk(2, { taste: 1, temp: 98 }), mk(3, { taste: .5, temp: 95 })]; const b = dialNext("v60", shots[2]).temp;
     setup.simple = {}; shots = []; return [none, one.temp, one.ratio < 1 && one.ratio > .9, other.temp, other.ratio > one.ratio, rec, reset, b]; }), [0, 2, true, 0, true, [2, true, "Learned from your cups"], [250, 0], 94], "the app learns from liked cups");
   await G.page.evaluate(() => { setup.lang = "en"; save(); saveSetup(); });
+  // the chart: every drink and brew method, each around its own recipe; a coffee; an empty state; hostile names stay text
+  assert.deepEqual(await G.page.evaluate(() => { const bad = [], keep = [shots, beans, setup.simple, sm, cups]; setup.simple = {}; shots = [];
+    for (const k in METHODS) { sm = k; cups = METHODS[k].sizes ? 3 : 1; const a = stdAmounts(k, cups), b = chBox(METHODS[k].style), t = k === "cold" ? 50400 : timed(brewSteps(k)), r = a.w / a.c; if (r < b.lo || r > b.hi || t < b.tLo || t > b.tHi) bad.push([k, r, t]); }
+    beans = [...beans, { id: "x1", name: "<img src=x onerror=alert(1)>", roast: "medium" }];
+    show("hist"); const opts = [...$("chStyle").options].map(o => o.value); for (const k in METHODS) if (!opts.includes(METHODS[k].style)) bad.push("missing " + k);
+    const mk = (id, o) => ({ id, at: "2026-12-24T10:00", simple: true, style: "moka", grind: "pre-ground", bean: "x1", dose: 14, yield: 130, time: 240, taste: 0, strength: 0, cups: 3, ...o });
+    chSel.style = "moka"; chSel.bean = ""; renderHist(); if ($("chNone").hidden) bad.push("no empty state");
+    shots = [mk(1, {}), mk(2, { time: 250 }), mk(3, { time: null }), mk(4, { style: "espresso", dose: 18, yield: 36, time: 26 })]; chSel.bean = "x1"; renderHist(); if (document.querySelectorAll("#chart g[data-j]").length !== 3 || $("chart").querySelector(".chSweet") || $("chNoTime").hidden) bad.push("moka dots");
+    shots.push(mk(5, { time: 230 })); renderHist(); if (!$("chart").querySelector(".chSweet")) bad.push("no sweet spot");
+    chSel.style = "all"; renderHist(); if (document.querySelectorAll("#chart g[data-j]").length !== 5) bad.push("all"); if (/NaN|undefined/.test($("tab-hist").innerHTML)) bad.push("NaN"); if (document.querySelector("#tab-hist img")) bad.push("html");
+    for (const l of ["pt", "nl"]) for (const st of opts) for (const xs of [shots, []]) { const all = shots; shots = xs; setup.lang = "en"; chSel.style = st; renderHist(); setup.lang = l; for (const e of document.querySelectorAll("#chart text,#chHint,#chartBox,#chNone b,#chNone p,#chNone button,#chNoTime,#chTapHint")) { const t = e.textContent; if (t && !/^[\d:.sh –]+$/.test(t) && trText(t) == null) bad.push([l, t]); } shots = all; }
+    setup.lang = "en"; [shots, beans, setup.simple, sm, cups] = keep; chSel.style = "phin"; chSel.bean = ""; shots = []; renderHist(); return bad.slice(0, 5); }), [], "the chart works for every way of making coffee");
+  await G.page.click("[data-chmake=phin]"); assert.equal(await G.page.evaluate(() => sm + page), "phinrecipe", "an empty chart leads to the recipe");
   console.log("✔ dial-in for every brewer, formula from grams, ground packs, correcting a brew");
 
   // 11. Content Security Policy: no violations anywhere
