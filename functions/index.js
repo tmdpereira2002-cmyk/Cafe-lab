@@ -41,7 +41,7 @@ exports.findCoffee = onCall({
 }, async req => {
   const user = req.auth ? { uid: req.auth.uid, verified: req.auth.token.email_verified === true } : null;
   try {
-    const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value(), timeout: 80_000, maxRetries: 1 });
+    const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY.value().trim(), timeout: 80_000, maxRetries: 1 });
     return await find({ client, model: MODEL, perMonth: PER_MONTH, store, now: Date.now }, user, req.data);
   } catch (e) {
     const c = e && Object.hasOwn(CODES, e.code) ? CODES[e.code] : null;
