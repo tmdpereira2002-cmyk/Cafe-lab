@@ -38,6 +38,7 @@ jobs:
       - name: Coffee finder (server logic, then in a browser with stand-ins)
         run: |
           npm run test:find
+          npm run test:read
           npm run test:find-ui
       - name: Every brewer (drinks, fixes, bags, ratios, texts)
         run: npm run test:brewers

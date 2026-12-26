@@ -31,7 +31,6 @@ const bean = page => page.evaluate(() => beans[beans.length - 1]);
 
 { // switched off, or no internet: names inside the app only
   const t = await open({ on: false, signedIn: false }), p = t.page;
-  assert.equal(await p.isVisible("#fcPhoto"), false);
   await t.ctx.setOffline(true);
   await p.fill("#fcQ", "lavaza rossa"); // one typing mistake
   assert.match(await p.innerText("#fcOut"), /Lavazza.*Rossa/i); assert.equal(await p.locator("[data-fc=web]").count(), 0);
@@ -77,9 +76,8 @@ const B = { roaster: "Example Roasters", name: "Night", roast: null, robusta: nu
     navigator.mediaDevices.getUserMedia = async () => { const c = document.createElement("canvas"); c.width = 640; c.height = 480; const x = c.getContext("2d"); setInterval(() => { x.fillStyle = "#" + (Date.now() % 900 + 100); x.fillRect(0, 0, 640, 480); }, 40); return c.captureStream(20); }; });
   await p.evaluate(() => { const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.__cams = []; navigator.mediaDevices.getUserMedia = async o => { const s = await g(o); __cams.push(s); return s; }; });
   const live = () => p.evaluate(() => __cams.filter(s => s.getTracks().some(x => x.readyState === "live")).length);
-  await p.click("#fcPhoto"); assert.equal(await p.evaluate(() => __cams.length), 0, "no camera before the person agrees"); await p.click("[data-fc=ok]");
-  await p.waitForSelector("#camShot:enabled"); assert.equal(await live(), 1); await t.snap("6-camera");
-  await p.click("#camShot"); await p.waitForSelector("[data-fc=have]"); assert.equal(await live(), 0, "the camera stops after the photo"); assert.equal(await p.evaluate(() => $("camDlg").open), false);
+  await p.click("#fcPhoto"); await p.waitForSelector("#camShot:enabled"); assert.equal(await live(), 1); await t.snap("6-camera");
+  await p.click("#camShot"); await p.waitForSelector("[data-fc=ok]"); assert.equal(t.sent.length, 0, "no photo is sent before the person agrees"); await p.click("[data-fc=ok]"); await p.waitForSelector("[data-fc=have]"); assert.equal(await live(), 0, "the camera stops after the photo"); assert.equal(await p.evaluate(() => $("camDlg").open), false);
   assert.equal(Buffer.from(t.sent[0].photo, "base64").readUInt16BE(0), 0xffd8);
   await p.click("#fcPhoto"); await p.waitForSelector("#camShot:enabled"); await p.click("#camClose"); assert.equal(await live(), 0, "closing stops the camera"); assert.equal(t.sent.length, 1);
   await p.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("no", "NotAllowedError"); }; });
@@ -90,4 +88,27 @@ const B = { roaster: "Example Roasters", name: "Night", roast: null, robusta: nu
   await t.done();
 }
 { const t = await open({ signedIn: false }), p = t.page; await p.evaluate(() => { setup.aiOk = "x"; }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("[data-fc=sign]"); assert.equal(t.sent.length, 0); await t.done(); }
+// ---------- Photos read on the device ----------
+const bag = (page, lines) => page.evaluate(ls => { const c = document.createElement("canvas"); c.width = 1200; c.height = 1600; const x = c.getContext("2d"); x.fillStyle = "#6b1420"; x.fillRect(0, 0, 1200, 1600); x.fillStyle = "#f7ecd8"; x.textAlign = "center"; ls.forEach(([t, h, y]) => { x.font = `700 ${h}px sans-serif`; x.fillText(t, 600, y); }); return c.toDataURL("image/png").split(",")[1]; }, lines).then(b => ({ name: "bag.png", mimeType: "image/png", buffer: Buffer.from(b, "base64") }));
+const DELTA = [["DELTA", 170, 350], ["Roast Portugal", 90, 520], ["Café torrado moído", 52, 800], ["Torra média", 52, 900]], KALDI = [["Kaldi Koffie", 130, 350], ["Huisblend Donker", 90, 520], ["Hele bonen", 54, 800], ["70% arabica / 30% robusta", 50, 900], ["Donkere branding", 54, 1000]];
+const vals = p => p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#fcOut [data-f]")].map(x => [x.dataset.f, x.value])));
+{ // no account: nothing is sent, the known coffee comes first, and blanks can stay blank
+  const t = await open({ signedIn: false, lang: "nl" }), p = t.page;
+  await p.setInputFiles("#fcFile", await bag(p, KALDI)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 });
+  assert.deepEqual(await vals(p), { roaster: "Kaldi Koffie", name: "Huisblend Donker", roast: "dark", robusta: "30", form: "whole", roastDate: "" });
+  assert.equal(await p.locator("#fcOut .fcGuess").count(), 2); assert.doesNotMatch(await p.innerText("#fcOut"), /\b(your|the|with|bag)\b/i); await t.snap("8-read-nl");
+  await p.click("[data-word='Hele bonen']"); assert.equal((await vals(p)).name, "Hele bonen"); await p.fill("[data-f=roaster]", ""); await p.fill("[data-f=name]", ""); await p.selectOption("[data-f=roast]", ""); await p.click("[data-fc=have]");
+  let b = await bean(p); assert.deepEqual([b.name, b.robusta, b.startTemp], ["Mijn koffie", 30, 92]);
+  await p.evaluate(() => show("beans")); await p.setInputFiles("#fcFile", await photo(p)); await p.waitForSelector("#fcOut [role=alert]"); assert.match(await p.innerText("#fcOut"), /geen woorden/);
+  await p.evaluate(() => { $("addBag").hidden = false; $("addBag").open = true; }); await p.click("#addBean"); b = await bean(p); assert.deepEqual([b.name, b.roast, b.notes], ["Mijn koffie 2", "medium", "Roast not stated."]);
+  assert.equal(t.sent.length, 0); await t.done();
+}
+{ // the online search fails: the same photo is read on the device, and the reason stays visible
+  const t = await open(), p = t.page; await p.evaluate(() => { setup.aiOk = "x"; }); t.reply({ error: { message: "try-later", status: "UNAVAILABLE", details: { why: "claude-401" } } });
+  await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.equal(t.sent.length, 1); assert.match(await p.innerText("#fcOut"), /claude-401/); await t.snap("9-fallback");
+  assert.match(await p.innerText("[data-i='0']"), /Delta Cafés Roast Portugal/); assert.equal((await vals(p)).roast, "medium"); await p.click("[data-i='0'] [data-fc=have]"); assert.equal((await bean(p)).id, "g-delta-universal"); await t.done();
+}
+{ // "No" to sending still reads the photo here
+  const t = await open(), p = t.page; await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.click("[data-fc=here]"); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.equal(t.sent.length, 0); assert.equal(await p.evaluate(() => !!setup.aiOk), false); await t.done();
+}
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("find-ui: all good");

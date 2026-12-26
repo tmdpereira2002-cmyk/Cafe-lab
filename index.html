@@ -620,8 +620,9 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
   <!-- BEANS -->
   <section id="tab-beans" data-tab hidden>
     <div class="panel" id="findBox"><h2>Find your coffee</h2><p class="hint" id="fcHint"></p>
-      <div class="fcBar"><input id="fcQ" type="search" placeholder="e.g. Delta" aria-label="Name of the coffee" autocomplete="off" maxlength="100"><button type="button" id="fcPhoto" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.200h3.400L9 5.600h6l1.600 2.600H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.400" r="3.400"/></svg>Photo</button></div>
+      <div class="fcBar"><input id="fcQ" type="search" placeholder="e.g. Delta" aria-label="Name of the coffee" autocomplete="off" maxlength="100"><button type="button" id="fcPhoto"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.200h3.400L9 5.600h6l1.600 2.600H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.400" r="3.400"/></svg>Photo</button></div>
       <input id="fcFile" type="file" accept="image/*" hidden aria-label="Photo of the bag">
+      <button type="button" class="linkBtn" id="fcGet" hidden>Read bags without internet (13 MB)</button>
       <div id="fcOut" aria-live="polite"></div></div>
     <div class="panel"><div class="row spread"><h2>Your bags</h2><button type="button" id="goAddBag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a bag</button></div>
       <p class="hint">Tap a bag for its blend, flavour and starting setup.</p><div id="favList"></div><div id="beanList" data-clamp="6"></div></div>
@@ -631,8 +632,10 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
         <div id="libBrowse" class="lib"></div>
       </div>
       <p class="hint" style="margin-top:10px">Not in the library? Describe your own bag:</p>
+      <button type="button" class="ghost" id="nbPhoto" style="margin-top:8px;width:100%">Fill this in with a photo</button>
+      <p class="hint" style="margin-top:10px">Only fill in what you know. The app works with blanks too.</p>
       <div class="grid" style="margin-top:10px"><label class="field"><span>Roaster</span><input id="nbRoaster" placeholder="e.g. Delta"></label><label class="field"><span>Blend name</span><input id="nbName" placeholder="e.g. Signature"></label>
-      <label class="field"><span>Roast</span><select id="nbRoast"><option>light</option><option>medium</option><option selected>dark</option></select></label>
+      <label class="field"><span>Roast</span><select id="nbRoast"><option value="" selected>Not sure</option><option>light</option><option>medium</option><option>dark</option></select></label>
       <label class="field"><span>Robusta %</span><input id="nbRob" placeholder="unknown" class="num"></label><label class="field"><span>Roast date</span><input id="nbDate" type="date"></label>
       <label class="field"><span>Whole or ground?</span><select id="nbForm"><option value="whole">Whole beans</option><option value="xfine">Ground: extra fine</option><option value="fine">Ground: fine</option><option value="medium">Ground: medium</option><option value="coarse">Ground: coarse</option><option value="ground">Ground: not sure</option></select></label></div>
       <button type="button" id="addBean" style="margin-top:10px;width:100%">Add bag</button></details>
@@ -756,6 +759,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <script src="chart.js"></script>
 <script src="brewers.js"></script>
 <script src="app.js"></script>
+<script src="read-bag.js"></script>
 <script src="find-coffee.js"></script>
 <script src="effects.js"></script>
 <script src="native.js"></script>
