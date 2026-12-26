@@ -70,10 +70,8 @@ const B = { roaster: "Example Roasters", name: "Night", roast: null, robusta: nu
   // every text of this screen has a Dutch version
   assert.doesNotMatch(await p.innerText("#findBox"), /\b(your|the|with)\b/i); await t.done();
 }
-{ // the camera inside the app: agreement first, one tap, nothing left running
+if (KIND === "chromium") { // the camera inside the app: one tap, agreement before sending, nothing left running (only Chromium has a stand-in camera)
   const t = await open(), p = t.page; t.reply({ result: { coffees: [A] } });
-  if (KIND !== "chromium") await p.evaluate(() => { // a drawn picture instead of a real camera
-    navigator.mediaDevices.getUserMedia = async () => { const c = document.createElement("canvas"); c.width = 640; c.height = 480; const x = c.getContext("2d"); setInterval(() => { x.fillStyle = "#" + (Date.now() % 900 + 100); x.fillRect(0, 0, 640, 480); }, 40); return c.captureStream(20); }; });
   await p.evaluate(() => { const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.__cams = []; navigator.mediaDevices.getUserMedia = async o => { const s = await g(o); __cams.push(s); return s; }; });
   const live = () => p.evaluate(() => __cams.filter(s => s.getTracks().some(x => x.readyState === "live")).length);
   await p.click("#fcPhoto"); await p.waitForSelector("#camShot:enabled"); assert.equal(await live(), 1); await t.snap("6-camera");

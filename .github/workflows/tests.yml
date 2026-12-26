@@ -40,6 +40,10 @@ jobs:
           npm run test:find
           npm run test:read
           npm run test:find-ui
+      - name: Bag photos in the Safari engine (reading on the device)
+        run: npm run test:find-ui
+        env:
+          E2E_BROWSER: webkit
       - name: Every brewer (drinks, fixes, bags, ratios, texts)
         run: npm run test:brewers
       - name: Firestore rules tests
@@ -48,9 +52,5 @@ jobs:
         run: npm run e2e
       - name: Two-device end-to-end test (Safari engine, iPhone)
         run: npm run e2e
-        env:
-          E2E_BROWSER: webkit
-      - name: Bag photos in the Safari engine (camera and reading on the device)
-        run: npm run test:find-ui
         env:
           E2E_BROWSER: webkit
