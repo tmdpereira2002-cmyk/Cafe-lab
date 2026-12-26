@@ -147,7 +147,8 @@ function jpeg(src,w,h){const f=Math.min(1,2000/Math.max(w,h)),c=document.createE
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.84).split(",")[1]}
 async function shrink(file){const url=URL.createObjectURL(file);
   try{const img=new Image();img.src=url;await img.decode();return jpeg(img,img.naturalWidth,img.naturalHeight)}
-  catch{throw new Error("bad-photo")}finally{URL.revokeObjectURL(url)}}
+  catch{try{const b=await createImageBitmap(file);return jpeg(b,b.width,b.height)}catch{throw new Error("bad-photo")}} // some browsers don't open the address of a file without internet
+  finally{URL.revokeObjectURL(url)}}
 
 // ---------- Barcodes and QR codes (scan.js) ----------
 // Free and without internet. The order: a bag you scanned before, then the barcode list, then a photo of the front.
