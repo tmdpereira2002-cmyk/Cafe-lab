@@ -1574,9 +1574,9 @@ function favHTML(){const r=beans.filter(b=>b.rating&&!b.archived),bal=b=>shots.f
   if(!r.length)return beans.filter(b=>!b.archived).length>1?`<p class="hint favEmpty">${STAR.replace("<svg",'<svg class="ico"')}Rate your bags with stars to see your favourites here.</p>`:"";
   const top=r.slice().sort((a,b)=>b.rating-a.rating||bal(b)-bal(a)).slice(0,5);
   return `<div class="favBox"><p class="favT">Your favourites</p><ol>${top.map((b,i)=>`<li><span class="favN">${i+1}</span><span class="favTx"><span class="favName">${beanName(b.id)}</span>${starsRO(b.rating)}</span></li>`).join("")}</ol></div>`}
-// filling a list again (a bag added, a date changed, a sync) keeps what was open and where you were in it
-function refill(box,html){const key=d=>d.dataset.key,open=new Set([...box.querySelectorAll("details[open][data-key]")].map(key)),y=box.scrollTop;
-  box.innerHTML=html;box.querySelectorAll("details[data-key]").forEach(d=>{if(open.has(key(d)))d.open=true});box.scrollTop=y}
+// filling a list again (a bag added, a date changed, a sync) keeps what was open
+function refill(box,html){const key=d=>d.dataset.key,open=new Set([...box.querySelectorAll("details[open][data-key]")].map(key));
+  box.innerHTML=html;box.querySelectorAll("details[data-key]").forEach(d=>{if(open.has(key(d)))d.open=true})}
 function fillBeans(){const cur=$("bean").value,active=beans.filter(b=>!b.archived);$("bean").innerHTML=(()=>{const q=t=>String(t).replace(/"/g,"&quot;"),full=x=>`${x.roaster||""} ${x.name}`.trim(),val=x=>active.some(b=>b.id===x.id)?x.id:"lib:"+x.id;
   const plain=active.filter(b=>!b.roaster).map(b=>`<option value="${b.id}">${q(beanName(b.id))}</option>`).join("");
   const mineR=active.filter(b=>b.roaster);
@@ -1625,7 +1625,7 @@ function renderLib(){const q=($("libSearch").value||"").trim().toLowerCase();
   refill($("libBrowse"),decBlock+BRANDS.map(B=>{const bags=B.bags.filter(b=>!q||(B.brand+" "+b.name+" "+(b.notes||"")+(b.decaf?" decaf descafeinado cafeïnevrij":"")+(b.lowCaf?" part decaf low caffeine pouca cafeína cafeïnearm":"")).toLowerCase().includes(q));if(!bags.length&&!(B.noDecaf&&/decaf|descaf|cafe[iï]nevrij/.test(q)))return "";
     return `<details ${q?"":`data-key="${escH(B.brand)}"`} ${q?"open":""}><summary>${B.brand}<span class="hint">${B.country?B.country+", ":""}${bags.length} bag${bags.length>1?"s":""}</span></summary>${bags.map(b=>{const p=LIBRARY.find(x=>x.id===b.id),have=beans.some(x=>x.id===b.id&&!x.archived);
       return `<div class="libBag"><div style="min-width:0"><b>${b.name}</b> <span class="roast">${p.roast}${p.robusta!=null?`, ${p.robusta}% robusta`:""}</span>${p.decaf?` <span class="pill decafPill">decaf</span>`:""}${p.lowCaf?` <span class="pill decafPill">part decaf</span>`:""}<p class="hint">${p.notes}</p></div><button type="button" class="${have?"ghost":""}" data-lib="${b.id}" ${have?"disabled":""}>${have?"Added":"Add"}</button></div>`}).join("")}${B.noDecaf?`<p class="hint noDecaf">${B.noDecaf}</p>`:""}</details>`}).join("")||`<p class="hint" style="padding:8px">No brand or blend matches "${escH(q)}". Describe your bag below instead.</p>`)}
-$("libSearch").addEventListener("input",()=>{renderLib();$("libBrowse").scrollTop=0});
+$("libSearch").addEventListener("input",renderLib);
 {const lab=$("libSearch").closest("label")?.querySelector("span");if(lab)lab.textContent=`Bean library: ${BRANDS.filter(B=>B.brand!=="Generic profiles").length} brands`}
 $("goAddBag").onclick=()=>{$("addBag").hidden=false;$("addBag").open=true;goTo($("addBag"));$("libSearch").focus({preventScroll:true})};
 $("libBrowse").addEventListener("click",e=>{const b=e.target.closest("[data-lib]");if(!b)return;const p=LIBRARY.find(x=>x.id===b.dataset.lib);const ex=beans.find(x=>x.id===p.id);if(ex)ex.archived=false;else beans.push({...p});save();fillBeans();$("bean").value=p.id;toast(`${beanName(p.id)} added`)});

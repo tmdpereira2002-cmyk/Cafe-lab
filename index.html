@@ -58,7 +58,7 @@ p{margin:0}
 .timerBtn{width:46px;padding:0;flex:none}.timerBtn.run{background:var(--heat);color:#fff;border-color:var(--heat)}
 .toast.undo{pointer-events:auto}.toast button{background:transparent;color:var(--crema);padding:4px 8px;font-size:14px;min-height:0}
 .fresh-note{display:flex;gap:8px;align-items:flex-start}
-.lib{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px}
+.lib{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px} /* no scrolling of its own: it caught every swipe and the page felt stuck */
 .lib details{border-bottom:1px solid var(--line)}.lib details:last-child{border-bottom:0}
 .lib summary{padding:10px 8px;font-weight:600;gap:8px;min-height:44px;box-sizing:border-box}.lib summary .hint{font-weight:400;margin-left:auto}
 .libBag{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 8px 10px 16px;border-top:1px dashed var(--line)}
@@ -632,7 +632,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
     <details class="panel fold" id="addBag" hidden><summary><h2>Find or add a coffee</h2></summary>
       <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
         <label class="field"><span>Bean library: 58 brands</span><input id="libSearch" type="search" placeholder="Search, e.g. Lavazza" autocomplete="off"></label>
-        <div id="libBrowse" class="lib"></div>
+        <div id="libBrowse" class="lib" data-clamp="8"></div>
       </div>
       <p class="hint" style="margin-top:10px">Not in the library? Describe your own bag:</p>
       <button type="button" class="ghost" id="nbPhoto" style="margin-top:8px;width:100%">Fill this in with a photo</button>
