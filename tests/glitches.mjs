@@ -51,4 +51,16 @@ for (const [way, close] of Object.entries(WAYS)) { // every kind of window, ever
   const { p, done } = await open({ mode: "pro" });
   assert.equal(await p.evaluate(() => { show("log"); const n = shots.length, $ = id => document.getElementById(id); $("grind").value = "10"; $("dose").value = 18; $("time").value = 28; $("yield").value = 36; $("saveBtn").click(); $("saveBtn").click(); return shots.length - n; }), 1); await done();
 }
+{ // a running timer goes on after Android closed the app or the page reloaded
+  const { p, done } = await open(), again = async (change = () => {}) => { await p.evaluate(change); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); };
+  await p.evaluate(() => { pickMethod("french"); cups = 2; renderRecipe(); }); await p.tap("#startBrew"); await p.waitForSelector("#gNext");
+  while (!(await p.evaluate(() => run.steps[run.i][2]))) await p.tap("#gNext"); const was = await p.evaluate(() => ({ i: run.i, n: run.cups, t0: run.t0, b0: run.b0 }));
+  await again(); assert.equal(await p.isVisible("#runBar"), true, "the bar leads back to the brew"); assert.deepEqual(await p.evaluate(() => ({ i: run.i, n: run.cups, t0: run.t0, b0: run.b0 })), was);
+  await p.tap("#runBar"); assert.equal(await p.isVisible("#gLeft"), true); assert.equal(await p.evaluate(() => page + sm + cups), "recipefrench2");
+  await again(() => { const r = JSON.parse(localStorage.brewRun); r.stepT0 -= 3e6; r.t0 -= 3e6; localStorage.brewRun = JSON.stringify(r); }); assert.ok(await p.evaluate(() => run.i) > was.i, "steps that ran out meanwhile are skipped");
+  await p.tap("#runBar"); await p.tap("#gStop"); await again(); assert.equal(await p.evaluate(() => !run && localStorage.getItem("brewRun")), null, "a stopped brew stays stopped");
+  for (const bad of ["{", "null", "[]", "5", '{"m":"constructor"}', '{"m":"french","cups":1,"i":"x","t0":1,"stepT0":1,"n":5}', '{"m":"french","cups":1e9,"i":0,"t0":1,"stepT0":1,"n":5}', '{"m":"french","cups":1,"i":0,"t0":1000,"stepT0":1000,"n":' + await p.evaluate(() => brewSteps("french").length) + "}"]) {
+    await p.evaluate(b => localStorage.setItem("brewRun", b), bad); await again(); assert.equal(await p.evaluate(() => !!run), false, `damaged or old: ${bad}`); }
+  await done();
+}
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("glitches: all good");

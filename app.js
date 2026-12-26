@@ -2296,7 +2296,17 @@ $("recipe").addEventListener("click",e=>{const t=e.target.closest("button");if(!
   if(t.dataset.cups){{const M_=METHODS[sm];if(M_.sizes){const k=Math.max(0,Math.min(M_.sizes.length-1,M_.sizes.indexOf(cups)+ +t.dataset.cups));cups=M_.sizes[k]}else cups=Math.max(1,Math.min(maxCups(sm),cups+ +t.dataset.cups))};mset(sm).cups=cups;saveSetup();renderRecipe();return}
   if(t.dataset.ground){if(setup.ground===t.dataset.ground)return;keepFields();setup.ground=t.dataset.ground;const b=mset(sm).bean,o=b&&(beans.find(x=>x.id==b)||groundById(b));if(b&&!!o?.ground!==isPre())mset(sm).bean="";refit(sm);saveSetup();renderRecipe();return}
   if(t.id==="startBrew"){keepChoices();startGuide()}});
-function stopRun(){if(run){clearInterval(run.h);try{run.lock?.release()}catch{}run=null}runBar()}
+function stopRun(){forgetRun();if(run){clearInterval(run.h);try{run.lock?.release()}catch{}run=null}runBar()}
+// A running brew is kept on the device, so it goes on when Android closes the app in the background or the page reloads.
+// The steps are made again from the saved recipe. A brew that should have ended long ago is dropped.
+function saveRun(){const {m,cups,i,t0,stepT0,b0,b1}=run;try{localStorage.setItem("brewRun",JSON.stringify({m,cups,i,t0,stepT0,b0:b0||0,b1:b1||0,n:run.steps.length}))}catch{}}
+function forgetRun(){try{localStorage.removeItem("brewRun")}catch{}}
+function resumeRun(){let r=null;try{r=scrub(JSON.parse(localStorage.getItem("brewRun")))}catch{}if(!r)return;
+  const now=Date.now(),past=v=>Number.isFinite(v)&&v>0&&v<=now,keep=[sm,cups];let steps=null;
+  if(isObj(r)&&hasKey(METHODS,r.m)&&past(r.t0)&&past(r.stepT0)&&Number.isInteger(r.cups)&&r.cups>=1&&r.cups<=maxCups(r.m)){sm=r.m;cups=r.cups;try{steps=brewSteps(sm)}catch{}[sm,cups]=keep}
+  if(!steps||steps.length!==r.n||!Number.isInteger(r.i)||!steps[r.i]||now-r.stepT0>(steps.slice(r.i).reduce((a,s)=>a+(s[2]||0),0)+7200)*1000){forgetRun();return}
+  run={m:r.m,cups:r.cups,i:r.i,t0:r.t0,stepT0:r.stepT0,b0:past(r.b0)?r.b0:0,b1:past(r.b1)?r.b1:0,steps,h:null,lock:null};
+  drawGuide();tick();run.h=setInterval(tick,250);keepAwake(run)}
 // Timers count real time, so they are still right after the phone was locked or another app was open.
 // The screen lock is lost when the app goes to the background: ask for it again on return.
 async function keepAwake(r){try{r.lock=await navigator.wakeLock?.request("screen")}catch{}if(run!==r){try{r.lock?.release()}catch{}}}
@@ -2312,7 +2322,7 @@ function tick(){if(!run)return;catchUp();const el=(Date.now()-run.t0)/1000,st=ru
 function brewTime(){const r=run,first=r.steps.findIndex(s=>s[2]),last=r.steps.reduce((a,s,i)=>s[2]?i:a,-1);if(r.i>=first&&!r.b0)r.b0=r.stepT0;if(r.i>last&&r.b0&&!r.b1)r.b1=r.stepT0;if(r.i<=last)r.b1=0;if(r.i<first)r.b0=0;
   return first<0||!r.b0?null:Math.round(((r.b1||Date.now())-r.b0)/1000)}
 function goStep(i){run.i=i;run.stepT0=Date.now();drawGuide()}
-function drawGuide(){brewTime();const st=run.steps[run.i],last=run.i===run.steps.length-1;
+function drawGuide(){brewTime();saveRun();const st=run.steps[run.i],last=run.i===run.steps.length-1;
   $("guide").innerHTML=`<div class="panel guide"><div class="row spread"><span class="hint">Step ${run.i+1} of ${run.steps.length}</span><span class="num gTotal" id="gTotal">${mmss((Date.now()-run.t0)/1000)}</span></div>
    <div class="gNow fresh"><h2>${st[0]}</h2><p>${st[1]}</p>${st[2]?`<div class="gTimer"><span class="num" id="gLeft">${mmss(st[2])}</span><div class="pbar"><i id="gBar"></i></div></div>${st[3]?`<p class="hint">The time is only a guide. Go by what you see and hear, then tap Next.</p>`:""}`:`<p class="hint">Take your time. Tap Next when you're ready.</p>`}</div>
    <ol class="gSteps">${run.steps.map((s,j)=>`<li class="${j<run.i?"done":j===run.i?"now":""}">${s[0]}${s[2]?` <span class="hint num">${mmss(s[2])}</span>`:""}</li>`).join("")}</ol>
@@ -2533,7 +2543,7 @@ function burst(el){if(!el||matchMedia("(prefers-reduced-motion: reduce)").matche
 document.addEventListener("pointerdown",e=>{if(e.target.closest("button:not(.ghost):not(.chip):not(nav button)"))try{navigator.vibrate?.(6)}catch{}},{passive:true});
 fillBeans();{const last=shots[shots.length-1];$("bean").value=last?last.bean:beans[0].id;const b=beans.find(x=>x.id==$("bean").value);$("temp").value=last?.temp??b?.startTemp??92}
 applyDefaults();{const l=shots.filter(s=>!isBrew(STYLES[s.style])).pop();if(l&&STYLES[l.style]&&!STYLES[l.style].hidden)$("style").value=l.style}refreshSetup();
-if(!setup.mode)setup.mode=(hadShots||setup.done)?"pro":"simple";setMode(setup.mode);applyLang();
+if(!setup.mode)setup.mode=(hadShots||setup.done)?"pro":"simple";setMode(setup.mode);applyLang();resumeRun();
 // ---------- Account sync: optional, private to the account ----------
 // Nothing leaves this device until someone creates an account or signs in. Each account owns one document,
 // users/<uid>, which only that account can read or change (firestore.rules). Phones on the same account listen for each other's
