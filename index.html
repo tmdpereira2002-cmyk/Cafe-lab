@@ -83,6 +83,8 @@ p{margin:0}
 .dangerBtn{background:var(--heat);color:#fff}.delConfirm{border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
 html.locked,html.locked body{overflow:hidden}
 dialog{overscroll-behavior:contain}
+/* pulling down on Android must not reload the app: that would stop a running timer */
+html{overscroll-behavior-y:contain}
 body.simple #setupLine{display:none}body.simple .setupBtn{padding:8px 10px;max-width:none}
 .methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .mtile{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;text-align:left;font-weight:500}
