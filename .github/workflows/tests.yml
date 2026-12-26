@@ -50,3 +50,7 @@ jobs:
         run: npm run e2e
         env:
           E2E_BROWSER: webkit
+      - name: Bag photos in the Safari engine (camera and reading on the device)
+        run: npm run test:find-ui
+        env:
+          E2E_BROWSER: webkit
