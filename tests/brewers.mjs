@@ -29,6 +29,12 @@ async function open({ lang = "en", setup = {}, bean = {}, shots = SHOTS } = {}) 
   assert.deepEqual(await p.evaluate(() => Object.keys(METHODS).filter(k => { troubleK = k; renderTrouble(); return !document.querySelectorAll("#trouble details").length; })), [], "every brewer has problems and fixes");
   assert.deepEqual(await p.evaluate(() => Object.keys(METHODS).filter(k => { setRatio(k); return !/\d g out/.test(document.getElementById("tcOut").textContent); })), [], "every brewer has a ratio");
   await p.evaluate(() => setRatio("v60")); assert.match(await p.textContent("#tcOut"), /250 g/);
+  // the calculators share one coffee amount and one drink weight
+  const calc = () => p.evaluate(() => ["#tcDose", "#tcCupDose", "#tcCafDose", '#eyTool [data-ey="dose"]', '#eyTool [data-ey="out"]', "#tcRatio"].map(q => document.querySelector(q).value).join());
+  await p.evaluate(() => { show("tools"); setRatio("espresso"); }); assert.equal(await calc(), "18,18,18,18,36,2");
+  await p.fill("#tcDose", "14"); assert.equal(await calc(), "14,14,14,14,28,2"); assert.match(await p.textContent("#tcCost"), /71 cups/);
+  await p.fill("#tcCafDose", "20"); assert.equal(await calc(), "20,20,20,20,40,2"); await p.fill('#eyTool [data-ey="out"]', "50"); assert.equal(await calc(), "20,20,20,20,50,2.5");
+  await p.evaluate(() => { const s = document.getElementById("tcBrewer"); s.value = "french"; s.dispatchEvent(new Event("change")); }); assert.equal(await calc(), "20,20,20,20,293,16.67", "the amount you typed stays"); await p.fill("#tcCupDose", ""); assert.equal(await calc(), ",,,,,16.67");
   await p.evaluate(() => show("beans")); await p.evaluate(() => { document.querySelector("#beanList details").open = true; }); assert.equal(await p.locator("[data-bagcup]").count(), 3, "one best cup per brewer");
   await p.click('[data-bagbrew="french"]'); assert.equal(await p.evaluate(() => page + sm + document.getElementById("sBean").value), "recipefrenchmine");
   await p.evaluate(() => openSetup()); await p.selectOption("#suDrink", "m:moka"); await p.evaluate(() => document.getElementById("setupForm").requestSubmit()); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true);

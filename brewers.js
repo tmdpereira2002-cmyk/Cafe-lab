@@ -139,7 +139,23 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-bagcup]");
 // ---------- Ratio calculator: every brewer's own ratio ----------
 const ratioOf=k=>+(METHODS[k].w/METHODS[k].c).toFixed(2);
 let ratioK="espresso";
-function setRatio(k){if(!hasKey(METHODS,k))return;ratioK=k;const m=METHODS[k];$("tcBrewer").value=k;$("tcDose").value=k==="moka"?MOKA_POT[3][0]:m.c;$("tcRatio").value=k==="moka"?+(MOKA_POT[3][1]/MOKA_POT[3][0]).toFixed(2):ratioOf(k);tools()}
+// The four calculators share one coffee amount and one drink weight: change it anywhere and the rest follow.
+const CALC_DOSE=["#tcDose","#tcCupDose","#tcCafDose",'#eyTool [data-ey="dose"]'],EY_OUT='#eyTool [data-ey="out"]';
+let doseTyped=false; // an amount you typed yourself stays when you change the brewer
+const calcNum=x=>parseFloat(String(x||"").replace(",","."));
+const kept=()=>ratioK==="espresso"&&!(calcNum($("tcRatio").value)>=10)?0:2; // wet coffee keeps about 2 g of water per gram
+function linkCalcs(from){const put=(q,v)=>{const el=document.querySelector(q);if(!el||el===from||el.value===String(v))return;el.value=v;el.classList.remove("linked");void el.offsetWidth;el.classList.add("linked")};
+  const isDose=from&&CALC_DOSE.some(q=>from.matches(q)),isOut=from&&from.matches(EY_OUT);if(isDose)doseTyped=calcNum(from.value)>0;
+  const raw=(isDose?from:$("tcDose")).value,d=calcNum(raw);CALC_DOSE.forEach(q=>put(q,raw));
+  if(isOut){const o=calcNum(from.value);if(d>0&&o>0)put("#tcRatio",+(o/d+kept()).toFixed(2))}
+  else{const r=calcNum($("tcRatio").value),o=d*(r-kept());put(EY_OUT,o>0?Math.round(o):"")}
+  $("eyKept").hidden=!kept();tools();const box=document.querySelector("#eyTool .eyCalc");if(box)eyRun(box)}
+document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches([...CALC_DOSE,"#tcRatio",EY_OUT].join()))linkCalcs(e.target)});
+function setRatio(k){if(!hasKey(METHODS,k))return;ratioK=k;const m=METHODS[k];$("tcBrewer").value=k;if(!doseTyped)$("tcDose").value=k==="moka"?MOKA_POT[3][0]:m.c;$("tcRatio").value=k==="moka"?+(MOKA_POT[3][1]/MOKA_POT[3][0]).toFixed(2):ratioOf(k);linkCalcs()}
+X("One coffee amount for all four calculators: change it in any card and the others follow.","Uma só quantidade de café para as quatro calculadoras: muda-a em qualquer cartão e as outras acompanham.","Eén hoeveelheid koffie voor alle vier de rekenhulpen: verander hem op een kaart en de rest gaat mee.");
+X("The drink weighs less than the water you pour: wet coffee keeps about 2 g of water per gram.","A bebida pesa menos do que a água que deitas: o café molhado fica com cerca de 2 g de água por grama.","De koffie in je kop weegt minder dan het water dat je schenkt: natte koffie houdt ongeveer 2 g water per gram vast.");
+X("Brewer","Método","Zetmethode");
+X("Type the TDS from your refractometer to see the result.","Escreve o TDS do teu refratómetro para ver o resultado.","Vul de TDS van je refractometer in om het resultaat te zien.");
 
 // ---------- Texts of app.js and index.html that now cover every brewer ----------
 const DIAL_ANY=["dialany",X("Dialling in any other brewer","Afinar qualquer outro método","Elke andere zetmethode instellen"),X("Moka, filter, French press and the rest.","Cafeteira italiana, filtro, prensa francesa e os restantes.","Mokapot, filter, French press en de rest."),[X("Coffee first: weigh it and keep it the same. Your brewer's recipe gives you the water.","Primeiro o café: pesa-o e mantém a quantidade. A receita do teu método dá-te a água.","Eerst de koffie: weeg hem en houd hem gelijk. Het recept van je zetmethode geeft het water."),
