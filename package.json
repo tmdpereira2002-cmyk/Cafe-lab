@@ -11,7 +11,8 @@
     "test:native": "npm run ios:www && node tests/native.mjs",
     "ios:www": "node scripts/build-www.mjs",
     "ios:sync": "npm run ios:www && cap sync ios",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "check:legal": "node scripts/check-legal.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.0",

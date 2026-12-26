@@ -62,6 +62,8 @@ The iPhone app is this web app inside a small native shell ([Capacitor](https://
 ### Still needed before submitting
 
 - **Apple Developer Program** membership for the account that will publish.
+- **Legal details filled in:** `npm run check:legal` must pass. It lists every `[PLACEHOLDER]` (name, KvK number, address, e-mail...) still left in `privacy.html`, `terms.html`, `contact.html`, `licenses.html` and `SECURITY.md`.
+- **EU trader status (Digital Services Act):** App Store Connect asks whether you are a trader. Selling or planning to sell makes you one, and Apple then shows your address, phone number and e-mail on the App Store page in the EU. Use business contact details you are happy to publish (the same as on `contact.html`).
 - **App Store Connect record:** name, the bundle ID from step 4, primary language, category (Food & Drink).
 - **App Privacy answers** that match `PrivacyInfo.xcprivacy`: Email Address, User ID and Other User Content, linked to the user; Photos and Search History (coffee finder), not linked to the user; all used for App Functionality, none for tracking. (Apple asks whether data is collected at all, so say yes even though it only happens with an account.) Privacy Policy URL: the published `privacy.html`.
 - **Screenshots:** 6.9-inch iPhone (for example 1320 × 2868), from the iPhone 17 Pro Max simulator or a real phone. The CI screenshots are only a check, not store-ready.
