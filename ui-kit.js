@@ -66,8 +66,8 @@ select.pkHidden,.clampHide{display:none!important}
    hits.sort((a,b)=>b[0]-a[0]||a[1].lab.length-b[1].lab.length||a[1].lab.localeCompare(b[1].lab));
    const shown=hits.slice(0,LIMIT);
    list.innerHTML=(shown.map(([,h])=>row({value:h.value,text:h.lab})).join("")||`<p class="pkEmpty">${esc(TX("none"))}</p>`)+(hits.length>LIMIT?`<p class="pkMore">${esc(TX("more").replace("{n}",LIMIT))}</p>`:"")+addRow(TX("add").replace("{q}",s.trim()));list.scrollTop=0};
-  const close=()=>{document.documentElement.style.overflow=prevOverflow;try{wrap.close()}catch(e){}wrap.remove();setTimeout(()=>{if(typeof window.unlockPage==="function")window.unlockPage()},0);document.removeEventListener("keydown",key,true);btn.focus()};
-  const key=e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();close()}};document.addEventListener("keydown",key,true);wrap.addEventListener("cancel",e=>{e.preventDefault();close()});
+  let closed=false;const close=()=>{if(closed)return;closed=true;document.documentElement.style.overflow=prevOverflow;try{wrap.close()}catch(e){}wrap.remove();setTimeout(()=>{if(typeof window.unlockPage==="function")window.unlockPage()},0);document.removeEventListener("keydown",key,true);btn.focus()};
+  const key=e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();close()}};document.addEventListener("keydown",key,true);wrap.addEventListener("cancel",e=>{e.preventDefault();close()});wrap.addEventListener("close",close); // the phone's back button can close it without "cancel"
   wrap.addEventListener("click",e=>{if(e.target===wrap||e.target.closest(".pkX"))return close();const r=e.target.closest(".pkRow");if(!r)return;if(r.dataset.add){const qq=q?q.value.trim():"";close();setTimeout(()=>window.UIKIT_ADD(sel,qq),0);return}if(r.dataset.g!=null)return group(+r.dataset.g);const v=r.dataset.v;sel.value=v;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));sel._pk.paint();close()});
   if(q)q.addEventListener("input",()=>search(q.value));
   // open inside the brand of the current choice when there is one, so a change of model is one tap

@@ -11,6 +11,7 @@
     "test:update": "node tests/update.mjs",
     "test:find-ui": "node tests/find-ui.mjs",
     "test:brewers": "node tests/brewers.mjs",
+    "test:glitches": "node tests/glitches.mjs",
     "test:native": "npm run ios:www && node tests/native.mjs",
     "ios:www": "node scripts/build-www.mjs",
     "ios:sync": "npm run ios:www && cap sync ios",

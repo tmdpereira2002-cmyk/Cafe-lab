@@ -41,6 +41,7 @@ jobs:
           npm run test:read
           npm run test:find-ui
           npm run test:update
+          npm run test:glitches
       - name: Bag photos in the Safari engine (reading on the device)
         run: npm run test:find-ui
         env:
