@@ -149,26 +149,60 @@ async function shrink(file){const url=URL.createObjectURL(file);
 // The picture stays on the device until the shutter is tapped. The camera stops as soon as this window closes or the app goes to the background.
 const cam=document.createElement("dialog");cam.id="camDlg";cam.setAttribute("aria-labelledby","camTitle");
 cam.innerHTML=`<div class="camTop"><h2 id="camTitle">Photo of your coffee</h2><button type="button" class="close" id="camClose" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="camView"><video id="camVideo" playsinline muted autoplay aria-label="Camera picture"></video><p id="camSay" role="status"></p></div>
-  <p class="hint">Hold the front of the bag in the picture, close enough to read. Several bags at once is fine.</p>
+  <div class="camView"><video id="camVideo" playsinline muted autoplay aria-label="Camera picture"></video><i id="camRing" hidden></i><p id="camSay" role="status"></p><button type="button" id="camLens" hidden>Other lens</button></div>
+  <p class="hint" id="camTip">Fill the picture with the front of the bag. Tap the picture to focus. Several bags at once is fine.</p>
   <button type="button" id="camShot" aria-label="Take the photo" disabled><span></span></button>
-  <button type="button" class="linkBtn" id="camFile">Choose a photo you already have</button>`;
+  <div class="camMore"><button type="button" class="linkBtn" id="camFile">Choose a photo you already have</button><button type="button" class="linkBtn" id="camOwn">Use the phone's own camera</button></div><input type="file" id="camSnap" accept="image/*" capture="environment" hidden>`;
 document.body.append(cam);
 const video=$("camVideo");let stream=null,opening=0;
 const camSay=t=>{$("camSay").textContent=t;$("camSay").hidden=!t};
-function camStop(){opening++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$("camShot").disabled=true}
+// ---- lens and focus. What a web page may set differs per phone, so every step is optional. ----
+const caps=()=>{const t=stream&&stream.getVideoTracks()[0];try{return t&&t.getCapabilities?t.getCapabilities():{}}catch{return {}}};
+const set=o=>{const t=stream&&stream.getVideoTracks()[0];return t?t.applyConstraints({advanced:[o]}).then(()=>true,()=>false):Promise.resolve(false)};
+const savedLens=()=>{try{return localStorage.getItem("camLens")||""}catch{return ""}};
+// the cameras on the back, the normal (1x) one first. Android numbers them and the main one has the lowest number; iPhones name them.
+async function lenses(){let ds=[];try{ds=await navigator.mediaDevices.enumerateDevices()}catch{return []}
+  const num=l=>{const m=/camera2? (\d+)/i.exec(l);return m?+m[1]:50},odd=l=>/ultra|tele|0[.,]5|macro|depth/i.test(l)?100:0;
+  return ds.filter(d=>d.kind==="videoinput"&&d.deviceId&&/back|rear|environment|achter|tras|arri[eè]re|r[uü]ck/i.test(d.label)).sort((a,b)=>odd(a.label)+num(a.label)-odd(b.label)-num(b.label))}
+const nowLens=()=>{const t=stream&&stream.getVideoTracks()[0];return t&&t.getSettings?t.getSettings().deviceId:""};
+async function tune(){const c=caps(),z=c.zoom;if(z&&z.min<1&&z.max>=1)await set({zoom:1});if(Array.isArray(c.focusMode)&&c.focusMode.includes("continuous"))await set({focusMode:"continuous"})}
+let refocus=0;
+async function focusAt(e){if(!stream||!video.videoWidth)return;const r=video.getBoundingClientRect(),k=Math.min(r.width/video.videoWidth,r.height/video.videoHeight),w=video.videoWidth*k,h=video.videoHeight*k;
+  const x=(e.clientX-r.left-(r.width-w)/2)/w,y=(e.clientY-r.top-(r.height-h)/2)/h;if(x<0||x>1||y<0||y>1)return;
+  const ring=$("camRing"),v=ring.parentNode.getBoundingClientRect();ring.style.left=e.clientX-v.left+"px";ring.style.top=e.clientY-v.top+"px";ring.hidden=true;void ring.offsetWidth;ring.hidden=false;
+  const modes=caps().focusMode||[],me=opening;clearTimeout(refocus);let ok=false;
+  if(modes.includes("single-shot"))ok=await set({pointsOfInterest:[{x,y}],focusMode:"single-shot"})||await set({focusMode:"single-shot"});
+  else if(modes.includes("continuous")){if(modes.includes("manual"))await set({focusMode:"manual"});ok=await set({pointsOfInterest:[{x,y}],focusMode:"continuous"})||await set({focusMode:"continuous"})}
+  if(me!==opening)return;ring.classList.toggle("ok",ok);setTimeout(()=>{ring.hidden=true;ring.classList.remove("ok")},900);
+  if(ok)refocus=setTimeout(()=>{if(me===opening&&modes.includes("continuous"))set({focusMode:"continuous"})},8000);
+  else $("camTip").textContent="This phone focuses by itself here. Still blurry? Hold the bag a bit further away, or use the phone's own camera."}
+// four pictures in a third of a second: keep the sharpest, so a shaking hand matters less
+const small=document.createElement("canvas");small.width=320;small.height=240;
+function sharp(src,w,h){const x=small.getContext("2d",{willReadFrequently:true}),c=Math.min(w,h*4/3)*.6;x.drawImage(src,(w-c)/2,(h-c*.75)/2,c,c*.75,0,0,320,240);const d=x.getImageData(0,0,320,240).data;let s=0;
+  for(let y=1;y<239;y+=2)for(let i=(y*320+1)*4;i<(y*320+319)*4;i+=8){const v=4*d[i+1]-d[i-3]-d[i+5]-d[i-1279]-d[i+1281];s+=v*v}return s}
+async function best(w,h){const keep=document.createElement("canvas");keep.width=w;keep.height=h;let top=-1;const me=opening;
+  for(let i=0;i<4;i++){if(i)await new Promise(ok=>setTimeout(ok,110));if(me!==opening)return null;const s=sharp(video,w,h);if(s>top){top=s;keep.getContext("2d").drawImage(video,0,0,w,h)}}return keep}
+function camStop(){opening++;clearTimeout(refocus);$("camLens").hidden=true;$("camRing").hidden=true;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$("camShot").disabled=true}
 const camClose=()=>{camStop();if(cam.open||cam.hasAttribute("open"))cam.close()};
 async function camera(){autoGet();const media=navigator.mediaDevices;if(!media||!media.getUserMedia){$("fcFile").click();return}
   camStop();const me=opening;camSay("Allow the camera, so you can photograph your coffee here.");if(!cam.open)try{cam.showModal()}catch{cam.setAttribute("open","")}
-  try{const s=await media.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440}}});
-    if(me!==opening){s.getTracks().forEach(t=>t.stop());return} // closed while the phone was still asking
-    stream=s;video.srcObject=s;s.getVideoTracks()[0].addEventListener("ended",()=>{if(stream===s){camStop();camSay("The camera stopped. Close this and tap Photo again.")}});
-    await video.play();if(me!==opening)return;camSay("");$("camShot").disabled=false;$("camShot").focus({preventScroll:true})}
+  const size={width:{ideal:2560},height:{ideal:1440}},use=async want=>{const s=await media.getUserMedia({audio:false,video:{...want,...size}});
+    if(me!==opening){s.getTracks().forEach(t=>t.stop());return false} // closed while the phone was still asking
+    stream=s;s.getVideoTracks()[0].addEventListener("ended",()=>{if(stream===s){camStop();camSay("The camera stopped. Close this and tap Photo again.")}});return true};
+  try{if(!await use({facingMode:{ideal:"environment"}}))return;
+    // phones often start on the wide 0.6x lens: change to the normal one, or to the one chosen last time
+    const all=await lenses();if(me!==opening)return;const want=all.find(d=>d.deviceId===savedLens())||all[0];
+    if(want&&nowLens()&&want.deviceId!==nowLens()){const old=nowLens();stream.getTracks().forEach(t=>t.stop());stream=null;
+      try{if(!await use({deviceId:{exact:want.deviceId}}))return}catch{if(me!==opening||!await use({deviceId:{ideal:old}}))return}}
+    video.srcObject=stream;await video.play();if(me!==opening)return;await tune();if(me!==opening)return;setTimeout(()=>{if(me===opening)tune()},700);$("camLens").hidden=all.length<2;camSay("");$("camShot").disabled=false;$("camShot").focus({preventScroll:true})}
   catch(e){if(me!==opening)return;camStop();const n=e&&e.name;
     camSay(n==="NotAllowedError"||n==="SecurityError"?"The camera is blocked. Allow it for Café Lab in the settings of your phone or browser, or choose a photo below.":n==="NotReadableError"?"Another app is using the camera. Close that app and try again, or choose a photo below.":"No camera found. Choose a photo below.")}}
-$("camShot").onclick=()=>{const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;let photo;try{photo=jpeg(video,w,h)}catch{photo=null}
+$("camShot").onclick=async()=>{const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;$("camShot").disabled=true;let photo;const me=opening;try{const c=await best(w,h);photo=c&&jpeg(c,w,h)}catch{photo=null}if(me!==opening)return;
   camClose();if(!photo){problem(SAY["bad-photo"]);return}gotPhoto(photo)};
 $("camFile").onclick=()=>{camClose();$("fcFile").click()};
+$("camOwn").onclick=()=>{camClose();$("camSnap").click()};
+$("camLens").onclick=async()=>{const all=await lenses(),i=all.findIndex(d=>d.deviceId===nowLens());if(all.length<2)return;try{localStorage.setItem("camLens",all[(i+1)%all.length].deviceId)}catch{return}camera()};
+video.addEventListener("click",focusAt);
 $("camClose").onclick=camClose;cam.addEventListener("close",camStop);cam.addEventListener("click",e=>{if(e.target===cam)camClose()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(cam.open||stream))camClose()});addEventListener("pagehide",camStop);
 
@@ -216,7 +250,7 @@ out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)
   if(a==="self"){const p=$("addBag");p.hidden=false;p.open=true;if(box.value.trim())$("nbName").value=box.value.trim();goTo($("nbName"));$("nbName").focus({preventScroll:true})}});
 box.addEventListener("input",typed);
 $("fcPhoto").onclick=camera;
-$("fcFile").addEventListener("change",()=>{const f=$("fcFile").files[0];$("fcFile").value="";if(!f)return;stop();items=[];draw(`<p class="fcBusy" role="status">Reading your photo…</p>`);shrink(f).then(gotPhoto,()=>problem(SAY["bad-photo"]))});
+for(const el of [$("fcFile"),$("camSnap")])el.addEventListener("change",()=>{const f=el.files[0];el.value="";if(!f)return;stop();items=[];draw(`<p class="fcBusy" role="status">Reading your photo…</p>`);shrink(f).then(gotPhoto,()=>problem(SAY["bad-photo"]))});
 // "Not in the list? Find your coffee" on a recipe page (dialin.js): come back to that brewer afterwards
 document.addEventListener("click",e=>{if(!e.target.closest("[data-find]"))return;back=sm;show("beans");box.focus({preventScroll:true});goTo($("findBox"))});
 $("nbPhoto").onclick=()=>{$("findBox").scrollIntoView({behavior:"instant"});camera()}; // at once: the camera window keeps the page where it is
@@ -250,7 +284,8 @@ const TX=[["Your phone knows this one, so no online search was needed.","O teu t
 ["Read bags without internet (13 MB)","Ler pacotes sem internet (13 MB)","Zakken lezen zonder internet (13 MB)"],["Done. Your phone can now read bags without internet.","Feito. O telemóvel já lê pacotes sem internet.","Klaar. Je telefoon kan nu zakken lezen zonder internet."],["That didn't work. Try again later.","Não funcionou. Tenta mais tarde.","Dat lukte niet. Probeer het later opnieuw."],
 ["Fill this in with a photo","Preencher com uma foto","Vul dit in met een foto"],["Only fill in what you know. The app works with blanks too.","Preenche só o que sabes. A app também funciona com espaços vazios.","Vul alleen in wat je weet. De app werkt ook met lege vakken."],
 ["Camera picture","Imagem da câmara","Camerabeeld"],["Take the photo","Tirar a foto","Foto maken"],["Choose a photo you already have","Escolher uma foto que já tens","Een foto kiezen die je al hebt"],["Code:","Código:","Code:"],
-["Hold the front of the bag in the picture, close enough to read. Several bags at once is fine.","Põe a frente do pacote na imagem, perto o suficiente para se ler. Podem ser vários pacotes ao mesmo tempo.","Houd de voorkant van de zak in beeld, dichtbij genoeg om te lezen. Meerdere zakken tegelijk mag ook."],
+["Fill the picture with the front of the bag. Tap the picture to focus. Several bags at once is fine.","Enche a imagem com a frente do pacote. Toca na imagem para focar. Podem ser vários pacotes ao mesmo tempo.","Vul het beeld met de voorkant van de zak. Tik op het beeld om scherp te stellen. Meerdere zakken tegelijk mag."],["Other lens","Outra lente","Andere lens"],["Use the phone's own camera","Usar a câmara do telemóvel","Gebruik de camera van je telefoon"],
+["This phone focuses by itself here. Still blurry? Hold the bag a bit further away, or use the phone's own camera.","Aqui este telemóvel foca sozinho. Ainda desfocado? Afasta um pouco o pacote, ou usa a câmara do telemóvel.","Deze telefoon stelt hier zelf scherp. Nog wazig? Houd de zak iets verder weg, of gebruik de camera van je telefoon."],
 ["Allow the camera, so you can photograph your coffee here.","Autoriza a câmara, para poderes fotografar o teu café aqui.","Sta de camera toe, zodat je hier je koffie kunt fotograferen."],
 ["The camera stopped. Close this and tap Photo again.","A câmara parou. Fecha isto e toca outra vez em Foto.","De camera is gestopt. Sluit dit en tik opnieuw op Foto."],
 ["The camera is blocked. Allow it for Café Lab in the settings of your phone or browser, or choose a photo below.","A câmara está bloqueada. Autoriza-a para o Café Lab nas definições do telemóvel ou do navegador, ou escolhe uma foto em baixo.","De camera is geblokkeerd. Sta hem toe voor Café Lab in de instellingen van je telefoon of browser, of kies hieronder een foto."],
