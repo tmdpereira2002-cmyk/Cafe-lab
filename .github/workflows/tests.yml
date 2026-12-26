@@ -40,6 +40,7 @@ jobs:
           npm run test:find
           npm run test:read
           npm run test:find-ui
+          npm run test:update
       - name: Bag photos in the Safari engine (reading on the device)
         run: npm run test:find-ui
         env:
