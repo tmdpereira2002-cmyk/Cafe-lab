@@ -287,3 +287,68 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
   .whoBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .whoBtn{position:relative;padding:8px 10px}
 }
+
+/* Dial-in for every brewer (dialin.js) */
+.amts{display:flex;flex-direction:column;background:var(--sunk);border-radius:var(--r-m);padding:2px 12px}
+.amtRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.amtRow:first-child{border-top:0}
+.amtRow>div:first-child{min-width:0;font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.amtRow small{font-size:12px;line-height:1.35}
+.amtCtl{display:flex;align-items:center;gap:6px;flex:none}
+.amtCtl .tempBtn{width:44px;height:44px;background:var(--surface);flex:none}
+.amtT{min-width:84px;text-align:center;font-size:18px;line-height:1.2}
+.amtIn{position:relative;display:block;width:84px}
+.amtIn input{width:100%;text-align:center;font:500 20px var(--mono);padding:8px 20px 8px 6px;-moz-appearance:textfield;appearance:textfield}
+.amtIn input::-webkit-inner-spin-button,.amtIn input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.amtIn i{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-size:14px;pointer-events:none}
+.dialNote{margin:0;gap:4px}
+.packBox{display:flex;flex-direction:column;gap:8px}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.recTop .stepper{min-width:0}.recTop .stepper .tempBtn{flex:none}.recTop .stepper span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:400px){.recTop{gap:6px}.recTop svg.mpic{width:68px;height:68px}}
+.dialLog{display:flex;flex-direction:column;gap:8px}
+.dialLog .jList .jrow{grid-template-columns:minmax(0,1fr) 32px;padding-left:14px}
+.dialLog .jt .hint span+span::before{content:" · "}
+#rateBack{align-self:center;min-height:44px}
+@media(max-width:350px){.amtRow{flex-wrap:wrap}.amtCtl{margin-left:auto}}
+.planBox{display:flex;flex-direction:column;gap:10px}
+.planBox h3{margin:0}
+.planBox .pill{color:var(--crema)}
+#packHint.noGo,#grindFrom.noGo{color:var(--bitter);font-weight:600}
+#logAny{width:100%;margin-bottom:12px}
+.logPick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#amtKettle{margin:0 0 8px}
+@media(max-width:400px){.recTop .stepper{gap:4px}.recTop .stepper span{font-size:12px}.recTop svg.mpic{width:60px;height:60px}.amtRow{gap:4px}.amtRow>div:first-child{font-size:13px}.amtCtl{gap:2px}}
+/* taste and strength after a brew: five choices, each with a few words */
+#rate .rq{grid-template-columns:1fr}
+#rate .rbtn{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 12px;text-align:left}
+#rate .rbtn[aria-pressed="true"]{padding:7px 11px}
+#rate .rbtn .face{width:32px;height:32px;flex:none}
+#rate .rbtn span{display:flex;flex-direction:column}
+#rate .rbtn small{font-size:13px;font-weight:400;color:var(--muted)}
+.tasteHelp{background:var(--crema-soft);border-radius:var(--r-m);padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.tasteHelp p{margin:0}
+@media(min-width:600px){#rate .rq{grid-template-columns:repeat(5,1fr)}#rate .rbtn{flex-direction:column;justify-content:flex-start;text-align:center;padding:12px 6px}#rate .rbtn[aria-pressed="true"]{padding:11px 5px}}
+#grindFrom{margin:0}
+#pickGrinder{min-height:44px;margin-bottom:4px}
+#sGrind{padding:8px 6px}
+/* find-coffee.js */
+.fcBar{display:flex;gap:8px;margin-top:10px}.fcBar input{flex:1;min-width:0}.fcBar button{flex:none}
+#fcOut{display:flex;flex-direction:column;gap:12px}#fcOut:not(:empty){margin-top:14px}
+.fcCard{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+.fcCard a{color:var(--crema)}.fcCard .row{gap:8px;flex-wrap:wrap;margin-top:4px}.fcCard details{margin-top:4px}.fcCard .grid{margin-top:10px}
+.fcBusy{display:flex;align-items:center;gap:10px}.fcBusy::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--crema);animation:fcSpin 1s linear infinite}
+@keyframes fcSpin{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.fcBusy::before{animation-duration:4s}}
+.linkBtn[data-find][hidden]{display:inline-block!important}
+/* scale, tablespoon or teaspoon */
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg3::before{width:calc((100% - 16px)/3)}
+.seg3:has(>button:nth-child(3)[aria-pressed="true"])::before{transform:translateX(calc(200% + 8px))}
+.seg3 button{padding:10px 4px;line-height:1.2;font-size:14px}
+/* one cup next to another */
+.cmp{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.cmp thead td{width:31%}
+.cmp th,.cmp td{padding:8px 4px;text-align:center;border-top:1px solid var(--line);overflow-wrap:break-word;hyphens:auto;line-height:1.25}
+.cmp thead th,.cmp thead td{border-top:0;font-size:13px;color:var(--muted);font-weight:600}
+.cmp tbody th{text-align:left;font-weight:400;color:var(--muted);padding-left:0;font-size:13px}
+.cmp td.chg{font-weight:700;color:var(--crema)}
+.cmpSay{font-weight:600;margin:0}.cmpWrap,#cmpBox{display:flex;flex-direction:column;gap:8px}

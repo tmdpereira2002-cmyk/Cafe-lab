@@ -9,6 +9,7 @@ Café Lab is a public, offline-first PWA, and it is heading for the App Store. T
 - **New network hosts** (APIs, images, fonts) must be added to the CSP `<meta>` in `index.html` (and to `tests/e2e.mjs` if tests need them). Keep the app free of third-party scripts, trackers and analytics: the privacy notice and the App Store privacy answers depend on it.
 - **Service worker**: bump `VERSION` in `sw.js` on every release, and add new app files to `SHELL`.
 - **Sync** lives in `src/sync.js` and is built into `fb.js` with `npm run build`. Never edit `fb.js` by hand. Each account may only touch `users/<uid>`; there is no sharing between accounts.
+- **Coffee finder** (`find-coffee.js`, `functions/`): the Claude API key lives only in Google Secret Manager. Keep the sign-in check and both limits, treat every answer as untrusted (clean it on the server and with `scrub()`), never log photos, searches or people, and run `npm run test:find` and `npm run test:find-ui`.
 - **Firestore rules** (`firestore.rules`) are shared with Café Lab Business (same Firebase project, same file in both repos: keep them identical). Any rules change needs tests: `npm run test:rules`. Deploy with `firebase deploy --only firestore:rules` from the owner's machine.
 - Never commit secrets, personal data, real users' data or `.env` files. The Firebase web config in `config.js` is public by design.
 
