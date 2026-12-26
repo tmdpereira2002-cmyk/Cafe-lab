@@ -14,4 +14,4 @@ window.BICA_FIREBASE={
 window.BICA_FIREBASE_APP_KEY="AIzaSyBJU6BJFyN5-vM_8kELgEszTg8IWMeJe-I";
 if(location.protocol==="capacitor:"&&window.BICA_FIREBASE_APP_KEY)window.BICA_FIREBASE.apiKey=window.BICA_FIREBASE_APP_KEY;
 // "Find any coffee" online (functions/). Switch on only when the function and its key are set up: see README.
-window.CAFE_FIND={on:false,url:"https://europe-west1-cafe-lab-6fd23.cloudfunctions.net/findCoffee"};
+window.CAFE_FIND={on:true,url:"https://europe-west1-cafe-lab-6fd23.cloudfunctions.net/findCoffee"};
