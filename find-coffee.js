@@ -49,7 +49,7 @@ function typed(){stop();const q=box.value.trim();if(q.length<2){items=[];draw(""
 // ---------- Search online ----------
 const SAY={"day-limit":"That was your last online search for today. Tomorrow you can search again.","month-limit":"Online search has reached its limit for this month. Searching by name inside the app still works.",
   "bad-photo":"That photo can't be used. Try another one.",offline:"No internet: you can still search by name. Photos work again when you are online.",none:"No coffee found. Try a sharper photo of the front of the bag, or type the full name."};
-const problem=(m,btn="")=>draw(`<p role="alert">${m}</p><div class="row">${btn}<button type="button" class="linkBtn" data-fc="self">Describe it yourself</button></div>`);
+const problem=(m,btn="",code="")=>draw(`<p role="alert">${m}</p>${code?`<p class="hint"><span>Code:</span> <span class="num">${escH(code)}</span></p>`:""}<div class="row">${btn}<button type="button" class="linkBtn" data-fc="self">Describe it yourself</button></div>`);
 function stop(){if(busy){busy.abort();busy=null}}
 function consent(go){again=go;draw(`<div class="fcCard"><b>Before the first online search</b><p>Your photo or search text goes to Claude, an AI service made by Anthropic, to find the coffee. Your name and email are not sent. Photograph only the bag, not people.</p><p class="hint">AI can make mistakes, so check the result. For people aged 18 and over. <a href="privacy.html">Privacy</a></p><div class="row"><button type="button" data-fc="ok">Agree and search</button><button type="button" class="ghost" data-fc="no">Not now</button></div></div>`)}
 // only clean, known fields; anything unknown stays empty so the dial-in makes no change for it
@@ -57,13 +57,15 @@ function toItem(c){if(!isObj(c))return null;const s=(v,n)=>typeof v==="string"?v
   const b={ai:true,roaster:s(c.roaster,60),name:s(c.name,90),roast:ROASTS.includes(c.roast)?c.roast:"",robusta:typeof c.robusta==="number"&&c.robusta>=0&&c.robusta<=100?c.robusta:null,
     withRobusta:c.withRobusta===true,decaf:c.decaf===true,form,ground:form==="ground",notes:[s(c.origin,120),s(c.notes,200)].filter(Boolean).join(". "),source:safeUrl(c.source),sure:c.sure===true};
   if(b.ground&&hasKey(PACKS,c.grind))b.gsize=c.grind;return b.name||b.roaster?b:null}
-async function ask(what,wait){if(!online()){problem(SAY.offline);return}if(!setup.aiOk){consent(()=>ask(what,wait));return}
-  if(!who){problem("Online search needs a free account, so nobody can misuse it.",`<button type="button" data-fc="sign">Sign in</button>`);return}
+// internet, the one-time agreement and an account come first, so nobody takes a photo for nothing
+function allowed(go){if(!online()){problem(SAY.offline);return false}if(!setup.aiOk){consent(go);return false}
+  if(!who){problem("Online search needs a free account, so nobody can misuse it.",`<button type="button" data-fc="sign">Sign in</button>`);return false}return true}
+async function ask(what,wait){if(!allowed(()=>ask(what,wait)))return;
   stop();const me=busy=new AbortController(),t=setTimeout(()=>me.abort(),170000);
   draw(`<p class="fcBusy" role="status">${wait}</p><p class="hint">This can take up to a minute.</p><div class="row"><button type="button" class="ghost" data-fc="stop">Cancel</button></div>`);
   try{const body=await what();await ensureDB();const tok=await window.cafeSync.token();if(!tok)throw new Error("sign-in");
     const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${tok}`},body:JSON.stringify({data:{...body,lang:setup.lang||"en"}}),signal:me.signal,referrerPolicy:"no-referrer"});
-    const j=await r.json();if(isObj(j)&&isObj(j.error))throw new Error(j.error.message);
+    const j=await r.json();if(isObj(j)&&isObj(j.error)){const x=new Error(j.error.message),w=isObj(j.error.details)?j.error.details.why:"";x.why=typeof w==="string"&&/^[a-z0-9-]{1,30}$/.test(w)?w:`server-${r.status}`;throw x}
     const found=scrub(isObj(j)&&isObj(j.result)&&Array.isArray(j.result.coffees)?j.result.coffees.slice(0,6):[]);if(busy!==me)return;
     items=found.map(toItem).filter(Boolean);
     if(!items.length){problem(SAY.none);return}
@@ -71,14 +73,43 @@ async function ask(what,wait){if(!online()){problem(SAY.offline);return}if(!setu
   catch(e){if(busy!==me)return;const m=e&&e.message;
     if(m==="sign-in")problem("Online search needs a free account, so nobody can misuse it.",`<button type="button" data-fc="sign">Sign in</button>`);
     else if(m==="unverified")problem("Confirm your email first: tap the link we sent you, then try again.",`<button type="button" class="ghost" data-fc="mail">Send the link again</button>`);
-    else problem(hasKey(SAY,m)?SAY[m]:"Online search doesn't work right now. Try again later.")}
+    else if(hasKey(SAY,m))problem(SAY[m]);
+    else problem("Online search doesn't work right now. Try again later.","",e&&e.why||(me.signal.aborted?"too-slow":"no-connection"))}
   finally{clearTimeout(t);if(busy===me)busy=null}}
 // The photo is made smaller on the device. Drawing it again also removes hidden data, such as where it was taken.
+function jpeg(src,w,h){const f=Math.min(1,2000/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*f));c.height=Math.max(1,Math.round(h*f));
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.84).split(",")[1]}
 async function shrink(file){const url=URL.createObjectURL(file);
-  try{const img=new Image();img.src=url;await img.decode();const f=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");
-    c.width=Math.max(1,Math.round(img.naturalWidth*f));c.height=Math.max(1,Math.round(img.naturalHeight*f));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
-    return c.toDataURL("image/jpeg",.84).split(",")[1]}
+  try{const img=new Image();img.src=url;await img.decode();return jpeg(img,img.naturalWidth,img.naturalHeight)}
   catch{throw new Error("bad-photo")}finally{URL.revokeObjectURL(url)}}
+
+// ---------- Camera inside the app ----------
+// The picture stays on the device until the shutter is tapped. The camera stops as soon as this window closes or the app goes to the background.
+const cam=document.createElement("dialog");cam.id="camDlg";cam.setAttribute("aria-labelledby","camTitle");
+cam.innerHTML=`<div class="camTop"><h2 id="camTitle">Photo of your coffee</h2><button type="button" class="close" id="camClose" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="camView"><video id="camVideo" playsinline muted autoplay aria-label="Camera picture"></video><p id="camSay" role="status"></p></div>
+  <p class="hint">Hold the front of the bag in the picture, close enough to read. Several bags at once is fine.</p>
+  <button type="button" id="camShot" aria-label="Take the photo" disabled><span></span></button>
+  <button type="button" class="linkBtn" id="camFile">Choose a photo you already have</button>`;
+document.body.append(cam);
+const video=$("camVideo");let stream=null,opening=0;
+const camSay=t=>{$("camSay").textContent=t;$("camSay").hidden=!t};
+function camStop(){opening++;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$("camShot").disabled=true}
+const camClose=()=>{camStop();if(cam.open||cam.hasAttribute("open"))cam.close()};
+async function camera(){if(!allowed(camera))return;
+  const media=navigator.mediaDevices;if(!media||!media.getUserMedia){$("fcFile").click();return}
+  camStop();const me=opening;camSay("Allow the camera, so you can photograph your coffee here.");if(!cam.open)try{cam.showModal()}catch{cam.setAttribute("open","")}
+  try{const s=await media.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1440}}});
+    if(me!==opening){s.getTracks().forEach(t=>t.stop());return} // closed while the phone was still asking
+    stream=s;video.srcObject=s;s.getVideoTracks()[0].addEventListener("ended",()=>{if(stream===s){camStop();camSay("The camera stopped. Close this and tap Photo again.")}});
+    await video.play();if(me!==opening)return;camSay("");$("camShot").disabled=false;$("camShot").focus({preventScroll:true})}
+  catch(e){if(me!==opening)return;camStop();const n=e&&e.name;
+    camSay(n==="NotAllowedError"||n==="SecurityError"?"The camera is blocked. Allow it for Café Lab in the settings of your phone or browser, or choose a photo below.":n==="NotReadableError"?"Another app is using the camera. Close that app and try again, or choose a photo below.":"No camera found. Choose a photo below.")}}
+$("camShot").onclick=()=>{const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;let photo;try{photo=jpeg(video,w,h)}catch{photo=null}
+  camClose();if(!photo){problem(SAY["bad-photo"]);return}ask(async()=>({photo}),"Reading your photo…")};
+$("camFile").onclick=()=>{camClose();$("fcFile").click()};
+$("camClose").onclick=camClose;cam.addEventListener("close",camStop);cam.addEventListener("click",e=>{if(e.target===cam)camClose()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&(cam.open||stream))camClose()});addEventListener("pagehide",camStop);
 
 // ---------- Save ----------
 // what the person changed in the card wins
@@ -116,7 +147,7 @@ out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)
   if(a==="mail"){t.disabled=true;try{await window.cafeSync.sendConfirmation();toast("Link sent. Check your inbox.")}catch{t.disabled=false;toast("Not sent. Try again later.",0,1)}return}
   if(a==="self"){const p=$("addBag");p.hidden=false;p.open=true;if(box.value.trim())$("nbName").value=box.value.trim();goTo($("nbName"));$("nbName").focus({preventScroll:true})}});
 box.addEventListener("input",typed);
-$("fcPhoto").onclick=()=>{if(!online()){problem(SAY.offline);return}$("fcFile").click()};
+$("fcPhoto").onclick=camera;
 $("fcFile").addEventListener("change",()=>{const f=$("fcFile").files[0];$("fcFile").value="";if(f)ask(async()=>({photo:await shrink(f)}),"Reading your photo…")});
 // "Not in the list? Find your coffee" on a recipe page (dialin.js): come back to that brewer afterwards
 document.addEventListener("click",e=>{if(!e.target.closest("[data-find]"))return;back=sm;show("beans");box.focus({preventScroll:true});goTo($("findBox"))});
@@ -124,7 +155,14 @@ addEventListener("online",hint);addEventListener("offline",hint);
 hint();
 
 // ---------- Portuguese and Dutch ----------
-const TX=[["Find your coffee","Encontra o teu café","Vind je koffie"],["Not in the list? Find your coffee","Não está na lista? Encontra o teu café","Staat hij er niet bij? Vind je koffie"],["Name of the coffee","Nome do café","Naam van de koffie"],["Photo of the bag","Foto do pacote","Foto van de zak"],["Photo","Foto","Foto"],
+const TX=[["Photo of your coffee","Foto do teu café","Foto van je koffie"],["Camera picture","Imagem da câmara","Camerabeeld"],["Take the photo","Tirar a foto","Foto maken"],["Choose a photo you already have","Escolher uma foto que já tens","Een foto kiezen die je al hebt"],["Code:","Código:","Code:"],
+["Hold the front of the bag in the picture, close enough to read. Several bags at once is fine.","Põe a frente do pacote na imagem, perto o suficiente para se ler. Podem ser vários pacotes ao mesmo tempo.","Houd de voorkant van de zak in beeld, dichtbij genoeg om te lezen. Meerdere zakken tegelijk mag ook."],
+["Allow the camera, so you can photograph your coffee here.","Autoriza a câmara, para poderes fotografar o teu café aqui.","Sta de camera toe, zodat je hier je koffie kunt fotograferen."],
+["The camera stopped. Close this and tap Photo again.","A câmara parou. Fecha isto e toca outra vez em Foto.","De camera is gestopt. Sluit dit en tik opnieuw op Foto."],
+["The camera is blocked. Allow it for Café Lab in the settings of your phone or browser, or choose a photo below.","A câmara está bloqueada. Autoriza-a para o Café Lab nas definições do telemóvel ou do navegador, ou escolhe uma foto em baixo.","De camera is geblokkeerd. Sta hem toe voor Café Lab in de instellingen van je telefoon of browser, of kies hieronder een foto."],
+["Another app is using the camera. Close that app and try again, or choose a photo below.","Outra app está a usar a câmara. Fecha essa app e tenta de novo, ou escolhe uma foto em baixo.","Een andere app gebruikt de camera. Sluit die app en probeer het opnieuw, of kies hieronder een foto."],
+["No camera found. Choose a photo below.","Nenhuma câmara encontrada. Escolhe uma foto em baixo.","Geen camera gevonden. Kies hieronder een foto."],
+["Find your coffee","Encontra o teu café","Vind je koffie"],["Not in the list? Find your coffee","Não está na lista? Encontra o teu café","Staat hij er niet bij? Vind je koffie"],["Name of the coffee","Nome do café","Naam van de koffie"],["Photo of the bag","Foto do pacote","Foto van de zak"],["Photo","Foto","Foto"],
 ["Type the name on the bag. This works without internet.","Escreve o nome que está no pacote. Funciona sem internet.","Typ de naam die op de zak staat. Dit werkt zonder internet."],
 ["Type the name, or take a photo of one or more bags.","Escreve o nome ou tira uma foto a um ou mais pacotes.","Typ de naam of maak een foto van een of meer zakken."],
 ["No internet: you can still search by name. Photos work again when you are online.","Sem internet: podes procurar pelo nome. As fotos voltam a funcionar quando tiveres internet.","Geen internet: zoeken op naam werkt nog. Foto's werken weer als je online bent."],
@@ -140,5 +178,5 @@ const TX=[["Find your coffee","Encontra o teu café","Vind je koffie"],["Not in 
 ["Confirm your email first: tap the link we sent you, then try again.","Confirma primeiro o teu email: toca no link que te enviámos e tenta de novo.","Bevestig eerst je e-mailadres: tik op de link die we je stuurden en probeer het opnieuw."],["Send the link again","Enviar o link outra vez","Stuur de link opnieuw"],["Link sent. Check your inbox.","Link enviado. Vê o teu email.","Link verstuurd. Kijk in je inbox."],["Not sent. Try again later.","Não foi enviado. Tenta mais tarde.","Niet verstuurd. Probeer het later opnieuw."],["Online search doesn't work right now. Try again later.","A pesquisa na internet não está a funcionar agora. Tenta mais tarde.","Online zoeken werkt nu niet. Probeer het later opnieuw."],
 ["Saved with your past coffees.","Guardado nos cafés que já tiveste.","Bewaard bij je eerdere koffies."],["Saved with your coffees.","Guardado nos teus cafés.","Bewaard bij je koffies."],["How do you brew it?","Como o vais preparar?","Hoe zet je hem?"],["Bags added","Pacotes juntados","Zakken toegevoegd"],["Looking for your coffee…","A procurar o teu café…","Je koffie zoeken…"],["Reading your photo…","A ler a tua foto…","Je foto lezen…"]];
 for(const [en,pt,nl] of TX){if(!(en in PT))PT[en]=pt;if(!(en in NL))NL[en]=nl}
-trTree($("findBox"));
+trTree($("findBox"));trTree(cam);
 })();
