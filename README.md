@@ -16,6 +16,8 @@ Espresso dial-in and brew guide that works offline. Install it from your browser
 - Finds are saved as normal bags, so the dial-in uses their roast, robusta and grind. Unknown facts stay unknown.
 - Limits: signed in with a confirmed email, 15 online searches per person per day (`PER_DAY` in `functions/find.js`) and 500 a month for everyone together (`PER_MONTH` in `functions/index.js`). The function keeps answers to typed searches (`coffeeFinds`) and one counter (`coffeeUse/now`); `firestore.rules` gives no app access to either.
 - **Switching it on:** 1. Firebase project on the Blaze plan. 2. Claude API key saved as the secret `ANTHROPIC_API_KEY` in Secret Manager. 3. `cd functions && npm ci && cd .. && firebase deploy --only functions:coffee --project cafe-lab-6fd23`. 4. Set `on:true` in `config.js` and raise `VERSION` in `sw.js`. Switching it off again is `on:false`.
+- **Daily check:** `checkCoffee` makes the smallest possible Claude call at 07:00 and logs `coffee-check failed` with a reason (`claude-401`: key refused, `claude-credit`: no credit left). A search that fails logs `findCoffee` with the same reasons, and the app shows the reason as a small code.
+- **New key:** add it as a new version of the secret, then deploy `functions:coffee` again: a deploy fixes which version is used.
 - Tests without a key: `npm run test:find` (server logic) and `npm run test:find-ui` (in a browser).
 
 ## iPhone app

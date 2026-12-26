@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-const { find, count, readRequest, cleanCoffees, PER_DAY } = createRequire(import.meta.url)("../functions/find.js");
+const { find, check, count, readRequest, cleanCoffees, PER_DAY } = createRequire(import.meta.url)("../functions/find.js");
 
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400)]).toString("base64");
 const COFFEE = { roaster: "Example Roasters", name: "Morning", roast: "light", robusta: 0, hasRobusta: "no", decaf: "no", form: "whole", grind: "unknown", origin: "Ethiopia", notes: "Peach", source: "https://example.com/morning", sure: true };
@@ -62,4 +62,9 @@ test("a paused search goes on; a refusal finds nothing; a cut-off answer is an e
   assert.equal(w.calls[1].messages.at(-1).role, "assistant");
   assert.deepEqual(await find(world({ stop_reason: "refusal", content: [] }).deps, ana, { q: "xx" }), { coffees: [] });
   await assert.rejects(find(world(reply([COFFEE], "max_tokens")).deps, ana, { q: "xx" }), code("no-answer"));
+});
+test("the daily check is one tiny call without web search, and passes a failure on", async () => {
+  const calls = []; await check({ messages: { create: async x => { calls.push(x); return {}; } } }, "m");
+  assert.equal(calls.length, 1); assert.ok(calls[0].max_tokens <= 16); assert.equal(calls[0].tools, undefined);
+  await assert.rejects(check({ messages: { create: async () => { throw Object.assign(new Error("no"), { status: 401 }); } } }, "m"));
 });
