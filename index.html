@@ -561,9 +561,10 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
       </div>
     </div>
     <div class="cards" id="tasteCards"></div>
-    <details class="panel fold"><summary><h2>Troubleshoot by symptom</h2></summary><p class="hint">What did you see or taste? Causes are listed most likely first.</p><div id="trouble" class="trouble"></div></details>
-    <div class="panel"><h3>Practice: taste two shots</h3>
-      <p>Pull one shot stopped at 1:1.5 and one run to 1:3 with the same grind. Sip them side by side. The short one teaches you sour; the long one teaches you bitter and dry. Your own recipe sits somewhere between them.</p>
+    <details class="panel fold"><summary><h2>Troubleshoot by symptom</h2></summary><p class="hint">Choose your brewer. Causes are listed most likely first.</p><div id="troubleK"></div><div id="trouble" class="trouble"></div></details>
+    <div class="panel"><h3>Practice: taste two cups</h3>
+      <ul><li>Espresso: pull one shot stopped at 1:1.5 and one run to 1:3 with the same grind.</li><li>Any other brewer: make one cup with a much coarser grind and one with a much finer grind, and keep the rest the same.</li></ul>
+      <p>Sip them side by side. The short or coarse one teaches you sour; the long or fine one teaches you bitter and dry. Your own recipe sits somewhere between them.</p>
     </div>
   </section>
 
@@ -575,7 +576,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
       <div class="panel fixIt"><h2>Something off with your coffee?</h2><p class="hint">Tap what you taste. You get the cause and the fix.</p><div class="rq" id="fixIt"></div></div>
       <details class="panel fold" id="pathPanel"><summary><h2>Learning path</h2><span class="num hint" id="pathCount"></span></summary>
         <div class="pbar"><i id="pathBar"></i></div>
-        <p class="hint">Seven steps from your first weighed shot to steamed milk. Steps tick themselves as you log shots, or tick them yourself.</p>
+        <p class="hint">Seven steps from your first weighed cup to silky milk, with any brewer. Steps tick themselves as you log your coffee, or tick them yourself.</p>
         <ol class="path" id="path"></ol></details>
       <div class="topics" id="learnTopics"></div>
     </div>
@@ -585,6 +586,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
   <!-- DRINKS -->
   <section id="tab-drinks" data-tab hidden>
     <p class="hint">What's in each cup and how to make it. Tap a drink for the recipe.</p>
+    <div class="kchips" id="drinkKinds" role="group" aria-label="Show"></div>
     <div class="cards" id="drinkCards"></div>
   </section>
 
@@ -608,7 +610,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
   </section>
   <!-- CALCULATORS -->
   <section id="tab-tools" data-tab hidden>
-    <div class="panel" id="toolRatio"><h2>Ratio</h2><p class="hint">How much to stop at, or how much water to pour.</p><div class="grid"><label class="field"><span>Coffee (g)</span><input id="tcDose" type="number" inputmode="decimal" value="18" class="num"></label><label class="field"><span>Ratio 1:</span><input id="tcRatio" type="number" inputmode="decimal" step="0.1" value="2" class="num"></label></div><p id="tcOut" class="tcOut"></p></div>
+    <div class="panel" id="toolRatio"><h2>Ratio</h2><p class="hint">How much to stop at, or how much water to pour.</p><label class="field"><span>Brewer</span><select id="tcBrewer" data-picker></select></label><div class="grid"><label class="field"><span>Coffee (g)</span><input id="tcDose" type="number" inputmode="decimal" value="18" class="num"></label><label class="field"><span>Ratio 1:</span><input id="tcRatio" type="number" inputmode="decimal" step="0.1" value="2" class="num"></label></div><p id="tcOut" class="tcOut"></p></div>
     <div class="panel" id="toolCost"><h2>Cost per cup</h2><div class="grid"><label class="field"><span>Bag price</span><input id="tcPrice" type="number" inputmode="decimal" step="0.01" value="12" class="num"></label><label class="field"><span>Bag size (g)</span><input id="tcBag" type="number" inputmode="decimal" value="1000" class="num"></label><label class="field"><span>Dose per cup (g)</span><input id="tcCupDose" type="number" inputmode="decimal" step="0.1" value="9" class="num"></label><label class="field"><span>Cups a day</span><input id="tcCups" type="number" inputmode="decimal" value="2" class="num"></label></div><p id="tcCost" class="tcOut"></p></div>
     <div class="panel" id="toolCaf"><h2>Caffeine (rough)</h2><div class="grid"><label class="field"><span>Dose (g)</span><input id="tcCafDose" type="number" inputmode="decimal" value="9" class="num"></label><label class="field"><span>Robusta %</span><input id="tcRob" type="number" inputmode="decimal" value="0" class="num"></label></div><p id="tcCaf" class="tcOut"></p></div>
     <div class="panel" id="toolEy"><div id="eyTool"></div></div>
@@ -679,7 +681,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <dialog id="sheet" aria-labelledby="sheetTitle"><div style="position:relative"><div class="sheetArt" id="sheetArt"></div><button class="close" type="button" id="closeSheet" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheetBody" id="sheetBody"></div></dialog>
 <dialog id="setupDlg" aria-labelledby="setupTitle"><form class="sheetBody" id="setupForm" method="dialog" novalidate>
   <div class="row spread" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><h2 id="setupTitle" style="flex:1;min-width:0;margin:0">Your setup</h2><button class="close" style="position:static" type="button" id="closeSetup" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="hint">Pick your gear. The grind dial, advice, temperature and pre-infusion controls change to match what it can do.</p>
+  <p class="hint">Pick your gear. The grind settings, tips and recipes change to match what you have.</p>
   <label class="field"><span>Grinder</span><select id="suGrinder" data-picker data-picker-add></select></label>
   <p class="hint" id="suGrinderHow"></p><p class="hint mineNote" id="suMineG" hidden></p>
   <div class="eqShow" id="suGrinderArt"></div>
@@ -700,9 +702,9 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
     <label class="row" style="gap:8px"><input type="checkbox" id="cmPre" style="width:22px;height:22px">Has pre-infusion</label>
     <label class="row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" id="cmPress" style="width:22px;height:22px;flex:none"><span>Uses a pressurized (dual-wall) basket</span></label>
   </div>
-  <div class="row" id="suFeatures"></div>
+  <div class="row" id="suFeatures"></div><p class="hint" id="suNoMachine" hidden>Your brewers are on the Brew page: moka pot, pour-over, French press, AeroPress and more. No machine needed.</p>
   <div class="grid"><label class="field"><span>Temperature</span><select id="suUnits"><option value="C">°C</option><option value="F">°F</option></select></label><label class="field"><span>Language</span><select id="suLang"><option value="en">English</option><option value="pt">Português</option><option value="nl">Nederlands</option></select></label></div>
-  <div class="grid"><label class="field"><span>Your usual drink</span><select id="suDrink"></select></label><label class="field"><span>Usual dose (g)</span><input id="suDose" type="number" inputmode="decimal" step="0.1" class="num"></label></div>
+  <div class="grid"><label class="field"><span>What do you usually make?</span><select id="suDrink"></select></label><label class="field"><span>Usual dose (g)</span><input id="suDose" type="number" inputmode="decimal" step="0.1" class="num"></label></div>
   <button type="submit">Save setup</button>
   <p class="hint">Run a café or train baristas? <a href="https://tmdpereira2002-cmyk.github.io/cafe-lab-business/" target="_blank" rel="noopener">Open Café Lab Business</a>, the separate app for cafés: boss and trainee menus, cost calculators and a commercial machine guide.</p>
   <button type="button" class="linkBtn" id="replayTour">Show the tour again</button>
@@ -750,6 +752,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <script src="dialin.js"></script>
 <script src="grind.js"></script>
 <script src="cups.js"></script>
+<script src="brewers.js"></script>
 <script src="app.js"></script>
 <script src="find-coffee.js"></script>
 <script src="effects.js"></script>

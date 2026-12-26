@@ -16,6 +16,7 @@ Café Lab is a public, offline-first PWA, and it is heading for the App Store. T
 ## Tests (Node 24+, Java for the emulators, `npm i -g firebase-tools`)
 - `npm run test:rules`: Firestore rules tests in the emulator.
 - `npm run e2e`: two simulated devices against the Auth + Firestore emulators: accounts, sync, hostile data, deletion, CSP.
+- `npm run test:brewers`: every screen for every brewer. New features must work for all brewers in `METHODS` and all drinks, never espresso only (`brewers.js`).
 
 ## Legal and content
 - Pages: `privacy.html`, `terms.html`, `contact.html`, `licenses.html`. If the app starts collecting new data, using a new service or showing other people's content, update `privacy.html` (and the App Store privacy answers) in the same change.
