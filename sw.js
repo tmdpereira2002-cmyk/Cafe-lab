@@ -1,7 +1,7 @@
 // Café Lab service worker: keeps the app on the phone so it opens without internet.
 // Pages: network first (so fixes arrive straight away), falling back to the saved copy when offline or slow.
 // Other files: saved copy first, refreshed in the background.
-const VERSION = "azul-26";
+const VERSION = "azul-27";
 const CACHE="bica-"+VERSION;
 // The photo reader (13 MB) is fetched only when it is wanted (read-bag.js) and stays when the app is updated. New files in reader/ need a new number here and there.
 const READER="bica-reader-1";
