@@ -352,6 +352,10 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .cmp tbody th{text-align:left;font-weight:400;color:var(--muted);padding-left:0;font-size:13px}
 .cmp td.chg{font-weight:700;color:var(--crema)}
 .cmpSay{font-weight:600;margin:0}.cmpWrap,#cmpBox{display:flex;flex-direction:column;gap:8px}
+/* the coffee chart */
+#chart{max-width:none}#chart g[data-j]{cursor:pointer}#chart .chTap{animation:none}#chart.chEmpty{opacity:.55}
+#chart text.chSweet{font:700 22px var(--display);fill:var(--good)}
+#chNone:not([hidden]){display:flex;flex-direction:column;gap:8px;align-items:flex-start}#chNone p{margin:0}
 /* every brewer: fixes, drinks and bags */
 .fixBox{display:flex;flex-direction:column;gap:6px;background:var(--crema-soft);border-radius:var(--r-m);padding:14px;min-width:0}
 .fixBox .kchips,.bagBrews .kchips{min-width:0;max-width:100%}

@@ -36,7 +36,7 @@ async function open({ lang = "en", setup = {}, bean = {}, shots = SHOTS } = {}) 
 }
 for (const usual of ["constructor", "__proto__", 7, { x: 1 }, `"><img src=x onerror="window.__pwned=1">`]) { // damaged or hostile saved data
   const X = `"><img src=x onerror="window.__pwned=1">`, { page: p, done } = await open({ setup: { usual }, bean: { name: X }, shots: [...SHOTS, shot(5, "constructor"), shot(6, X, { grind: X }), shot(7, "v60", { grind: X, dose: X })] });
-  for (const k of ["brew", "drinks", "tools", "beans", "journal", "learn", "taste", "you"]) await p.evaluate(k => { show(k); document.querySelectorAll("details").forEach(d => { d.open = true; }); }, k);
+  for (const k of ["brew", "drinks", "tools", "beans", "journal", "hist", "learn", "taste", "you"]) await p.evaluate(k => { show(k); document.querySelectorAll("details").forEach(d => { d.open = true; }); }, k);
   await p.evaluate(() => openSetup()); await p.waitForTimeout(150);
   assert.equal(await p.evaluate(() => window.__pwned || document.querySelectorAll('img[src="x"]').length), 0, "saved text never runs"); await done();
 }
