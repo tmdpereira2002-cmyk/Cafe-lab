@@ -190,7 +190,7 @@ $("fcPhoto").onclick=camera;
 $("fcFile").addEventListener("change",()=>{const f=$("fcFile").files[0];$("fcFile").value="";if(!f)return;stop();items=[];draw(`<p class="fcBusy" role="status">Reading your photo…</p>`);shrink(f).then(gotPhoto,()=>problem(SAY["bad-photo"]))});
 // "Not in the list? Find your coffee" on a recipe page (dialin.js): come back to that brewer afterwards
 document.addEventListener("click",e=>{if(!e.target.closest("[data-find]"))return;back=sm;show("beans");box.focus({preventScroll:true});goTo($("findBox"))});
-$("nbPhoto").onclick=()=>{goTo($("findBox"));camera()};
+$("nbPhoto").onclick=()=>{$("findBox").scrollIntoView({behavior:"instant"});camera()}; // at once: the camera window keeps the page where it is
 // The reader is 13 MB. On Wi-Fi it comes by itself when someone looks at their coffees; otherwise after a tap, or with the first photo.
 const link=navigator.connection,free=()=>!!link&&!link.saveData&&(link.type==="wifi"||link.type==="ethernet");
 let asked=false;function autoGet(){if(has||asked||!online()||!free())return;asked=true;BagReader.get().then(checkReader,()=>{asked=false})}

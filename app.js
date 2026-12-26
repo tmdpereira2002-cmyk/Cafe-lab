@@ -2474,9 +2474,9 @@ const SHARE_ICO=`<svg class="ico" viewBox="0 0 24 24"><path d="M12 14.6V3.2M7.8 
 // ---------- Keep the page still behind open sheets ----------
 let lockY=0;
 function lockPage(){if(document.documentElement.classList.contains("locked"))return;lockY=scrollY;document.documentElement.classList.add("locked");Object.assign(document.body.style,{position:"fixed",top:-lockY+"px",left:"0",right:"0"})}
-function unlockPage(){if(document.querySelector("dialog[open]"))return;document.documentElement.classList.remove("locked");Object.assign(document.body.style,{position:"",top:"",left:"",right:""});scrollTo({top:lockY,behavior:"instant"})}
+function unlockPage(){if(!document.documentElement.classList.contains("locked")||document.querySelector("dialog[open]"))return;document.documentElement.classList.remove("locked");Object.assign(document.body.style,{position:"",top:"",left:"",right:""});scrollTo({top:lockY,behavior:"instant"})}
 if(typeof HTMLDialogElement==="function"&&HTMLDialogElement.prototype.showModal){const _show=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){lockPage();try{return _show.call(this)}catch(e){unlockPage();throw e}}}
-document.querySelectorAll("dialog").forEach(d=>d.addEventListener("close",()=>setTimeout(unlockPage,0)));
+document.addEventListener("close",()=>setTimeout(unlockPage,0),true); // on the page, not per window: windows made later (the camera) must free the page too
 
 // ---------- Nav ----------
 function stagger(el){el.classList.remove("enter");void el.offsetWidth;[...el.children].forEach((c,i)=>c.style&&c.style.setProperty&&c.style.setProperty("--i",i));el.classList.add("enter")}
