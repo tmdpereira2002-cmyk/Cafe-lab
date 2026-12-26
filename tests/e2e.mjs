@@ -206,6 +206,7 @@ try {
   await C.page.waitForTimeout(1500);
   assert.equal(await C.page.evaluate(() => localStorage.getItem("who")), null);
   await C.page.evaluate(() => show("you")); await C.page.click("#whoBtn");
+  await C.page.waitForFunction(() => document.getElementById("whoBody").textContent.trim(), null, { timeout: 15000 }); // drawn once the account code has loaded
   assert.match(await C.page.textContent("#whoBody"), /Signing in with just a name has ended/);
   console.log("✔ old name-only devices see the move notice");
 
