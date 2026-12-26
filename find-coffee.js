@@ -17,10 +17,27 @@ const SKIP=new Set(["coffee","cafe","koffie","caffe","the","de","of"]);
 function near(a,b){if(a.length<5||Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
   const r=(x,y)=>a.slice(i+x)===b.slice(i+y);return r(1,1)||r(1,0)||r(0,1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&r(2,2))}
 function local(q){const all=flat(q).split(" ").filter(Boolean),ws=all.filter(w=>!SKIP.has(w)),need=ws.length?ws:all;if(!need.length||flat(q).length<2)return [];
-  const seen=new Set(),mine=beans.filter(b=>b.id!=="mybeans");
-  return [...mine,...GROUND,...LIBRARY].filter(b=>!seen.has(b.id)&&seen.add(b.id)).map(b=>{const hay=flat(`${b.roaster||""} ${b.name}`),hw=hay.split(" ");
+  return known().map(b=>{const hay=flat(`${b.roaster||""} ${b.name}`),hw=hay.split(" ");
     let s=0;for(const w of need)s+=hw.includes(w)?3:hw.some(h=>h.startsWith(w))?2:hay.includes(w)?1.5:hw.some(h=>near(w,h))?1:-9;return {b,s:s-hw.length*.02}})
     .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.b)}
+
+// ---------- The shared coffee list ----------
+// Coffees that someone found online and kept (functions/find.js): facts from a source page, never who found them. A copy
+// stays on the device, so it works without internet and makes most online searches unnecessary.
+let pool={got:0,at:0,list:{}};
+const idOk=k=>/^[0-9a-f]{24}$/.test(k),timeOk=n=>Number.isSafeInteger(n)&&n>0;
+function poolIn(xs){for(const x of Array.isArray(xs)?xs:[]){if(!isObj(x)||typeof x.id!=="string"||!idOk(x.id))continue;
+  const b=x.gone===true?null:toItem(x);if(b&&b.source&&b.roaster&&b.name){b.id="s"+x.id;b.sure=b.shared=true;delete b.share;pool.list[x.id]={raw:x,b}}else delete pool.list[x.id]}}
+function poolLoad(){try{const p=scrub(JSON.parse(localStorage.getItem("fcShared")||"{}"));if(isObj(p)&&Array.isArray(p.list)){pool={got:timeOk(p.got)?p.got:0,at:timeOk(p.at)?p.at:0,list:{}};poolIn(p.list)}}catch{/* damaged: it comes back by itself */}}
+let asking=false;
+async function poolGet(){if(asking||!canAsk()||!online()||Math.abs(Date.now()-pool.got)<864e5)return;asking=true;
+  try{const j=await post({list:pool.at},null,AbortSignal.timeout?AbortSignal.timeout(20000):undefined),x=scrub(j.result);if(!isObj(x)||!Array.isArray(x.coffees)||!timeOk(x.at))return;poolIn(x.coffees);pool.at=x.at;pool.got=Date.now();
+    localStorage.setItem("fcShared",JSON.stringify({got:pool.got,at:pool.at,list:Object.values(pool.list).map(e=>e.raw)}))}
+  catch{/* next time */}finally{asking=false}}
+// everything this device can recognise by itself: your own coffees first, then the app's, then the shared list
+function known(){const ids=new Set(),names=new Set(),key=b=>`${flat(title(b))}|${!!b.ground}`;
+  const app=[...beans.filter(b=>b.id!=="mybeans"),...GROUND,...LIBRARY].filter(b=>!ids.has(b.id)&&ids.add(b.id)&&names.add(key(b)));
+  return [...app,...Object.values(pool.list).filter(e=>!names.has(key(e.b))).map(e=>({...e.b}))]}
 
 // ---------- Cards ----------
 const title=b=>`${b.roaster||""} ${b.name}`.trim();
@@ -47,7 +64,7 @@ const card=(b,i)=>`<div class="fcCard" data-i="${i}"><b>${escH(title(b))}</b><sp
   <div class="row"><button type="button" data-fc="have">I have this</button><button type="button" class="ghost" data-fc="past">I had it before</button></div></div>`;
 const more=q=>`<div class="row">${canAsk()&&online()&&q?`<button type="button" class="ghost" data-fc="web">Search online</button>`:""}<button type="button" class="linkBtn" data-fc="self">Describe it yourself</button></div>`;
 function draw(html){out.innerHTML=html}
-let has=false; // the photo reader is on this device
+const link=navigator.connection;let has=false; // the photo reader is on this device
 function hint(){$("fcHint").textContent=online()?"Type the name, or take a photo of the front of the bag.":has?"No internet: type the name, or take a photo. Your phone reads the bag itself.":"No internet: you can still search by name. Reading photos needs internet the first time.";
   $("fcGet").hidden=has||!online()}
 const checkReader=()=>BagReader.have().then(x=>{has=x;hint()});
@@ -63,32 +80,45 @@ function stop(){if(busy){busy.abort();busy=null}}
 function consent(go,photo=false){again=go;draw(`<div class="fcCard"><b>Before the first online search</b><p>Your photo or search text goes to Claude, an AI service made by Anthropic, to find the coffee. Your name and email are not sent. Photograph only the bag, not people.</p><p class="hint">AI can make mistakes, so check the result. For people aged 18 and over. <a href="privacy.html">Privacy</a></p><div class="row"><button type="button" data-fc="ok">Agree and search</button>${photo?`<button type="button" class="ghost" data-fc="here">No, read it on this device</button>`:`<button type="button" class="ghost" data-fc="no">Not now</button>`}</div></div>`)}
 // ---------- Read the photo on this device ----------
 // note: why the online search did not do it
-async function readHere(note="",code=""){stop();const me=busy=new AbortController(),mine=()=>busy===me;
+// first: before an online search. Only a coffee the app surely knows is shown; otherwise the search goes on online.
+let seen={photo:"",lines:null}; // one photo is read only once
+const exact=x=>x.same.length>0&&x.same.every(c=>(x.bag.form===null||!!c.ground===(x.bag.form==="ground"))&&!!c.decaf===x.bag.decaf);
+async function readHere(note="",code="",first=false){stop();const me=busy=new AbortController(),mine=()=>busy===me;
   const why=note?`<p role="status">${note}</p>${code?`<p class="hint"><span>Code:</span> <span class="num">${escH(code)}</span></p>`:""}`:"";
   const wait=t=>draw(`${why}<p class="fcBusy" role="status">${t}</p><div class="row"><button type="button" class="ghost" data-fc="stop">Cancel</button></div>`);
-  const fail=t=>draw(`${why}<p role="alert">${t}</p><div class="row"><button type="button" data-fc="shoot">Take another photo</button><button type="button" class="linkBtn" data-fc="self">Describe it yourself</button></div>`);
+  const slow=first?setTimeout(()=>{if(mine())sendPhoto()},20000):0;
+  const fail=t=>first?sendPhoto():draw(`${why}<p role="alert">${t}</p><div class="row"><button type="button" data-fc="shoot">Take another photo</button><button type="button" class="linkBtn" data-fc="self">Describe it yourself</button></div>`);
   try{if(!has){if(!online()){fail(SAY.first);return}wait("Getting the photo reader (13 MB, only once)…");try{await BagReader.get()}catch{if(mine())fail(SAY.first);return}has=true;hint();if(!mine())return}
     wait("Reading the words on the bag on this device…");
-    const bytes=Uint8Array.from(atob(shot),c=>c.charCodeAt(0)),r=await BagReader.read(bytes.buffer);if(!mine())return;
-    const lines=scrub(r.lines),known=[...GROUND.map(b=>({...b,ground:true})),...LIBRARY],bags=BagReader.understand(lines,known);
-    items=[];let html="";for(const x of bags){const from=items.length;items.push(...x.same.map(c=>GROUND.find(g=>g.id===c.id)||LIBRARY.find(l=>l.id===c.id)));
+    const photo=shot;if(seen.photo!==photo||!seen.lines){const bytes=Uint8Array.from(atob(photo),c=>c.charCodeAt(0)),r=await BagReader.read(bytes.buffer);if(!mine())return;seen={photo,lines:scrub(r.lines)}}
+    const bags=BagReader.understand(seen.lines,known());
+    if(first){if(!bags.length||!bags.every(exact)){sendPhoto();return}
+      items=bags.flatMap(x=>x.same);draw(`<p class="hint">Your phone knows this one, so no online search was needed.</p>${items.map(card).join("")}<div class="row"><button type="button" class="ghost" data-fc="more">Not this one? Search online</button><button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`);return}
+    items=[];let html="";for(const x of bags){const from=items.length;items.push(...x.same);
       if(items.length>from)html+=`<p class="hint">This looks like one the app already knows:</p>`+items.slice(from).map((b,i)=>card(b,from+i)).join("")+`<p class="hint">Is it a different one? This is what I read:</p>`;
       const b={...x.bag,ai:true,sure:true,source:"",ground:x.bag.form==="ground",how:x.how,words:x.words};if(!b.gsize)delete b.gsize;if(b.ground)b.how.form="read";items.push(b);html+=card(b,items.length-1)}
     if(!items.length){fail(SAY.blank);return}
     draw(`${why}<p class="hint">Read from your photo, on this device. The photo was not sent anywhere for this.</p>${html}<div class="row">${canAsk()&&online()&&!note?`<button type="button" class="ghost" data-fc="more">Look it up online too</button>`:""}<button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`)}
   catch(e){if(mine())fail(e&&e.message==="reader-start"?SAY.old:SAY.blank)}
-  finally{if(busy===me)busy=null}}
-// A new photo: online if that can work right away, otherwise on this device. Nothing is sent before the person agrees.
-function gotPhoto(photo){shot=photo;if(!canAsk()||!online()||!who){readHere();return}
-  if(!setup.aiOk){consent(sendPhoto,true);return}sendPhoto()}
+  finally{clearTimeout(slow);if(busy===me)busy=null}}
+// A new photo: this device looks first, because a coffee it knows needs no paid search. Then online if that can work right
+// away, otherwise on this device only. Nothing is sent before the person agrees.
+function gotPhoto(photo){shot=photo;if(!canAsk()||!online()||!who||has){readHere("","",canAsk()&&online()&&!!who);return}
+  sendPhoto();if(!(link&&(link.saveData||link.type==="cellular")))BagReader.get().then(checkReader,()=>{})} // so the next photo can be read here
 const sendPhoto=()=>ask(async()=>({photo:shot}),"Reading your photo…",true);
 
 // ---------- What comes back ----------
+const told=b=>JSON.stringify([b.roaster,b.name,b.roast,b.robusta,b.form,b.gsize||""]);
+// kept as it was found: the facts may join the shared list. Corrected by hand: they stay on this device.
+async function share(b){if(!b.share||told(b)!==b.was||!canAsk()||!online())return;const id=b.share;b.share="";
+  try{await ensureDB();const tok=await window.cafeSync.token();if(tok)await post({keep:id},tok)}catch{/* an extra, never in the way */}}
+async function post(data,tok,signal){const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"application/json",...(tok?{Authorization:`Bearer ${tok}`}:{})},body:JSON.stringify({data}),signal,referrerPolicy:"no-referrer"}),j=await r.json();
+  if(!isObj(j))throw new Error("no-answer");if(isObj(j.error)){const x=new Error(j.error.message),w=isObj(j.error.details)?j.error.details.why:"";x.why=typeof w==="string"&&/^[a-z0-9-]{1,30}$/.test(w)?w:`server-${r.status}`;throw x}return j}
 // only clean, known fields; anything unknown stays empty so the dial-in makes no change for it
 function toItem(c){if(!isObj(c))return null;const s=(v,n)=>typeof v==="string"?v.slice(0,n):"",form=c.form==="whole"||c.form==="ground"?c.form:null;
   const b={ai:true,roaster:s(c.roaster,60),name:s(c.name,90),roast:ROASTS.includes(c.roast)?c.roast:"",robusta:typeof c.robusta==="number"&&c.robusta>=0&&c.robusta<=100?c.robusta:null,
     withRobusta:c.withRobusta===true,decaf:c.decaf===true,form,ground:form==="ground",notes:[s(c.origin,120),s(c.notes,200)].filter(Boolean).join(". "),source:safeUrl(c.source),sure:c.sure===true};
-  if(b.ground&&hasKey(PACKS,c.grind))b.gsize=c.grind;return b.name||b.roaster?b:null}
+  if(typeof c.share==="string"&&idOk(c.share))b.share=c.share;if(b.ground&&hasKey(PACKS,c.grind))b.gsize=c.grind;b.was=told(b);return b.name||b.roaster?b:null}
 // internet, the one-time agreement and an account come first, so nobody takes a photo for nothing
 function allowed(go,photo=false){if(!online()){problem(SAY.offline);return false}if(!setup.aiOk){consent(go,photo);return false}
   if(!who){problem("Online search needs a free account, so nobody can misuse it.",`<button type="button" data-fc="sign">Sign in</button>`);return false}return true}
@@ -96,12 +126,11 @@ async function ask(what,wait,photo=false){if(!allowed(()=>ask(what,wait,photo),p
   stop();const me=busy=new AbortController(),t=setTimeout(()=>me.abort(),170000);
   draw(`<p class="fcBusy" role="status">${wait}</p><p class="hint">This can take up to a minute.</p><div class="row">${photo?`<button type="button" class="ghost" data-fc="here">Read it on this device instead</button>`:""}<button type="button" class="ghost" data-fc="stop">Cancel</button></div>`);
   try{const body=await what();await ensureDB();const tok=await window.cafeSync.token();if(!tok)throw new Error("sign-in");
-    const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${tok}`},body:JSON.stringify({data:{...body,lang:setup.lang||"en"}}),signal:me.signal,referrerPolicy:"no-referrer"});
-    const j=await r.json();if(isObj(j)&&isObj(j.error)){const x=new Error(j.error.message),w=isObj(j.error.details)?j.error.details.why:"";x.why=typeof w==="string"&&/^[a-z0-9-]{1,30}$/.test(w)?w:`server-${r.status}`;throw x}
-    const found=scrub(isObj(j)&&isObj(j.result)&&Array.isArray(j.result.coffees)?j.result.coffees.slice(0,6):[]);if(busy!==me)return;
+    const j=await post({...body,lang:setup.lang||"en"},tok,me.signal);
+    const found=scrub(isObj(j.result)&&Array.isArray(j.result.coffees)?j.result.coffees.slice(0,6):[]);if(busy!==me)return;
     items=found.map(toItem).filter(Boolean);
     if(!items.length){if(photo)readHere("The online search didn't find this coffee.");else problem(SAY.none);return}
-    draw(`<p class="hint">Found with AI. Check it against your bag.</p>`+items.map(card).join("")+(items.length>1?`<button type="button" class="ghost" data-fc="all">Add them all to my coffees</button>`:""))}
+    draw(`<p class="hint">Found with AI. Check it against your bag.</p>${items.some(b=>b.share)?`<p class="hint">If you keep it, these facts help the next person too. Never your photo or who you are.</p>`:""}`+items.map(card).join("")+(items.length>1?`<button type="button" class="ghost" data-fc="all">Add them all to my coffees</button>`:""))}
   catch(e){if(busy!==me)return;const m=e&&e.message;
     if(m==="sign-in")problem("Online search needs a free account, so nobody can misuse it.",`<button type="button" data-fc="sign">Sign in</button>`);
     else if(m==="unverified")problem("Confirm your email first: tap the link we sent you, then try again.",`<button type="button" class="ghost" data-fc="mail">Send the link again</button>`);
@@ -170,11 +199,11 @@ const brewers=id=>`<b>How do you brew it?</b><div class="packs">${Object.entries
 
 out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const el=t.closest("[data-i]"),b=el&&items[+el.dataset.i],a=t.dataset.fc;
   if(t.dataset.brew){brewWith(t.dataset.brew,t.dataset.bag);return}
-  if(a==="have"||a==="past"){readCard(el,b);if(!title(b))b.name=freeName();const id=keep(b,a==="past");
+  if(a==="have"||a==="past"){readCard(el,b);if(!title(b))b.name=freeName();const id=keep(b,a==="past");share(b);
     if(a==="past"){el.innerHTML=`<b>${escH(title(b))}</b><span class="hint">Saved with your past coffees.</span>`;toast("Bag added");return}
     if(back){brewWith(back,id);return}
     el.innerHTML=`<b>${escH(title(b))}</b><span class="hint">Saved with your coffees.</span>${brewers(id)}`;toast("Bag added");return}
-  if(a==="all"){out.querySelectorAll("[data-i]").forEach(c=>{const x=items[+c.dataset.i];if(!c.querySelector("[data-fc]"))return;readCard(c,x);if(title(x)){keep(x,false);c.innerHTML=`<b>${escH(title(x))}</b><span class="hint">Saved with your coffees.</span>`}});t.remove();toast("Bags added");return}
+  if(a==="all"){out.querySelectorAll("[data-i]").forEach(c=>{const x=items[+c.dataset.i];if(!c.querySelector("[data-fc]"))return;readCard(c,x);if(title(x)){keep(x,false);share(x);c.innerHTML=`<b>${escH(title(x))}</b><span class="hint">Saved with your coffees.</span>`}});t.remove();toast("Bags added");return}
   if(a==="web"){const q=box.value.trim();ask(async()=>({q}),"Looking for your coffee…");return}
   if(t.dataset.word!=null){const f=el.querySelector("[data-f=name]");f.value=t.classList.contains("on")?f.value.replace(t.dataset.word,"").replace(/\s+/g," ").trim():(el.querySelector(".fcWords .on")?`${f.value} ${t.dataset.word}`:t.dataset.word).slice(0,90);t.classList.toggle("on");t.setAttribute("aria-pressed",t.classList.contains("on"));return}
   if(a==="here"){again=null;readHere();return}
@@ -192,15 +221,17 @@ $("fcFile").addEventListener("change",()=>{const f=$("fcFile").files[0];$("fcFil
 document.addEventListener("click",e=>{if(!e.target.closest("[data-find]"))return;back=sm;show("beans");box.focus({preventScroll:true});goTo($("findBox"))});
 $("nbPhoto").onclick=()=>{$("findBox").scrollIntoView({behavior:"instant"});camera()}; // at once: the camera window keeps the page where it is
 // The reader is 13 MB. On Wi-Fi it comes by itself when someone looks at their coffees; otherwise after a tap, or with the first photo.
-const link=navigator.connection,free=()=>!!link&&!link.saveData&&(link.type==="wifi"||link.type==="ethernet");
+const free=()=>!!link&&!link.saveData&&(link.type==="wifi"||link.type==="ethernet");
 let asked=false;function autoGet(){if(has||asked||!online()||!free())return;asked=true;BagReader.get().then(checkReader,()=>{asked=false})}
 $("fcGet").onclick=async()=>{const b=$("fcGet");b.disabled=true;b.setAttribute("aria-busy","true");try{await BagReader.get();await checkReader();toast("Done. Your phone can now read bags without internet.")}catch{toast("That didn't work. Try again later.",0,1)}finally{b.disabled=false;b.removeAttribute("aria-busy")}};
-new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();setTimeout(autoGet,3000)}}).observe($("findBox"));
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();setTimeout(autoGet,3000);poolGet()}}).observe($("findBox"));
 addEventListener("online",hint);addEventListener("offline",hint);
-hint();checkReader();
+hint();checkReader();poolLoad();
 
 // ---------- Portuguese and Dutch ----------
-const TX=[["Photo of your coffee","Foto do teu café","Foto van je koffie"],["My coffee","O meu café","Mijn koffie"],["Read from the bag","Lido no pacote","Gelezen op de zak"],["My guess, please check","O meu palpite, confirma","Mijn gok, controleer dit"],
+const TX=[["Your phone knows this one, so no online search was needed.","O teu telemóvel conhece este, por isso não foi preciso procurar na internet.","Je telefoon kent deze al, dus online zoeken was niet nodig."],["Not this one? Search online","Não é este? Procurar na internet","Niet deze? Online zoeken"],
+["If you keep it, these facts help the next person too. Never your photo or who you are.","Se o guardares, estes dados também ajudam a próxima pessoa. Nunca a tua foto nem quem és.","Bewaar je hem, dan helpen deze gegevens ook de volgende. Nooit je foto of wie je bent."],
+["Photo of your coffee","Foto do teu café","Foto van je koffie"],["My coffee","O meu café","Mijn koffie"],["Read from the bag","Lido no pacote","Gelezen op de zak"],["My guess, please check","O meu palpite, confirma","Mijn gok, controleer dit"],
 ["Not on the bag? Look at the beans: light brown is light, dark and shiny is dark. Not sure is fine too.","Não está no pacote? Olha para o grão: castanho-claro é clara, escuro e brilhante é escura. Também podes deixar Não sei.","Staat het niet op de zak? Kijk naar de bonen: lichtbruin is licht, donker en glanzend is donker. Weet ik niet mag ook."],
 ["Often not on the bag. 100% arabica means 0. Leave it empty if you don't know.","Muitas vezes não está no pacote. 100% arábica quer dizer 0. Deixa vazio se não souberes.","Staat vaak niet op de zak. 100% arabica betekent 0. Laat het leeg als je het niet weet."],
 ["Whole beans still need a grinder. Ground coffee: fine is like fine sand, medium like table salt, coarse like sea salt.","O café em grão ainda precisa de moinho. Café moído: fino é como areia fina, médio como sal de mesa, grosso como sal marinho.","Hele bonen moet je nog malen. Gemalen koffie: fijn is als fijn zand, medium als tafelzout, grof als zeezout."],

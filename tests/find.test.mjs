@@ -9,11 +9,11 @@ const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(
 const COFFEE = { roaster: "Example Roasters", name: "Morning", roast: "light", robusta: 0, hasRobusta: "no", decaf: "no", form: "whole", grind: "unknown", origin: "Ethiopia", notes: "Peach", source: "https://example.com/morning", sure: true };
 const reply = (coffees, stop_reason = "end_turn", urls = ["https://example.com/morning"]) => ({ stop_reason, content: [{ type: "web_search_tool_result", content: urls.map(url => ({ type: "web_search_result", url })) }, { type: "text", text: JSON.stringify({ coffees }) }] });
 function world(...replies) {
-  const w = { calls: [], docs: {}, use: null };
+  const w = { calls: [], docs: {}, fresh: {}, shared: {}, use: null };
   w.deps = {
     model: "test-model", perMonth: 100, now: () => Date.parse("2026-12-24T10:00:00Z"),
     client: { messages: { create: async p => { w.calls.push(structuredClone(p)); const r = replies.length > 1 ? replies.shift() : replies[0]; if (r instanceof Error) throw r; return r; } } },
-    store: { cached: async k => w.docs[k] || null, remember: async (k, d) => { w.docs[k] = d; }, spend: async (...a) => { const c = count(w.use, ...a); if (c.next) w.use = c.next; return c.why || null; } },
+    store: { cached: async k => w.docs[k] || null, remember: async (k, d) => { w.docs[k] = d; }, offer: async (id, d) => { w.fresh[id] = d; }, publish: async (id, at) => { if (w.fresh[id]) { w.shared[id] = { ...w.fresh[id].coffee, at }; delete w.fresh[id]; } }, shared: async () => ({ at: w.deps.now(), list: w.shared }), spend: async (...a) => { const c = count(w.use, ...a); if (c.next) w.use = c.next; return c.why || null; } },
   };
   return w;
 }
@@ -67,4 +67,23 @@ test("the daily check is one tiny call without web search, and passes a failure 
   const calls = []; await check({ messages: { create: async x => { calls.push(x); return {}; } } }, "m");
   assert.equal(calls.length, 1); assert.ok(calls[0].max_tokens <= 16); assert.equal(calls[0].tools, undefined);
   await assert.rejects(check({ messages: { create: async () => { throw Object.assign(new Error("no"), { status: 401 }); } } }, "m"));
+});
+test("the shared list: only a coffee with a real source, only after someone kept it, never who", async () => {
+  const w = world(reply([{ ...COFFEE }, { ...COFFEE, name: "Unsure", sure: false }, { ...COFFEE, name: "No page", source: "" }, { ...COFFEE, name: "Invented", source: "https://invented.example/x" }, { ...COFFEE, name: "Empty", roast: "unknown", robusta: -1 }]));
+  const { coffees } = await find(w.deps, ana, { photo: JPEG }), id = coffees[0].share;
+  assert.match(id, /^[0-9a-f]{24}$/); assert.deepEqual(coffees.slice(1).map(c => c.share), [undefined, undefined, undefined, undefined]);
+  assert.deepEqual((await find(w.deps, null, { list: 0 })).coffees, [], "not shared before someone keeps it");
+  await assert.rejects(find(w.deps, null, { keep: id }), code("sign-in"));
+  await assert.rejects(find(w.deps, { uid: "x", verified: false }, { keep: id }), code("unverified"));
+  for (const keep of [null, 5, "x", "constructor", "../users/ana", id + "0"]) await assert.rejects(find(w.deps, ana, { keep }), code("bad-request"));
+  await find(w.deps, ana, { keep: "0".repeat(24) }); assert.deepEqual(w.shared, {}, "a number we never gave out adds nothing");
+  await find(w.deps, ana, { keep: id, coffee: { name: "Mine" } });
+  const got = await find(w.deps, null, { list: 0 });
+  assert.deepEqual(got.coffees, [{ roaster: "Example Roasters", name: "Morning", roast: "light", robusta: 0, withRobusta: false, decaf: false, form: "whole", grind: null, source: COFFEE.source, at: w.deps.now(), id }]);
+  assert.ok(!JSON.stringify([w.shared, w.fresh]).includes("ana")); assert.equal(w.use.total, 1, "keeping and listing cost no search");
+  assert.deepEqual((await find(w.deps, null, { list: w.deps.now() + 120000 })).coffees, [], "only what is new"); assert.equal((await find(w.deps, null, { list: "x" })).coffees.length, 1);
+});
+test("sharing that fails never loses the answer", async () => {
+  const w = world(reply([COFFEE])); w.deps.store.offer = async () => { throw new Error("down"); };
+  const a = await find(w.deps, ana, { q: "morning" }); assert.equal(a.coffees[0].name, "Morning"); assert.equal(a.coffees[0].share, undefined);
 });

@@ -38,7 +38,7 @@ async function device(name, seed, prep) {
       for (const [k, v] of Object.entries(s || {})) localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
     }
   }, seed);
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); await page.route("**/*.cloudfunctions.net/**", r => r.abort()); // never the live server
   page.on("pageerror", e => {
     if (/test crash/.test(e.message)) return; // step 9 breaks app.js on purpose
     // Safari reports the open sync connection that a reload cuts off as "... due to access control checks"

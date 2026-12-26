@@ -14,17 +14,17 @@ const KIND = process.env.E2E_BROWSER || "chromium", browser = await pw[KIND].lau
 const FN = "https://europe-west1-cafe-lab-6fd23.cloudfunctions.net/findCoffee", CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
 const problems = [];
 async function open({ on = true, signedIn = true, lang = "en" } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" }), page = await ctx.newPage(), sent = [];
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" }), page = await ctx.newPage(), sent = [], kept = [], shared = { at: 1, coffees: [] };
   let answer = { result: { coffees: [] } };
   await page.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.BICA_FIREBASE={projectId:"demo"};window.CAFE_FIND={on:${on},url:"${FN}"}` }));
   await page.route("**/fb.js", r => r.fulfill({ contentType: "text/javascript", body: `window.cafeSync={configured:true,start:async()=>true,user:async()=>({uid:"u1",email:"ana@example.com",verified:true}),token:async()=>"tok",sendConfirmation:async()=>{},doc:()=>({get:async()=>({exists:false,data:()=>({})}),set:async()=>{},onSnapshot:()=>()=>{}}),cleanupLegacy:async()=>{}}` }));
-  await page.route(FN, r => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: CORS }); sent.push({ auth: r.request().headers().authorization, ...JSON.parse(r.request().postData()).data }); return r.fulfill({ json: answer, headers: CORS }); });
+  await page.route(FN, r => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: CORS }); const d = JSON.parse(r.request().postData()).data; if ("list" in d) { if (r.request().headers().authorization) problems.push("the list was asked with an account"); return r.fulfill({ json: { result: shared }, headers: CORS }); } if ("keep" in d) { kept.push(d.keep); return r.fulfill({ json: { result: { ok: true } }, headers: CORS }); } sent.push({ auth: r.request().headers().authorization, ...JSON.parse(r.request().postData()).data }); return r.fulfill({ json: answer, headers: CORS }); });
   await page.addInitScript(([s, l]) => { window.__csp = []; document.addEventListener("securitypolicyviolation", e => __csp.push(e.blockedURI)); if (localStorage.getItem("setup")) return; localStorage.setItem("tourDone", "1"); if (s) { localStorage.setItem("acctUid", "u1"); localStorage.setItem("acctEmail", "ana@example.com"); }
     localStorage.setItem("setup", JSON.stringify({ grinder: "custom", machine: "custom", drink: "espresso", dose: 18, done: true, mode: "simple", units: "C", lang: l, langSet: true, cg: {}, cm: {}, sec: {}, simple: {}, myG: {}, myM: {}, ground: "pre" })); }, [signedIn, lang]);
   page.on("pageerror", e => problems.push(e.message));
   await page.goto("http://127.0.0.1:8766/index.html"); await page.waitForFunction(() => window.cafeLabReady === true);
   await page.evaluate(() => show("beans"));
-  return { ctx, page, sent, reply: a => { answer = a; }, snap: n => SHOTS && page.screenshot({ path: join(SHOTS, n + ".png") }), done: async () => { problems.push(...await page.evaluate(() => __csp)); await ctx.close(); } };
+  return { ctx, page, sent, kept, shared, reply: a => { answer = a; }, snap: n => SHOTS && page.screenshot({ path: join(SHOTS, n + ".png") }), done: async () => { problems.push(...await page.evaluate(() => __csp)); await ctx.close(); } };
 }
 const photo = page => page.evaluate(() => { const c = document.createElement("canvas"); c.width = 3000; c.height = 2000; c.getContext("2d").fillRect(5, 5, 900, 900); return c.toDataURL("image/png").split(",")[1]; }).then(b => ({ name: "bag.png", mimeType: "image/png", buffer: Buffer.from(b, "base64") }));
 const bean = page => page.evaluate(() => beans[beans.length - 1]);
@@ -114,5 +114,26 @@ const vals = p => p.evaluate(() => Object.fromEntries([...document.querySelector
 }
 { // "No" to sending still reads the photo here
   const t = await open(), p = t.page; await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.click("[data-fc=here]"); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.equal(t.sent.length, 0); assert.equal(await p.evaluate(() => !!setup.aiOk), false); await t.done();
+}
+{ // the phone looks first: a coffee it knows costs no online search, and "not this one" still searches
+  const t = await open(), p = t.page; await p.evaluate(async () => { setup.aiOk = "x"; await BagReader.get(); }); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(() => { setup.aiOk = "x"; show("beans"); }); await p.waitForFunction(() => $("fcGet").hidden);
+  const S = "ab".repeat(12); t.reply({ result: { coffees: [{ ...A, share: S }, { ...B, share: "constructor" }] } });
+  await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.equal(t.sent.length, 0, "no paid search for a known coffee"); assert.match(await p.innerText("#fcOut"), /Delta Cafés Roast Portugal[^]*Not this one\?/); await t.snap("10-known");
+  await p.click("[data-fc=more]"); await p.waitForSelector("[data-i='1']"); assert.equal(t.sent.length, 1);
+  // kept as found: the shared list hears its number and nothing else. Changed by hand: it stays here.
+  await p.click("[data-i='0'] [data-fc=have]"); await p.waitForFunction(() => /Saved/.test($("fcOut").innerText)); await p.click("[data-i='1'] [data-fc=have]"); await p.waitForTimeout(300); assert.deepEqual(t.kept, [S]);
+  await p.setInputFiles("#fcFile", await bag(p, KALDI)); await p.waitForSelector("[data-i='1']", { timeout: 60000 }); assert.equal(t.sent.length, 2, "an unknown coffee is searched online by itself");
+  await p.click("[data-i='0'] summary"); await p.fill("[data-i='0'] [data-f=name]", "Something else"); await p.click("[data-i='0'] [data-fc=have]"); await p.waitForTimeout(300); assert.equal(t.kept.length, 1); await t.done();
+}
+{ // the shared list: cleaned, kept on the device, found without internet, and entries can be taken out
+  const X = `"'><img src=x onerror="window.__pwned=1">`, fact = (id, o) => ({ ...A, notes: undefined, origin: undefined, id: id.repeat(24), at: 5, ...o });
+  const t = await open(), p = t.page; await p.evaluate(() => BagReader.get());
+  Object.assign(t.shared, { at: 5, coffees: [fact("a", { roaster: "Kaldi Koffie", name: "Huisblend Donker", roast: "dark", robusta: 30 }), fact("b", { name: "Zebrano" }), fact("c", { name: X, roaster: X }), fact("d", { source: "javascript:alert(1)", name: "Zebrano bad" }), { ...fact("e"), id: "__proto__" }, null] });
+  await p.evaluate(() => localStorage.removeItem("fcShared")); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(() => { setup.aiOk = "x"; show("beans"); }); await p.waitForFunction(() => /Zebrano/.test(localStorage.getItem("fcShared"))); await t.ctx.setOffline(true);
+  await p.fill("#fcQ", "zebrano"); assert.equal(await p.locator("#fcOut .fcCard").count(), 1); assert.match(await p.innerText("#fcOut"), /example\.com/); await p.fill("#fcQ", "onerror"); assert.equal(await p.evaluate(() => window.__pwned || document.querySelectorAll("#fcOut img").length), 0);
+  await t.ctx.setOffline(false); await p.setInputFiles("#fcFile", await bag(p, KALDI)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.match(await p.innerText("#fcOut"), /Kaldi Koffie Huisblend Donker[^]*Not this one/); assert.equal(t.sent.length, 0);
+  await p.click("[data-fc=have]"); assert.deepEqual(await p.evaluate(() => { const b = beans.at(-1); return [b.roaster, b.name, b.roast, b.robusta, !!b.ground]; }), ["Kaldi Koffie", "Huisblend Donker", "dark", 30, false]); assert.deepEqual(t.kept, []);
+  t.shared.coffees = [{ id: "b".repeat(24), at: 9, gone: true }]; await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("fcShared")); x.got = 1; localStorage.setItem("fcShared", JSON.stringify(x)); }); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(() => show("beans")); await p.waitForFunction(() => !/Zebrano"/.test(localStorage.getItem("fcShared"))); await p.fill("#fcQ", "zebrano"); assert.equal(await p.locator("#fcOut .fcCard").count(), 0);
+  await t.done();
 }
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("find-ui: all good");
