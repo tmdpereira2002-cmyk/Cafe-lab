@@ -39,6 +39,7 @@ jobs:
         run: |
           npm run test:find
           npm run test:read
+          npm run test:scan
           npm run test:find-ui
           npm run test:update
           npm run test:glitches

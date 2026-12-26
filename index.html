@@ -625,8 +625,8 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
     <div class="panel" id="findBox"><h2>Find your coffee</h2><p class="hint" id="fcHint"></p>
       <div class="fcBar"><input id="fcQ" type="search" placeholder="e.g. Delta" aria-label="Name of the coffee" autocomplete="off" maxlength="100"><button type="button" id="fcPhoto"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.200h3.400L9 5.600h6l1.600 2.600H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.400" r="3.400"/></svg>Photo</button></div>
       <input id="fcFile" type="file" accept="image/*" hidden aria-label="Photo of the bag">
-      <button type="button" class="linkBtn" id="fcGet" hidden>Read bags without internet (13 MB)</button>
-      <div id="fcOut" aria-live="polite"></div></div>
+      <div id="fcOut" aria-live="polite"></div>
+      <button type="button" class="linkBtn" id="fcGet" hidden>Read bags without internet (13 MB)</button></div>
     <div class="panel"><div class="row spread"><h2>Your bags</h2><button type="button" id="goAddBag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a bag</button></div>
       <p class="hint">Tap a bag for its blend, flavour and starting setup.</p><div id="favList"></div><div id="beanList" data-clamp="6"></div></div>
     <details class="panel fold" id="addBag" hidden><summary><h2>Find or add a coffee</h2></summary>
@@ -763,6 +763,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <script src="brewers.js"></script>
 <script src="app.js"></script>
 <script src="read-bag.js"></script>
+<script src="scan.js"></script>
 <script src="find-coffee.js"></script>
 <script src="effects.js"></script>
 <script src="native.js"></script>

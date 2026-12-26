@@ -53,6 +53,7 @@ function saneShots(a){if(!Array.isArray(a))return [];
 function saneBeans(a){if(!Array.isArray(a))return null;
   return a.filter(v=>{if(!isObj(v)||!(typeof v.id==="number"||typeof v.id==="string"))return false;
     for(const k of ["src","fits"])if(v[k]!=null&&!Array.isArray(v[k]))delete v[k];
+    for(const k of ["codes","reads"])if(v[k]!=null){v[k]=Array.isArray(v[k])?v[k].filter(x=>typeof x==="string"&&x.length<200).slice(-8):[];if(!v[k].length)delete v[k]}if(v.later!=null&&v.later!==true)delete v.later;
     for(const k of ["name","roaster","notes","blend","roast","special","roastDate"])if(v[k]!=null&&typeof v[k]!=="string")v[k]=txt(v[k]);
     if(typeof v.name!=="string")v.name="";if(typeof v.roast!=="string"||!v.roast)v.roast="medium";
     if(v.gsize!=null&&!hasKey(PACKS,v.gsize))delete v.gsize;

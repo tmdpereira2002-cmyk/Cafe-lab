@@ -17,9 +17,12 @@ const SKIP=new Set(["coffee","cafe","koffie","caffe","the","de","of"]);
 function near(a,b){if(a.length<5||Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
   const r=(x,y)=>a.slice(i+x)===b.slice(i+y);return r(1,1)||r(1,0)||r(0,1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&r(2,2))}
 function local(q){const all=flat(q).split(" ").filter(Boolean),ws=all.filter(w=>!SKIP.has(w)),need=ws.length?ws:all;if(!need.length||flat(q).length<2)return [];
-  return known().map(b=>{const hay=flat(`${b.roaster||""} ${b.name}`),hw=hay.split(" ");
-    let s=0;for(const w of need)s+=hw.includes(w)?3:hw.some(h=>h.startsWith(w))?2:hay.includes(w)?1.5:hw.some(h=>near(w,h))?1:-9;return {b,s:s-hw.length*.02}})
-    .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.b)}
+  const score=(r,n)=>{const hay=flat(`${r||""} ${n}`),hw=hay.split(" ");
+    let s=0;for(const w of need){const x=hw.includes(w)?3:hw.some(h=>h.startsWith(w))?2:hay.includes(w)?1.5:hw.some(h=>near(w,h))?1:0;if(!x)return 0;s+=x}return s-hw.length*.02};
+  const own=known().map(b=>({b,s:score(b.roaster,b.name)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.b),got=new Set(own.map(b=>flat(title(b))));
+  // few coffees of our own fit: also look through the names in the barcode list
+  if(own.length<3&&need.join("").length>3)for(const e of BagCodes.search(score,12)){const b=fromCode(e).b,k=flat(title(b));if(own.length<6&&!got.has(k)){got.add(k);b.brief=true;own.push(b)}}
+  return own}
 
 // ---------- The shared coffee list ----------
 // Coffees that someone found online and kept (functions/find.js): facts from a source page, never who found them. A copy
@@ -48,8 +51,8 @@ function facts(b){const xs=[];if(b.roast)xs.push(hasKey(CAP,b.roast)?`${CAP[b.ro
   return xs.filter(Boolean).map(x=>`<span>${escH(x)}</span>`).join(" · ")}
 const opts=(xs,v)=>xs.map(([k,t])=>`<option value="${k}"${k===v?" selected":""}>${t}</option>`).join("");
 const HELP={roast:"Not on the bag? Look at the beans: light brown is light, dark and shiny is dark. Not sure is fine too.",robusta:"Often not on the bag. 100% arabica means 0. Leave it empty if you don't know.",form:"Whole beans still need a grinder. Ground coffee: fine is like fine sand, medium like table salt, coarse like sea salt."};
-function edit(b){const ask=b.how||!b.roast||b.form===null,how=b.how||{};
-  const tip=(f,k=f)=>!b.how?"":how[k]==="read"?`<small class="fcRead">Read from the bag</small>`:how[k]==="guess"?`<small class="fcGuess">My guess, please check</small>`:HELP[f]?`<small>${HELP[f]}</small>`:"";
+function edit(b){const ask=!b.brief&&(b.how||!b.roast||b.form===null),how=b.how||{};
+  const tip=(f,k=f)=>!b.how?"":how[k]==="read"?`<small class="fcRead">Read from the bag</small>`:how[k]==="code"?`<small class="fcRead">From the barcode</small>`:how[k]==="guess"?`<small class="fcGuess">My guess, please check</small>`:HELP[f]?`<small>${HELP[f]}</small>`:"";
   return `<details${ask?" open":""}><summary>Check the details</summary>
   ${ask?`<p class="hint">Fill in what you can read on the bag. Leave the rest.</p>`:""}
   <div class="grid"><label class="field"><span>Roaster</span><input data-f="roaster" maxlength="60" value="${escH(b.roaster)}">${tip("roaster")}</label><label class="field"><span>Blend name</span><input data-f="name" maxlength="90" value="${escH(b.name)}">${tip("name")}</label>
@@ -65,11 +68,11 @@ const card=(b,i)=>`<div class="fcCard" data-i="${i}"><b>${escH(title(b))}</b><sp
 const more=q=>`<div class="row">${canAsk()&&online()&&q?`<button type="button" class="ghost" data-fc="web">Search online</button>`:""}<button type="button" class="linkBtn" data-fc="self">Describe it yourself</button></div>`;
 function draw(html){out.innerHTML=html}
 const link=navigator.connection;let has=false; // the photo reader is on this device
-function hint(){$("fcHint").textContent=online()?"Type the name, or take a photo of the front of the bag.":has?"No internet: type the name, or take a photo. Your phone reads the bag itself.":"No internet: you can still search by name. Reading photos needs internet the first time.";
+function hint(){$("fcHint").textContent=online()?"Type the name, scan the barcode, or take a photo of the front of the bag.":has?"No internet: type the name, or take a photo. Your phone reads the bag itself.":"No internet: you can still search by name. Reading photos needs internet the first time.";
   $("fcGet").hidden=has||!online()}
 const checkReader=()=>BagReader.have().then(x=>{has=x;hint()});
-function typed(){stop();const q=box.value.trim();if(q.length<2){items=[];draw("");return}
-  items=local(q);draw((items.length?items.map(card).join(""):`<p class="hint">That one isn't in the app yet.</p>`)+more(q))}
+function typed(){stop();fromPhoto=false;into="";const q=box.value.trim();if(q.length<2){items=[];draw("");return}
+  items=local(q);draw((items.length?items.map(card).join("")+(items.some(b=>b.off)?CREDIT:""):`<p class="hint">That one isn't in the app yet.</p>`)+more(q))}
 
 // ---------- Search online ----------
 const SAY={"day-limit":"That was your last online search for today. Tomorrow you can search again.","month-limit":"Online search has reached its limit for this month. Searching by name inside the app still works.",
@@ -82,7 +85,7 @@ function consent(go,photo=false){again=go;draw(`<div class="fcCard"><b>Before th
 // note: why the online search did not do it
 // first: before an online search. Only a coffee the app surely knows is shown; otherwise the search goes on online.
 let seen={photo:"",lines:null}; // one photo is read only once
-const exact=x=>x.same.length>0&&x.same.every(c=>(x.bag.form===null||!!c.ground===(x.bag.form==="ground"))&&!!c.decaf===x.bag.decaf);
+const exact=x=>x.learned||x.same.length>0&&x.same.every(c=>(x.bag.form===null||!!c.ground===(x.bag.form==="ground"))&&!!c.decaf===x.bag.decaf);
 async function readHere(note="",code="",first=false){stop();const me=busy=new AbortController(),mine=()=>busy===me;
   const why=note?`<p role="status">${note}</p>${code?`<p class="hint"><span>Code:</span> <span class="num">${escH(code)}</span></p>`:""}`:"";
   const wait=t=>draw(`${why}<p class="fcBusy" role="status">${t}</p><div class="row"><button type="button" class="ghost" data-fc="stop">Cancel</button></div>`);
@@ -91,7 +94,7 @@ async function readHere(note="",code="",first=false){stop();const me=busy=new Ab
   try{if(!has){if(!online()){fail(SAY.first);return}wait("Getting the photo reader (13 MB, only once)…");try{await BagReader.get()}catch{if(mine())fail(SAY.first);return}has=true;hint();if(!mine())return}
     wait("Reading the words on the bag on this device…");
     const photo=shot;if(seen.photo!==photo||!seen.lines){const bytes=Uint8Array.from(atob(photo),c=>c.charCodeAt(0)),r=await BagReader.read(bytes.buffer);if(!mine())return;seen={photo,lines:scrub(r.lines)}}
-    const bags=BagReader.understand(seen.lines,known());
+    const bags=BagReader.understand(seen.lines,known());reads=bags.map(x=>x.bag.name?flat(title(x.bag)):"");for(const x of bags)learned(x);
     if(first){if(!bags.length||!bags.every(exact)){sendPhoto();return}
       items=bags.flatMap(x=>x.same);draw(`<p class="hint">Your phone knows this one, so no online search was needed.</p>${items.map(card).join("")}<div class="row"><button type="button" class="ghost" data-fc="more">Not this one? Search online</button><button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`);return}
     items=[];let html="";for(const x of bags){const from=items.length;items.push(...x.same);
@@ -103,7 +106,8 @@ async function readHere(note="",code="",first=false){stop();const me=busy=new Ab
   finally{clearTimeout(slow);if(busy===me)busy=null}}
 // A new photo: this device looks first, because a coffee it knows needs no paid search. Then online if that can work right
 // away, otherwise on this device only. Nothing is sent before the person agrees.
-function gotPhoto(photo){shot=photo;if(!canAsk()||!online()||!who||has){readHere("","",canAsk()&&online()&&!!who);return}
+async function gotPhoto(photo){stop();shot=photo;reads=[];fromPhoto=true;into="";if(BagCodes.ready()&&await codeOnPhoto(photo))return;
+  if(!canAsk()||!online()||!who||has){readHere("","",canAsk()&&online()&&!!who);return}
   sendPhoto();if(!(link&&(link.saveData||link.type==="cellular")))BagReader.get().then(checkReader,()=>{})} // so the next photo can be read here
 const sendPhoto=()=>ask(async()=>({photo:shot}),"Reading your photo…",true);
 
@@ -129,7 +133,7 @@ async function ask(what,wait,photo=false){if(!allowed(()=>ask(what,wait,photo),p
     const j=await post({...body,lang:setup.lang||"en"},tok,me.signal);
     const found=scrub(isObj(j.result)&&Array.isArray(j.result.coffees)?j.result.coffees.slice(0,6):[]);if(busy!==me)return;
     items=found.map(toItem).filter(Boolean);
-    if(!items.length){if(photo)readHere("The online search didn't find this coffee.");else problem(SAY.none);return}
+    if(photo&&items.length>1)code=null;if(!items.length){if(photo)readHere("The online search didn't find this coffee.");else problem(SAY.none);return}
     draw(`<p class="hint">Found with AI. Check it against your bag.</p>${items.some(b=>b.share)?`<p class="hint">If you keep it, these facts help the next person too. Never your photo or who you are.</p>`:""}`+items.map(card).join("")+(items.length>1?`<button type="button" class="ghost" data-fc="all">Add them all to my coffees</button>`:""))}
   catch(e){if(busy!==me)return;const m=e&&e.message;
     if(m==="sign-in")problem("Online search needs a free account, so nobody can misuse it.",`<button type="button" data-fc="sign">Sign in</button>`);
@@ -145,12 +149,58 @@ async function shrink(file){const url=URL.createObjectURL(file);
   try{const img=new Image();img.src=url;await img.decode();return jpeg(img,img.naturalWidth,img.naturalHeight)}
   catch{throw new Error("bad-photo")}finally{URL.revokeObjectURL(url)}}
 
+// ---------- Barcodes and QR codes (scan.js) ----------
+// Free and without internet. The order: a bag you scanned before, then the barcode list, then a photo of the front.
+// A link in a QR code is only read for a product number or a coffee name. It is never opened.
+let code=null,into="",fromPhoto=false,reads=[]; // code: a new barcode, waiting for the bag it belongs to. into: the bag that is being looked up later. reads: how the reader read the names on the last photo
+const CREDIT=`<p class="hint">Contains information from <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer">Open Food Facts</a>, made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open Database License</a>.</p>`;
+const codesGet=()=>{if(online()&&!BagCodes.ready())BagCodes.get().catch(()=>{/* the photo still works */})};
+const asLines=xs=>xs.filter(Boolean).map((t,i)=>({t,x:0,y:i*90,h:60}));
+// a line from the barcode list as a card, with the coffees of the app that it may be
+function fromCode(e,look=false){const r=BagReader.understand(asLines([e.roaster,e.name]),look?known():[])[0]||{bag:{},same:[]},x=r.bag;
+  const cut=e.roaster?e.name.replace(new RegExp(`^${e.roaster.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}[\\s,:-]+`,"i"),""):e.name,form=e.form||x.form||null;
+  const how={roaster:"code",name:"code"};if(x.roast)how.roast="code";if(typeof x.robusta==="number")how.robusta="code";if(form)how.form="code";
+  const b={ai:true,off:true,sure:true,source:"",roaster:e.roaster,name:cut||e.name,roast:x.roast||"",robusta:x.robusta??null,withRobusta:!!x.withRobusta,decaf:e.decaf||!!x.decaf,form,ground:form==="ground",notes:x.notes||"",code:e.gtin,how};
+  if(b.ground&&x.gsize)b.gsize=x.gsize;return {b,same:r.same,bag:{form,decaf:b.decaf}}}
+// what this phone can say about a barcode, or null
+function knows(g){const own=beans.find(b=>(b.codes||[]).includes(g));if(own)return {own};const e=BagCodes.find(g);return e?fromCode(e,true):null}
+function gotCode(g){stop();fromPhoto=false;into="";const x=knows(g);
+  if(!x){code={g,at:Date.now()};items=[];draw(`<p role="status">This barcode is new to me. Take a photo of the front of the bag, or type the name. Next time I'll know it.</p><div class="row"><button type="button" data-fc="shoot">Take a photo</button></div>`);return}
+  code={g,at:Date.now(),known:true};
+  if(x.own){items=[x.own];draw(`<p class="hint">You have had this one before.</p>${card(x.own,0)}<div class="row" data-i="0"><button type="button" class="linkBtn" data-fc="wrong" data-code="${escH(g)}">Not this one?</button></div>`);return}
+  items=[...x.same,x.b];box.value=title(x.b).slice(0,box.maxLength>0?box.maxLength:100);
+  draw((x.same.length?`<p class="hint">Your phone knows this one, so no online search was needed.</p>${x.same.map(card).join("")}<p class="hint">Is it a different one? This is what the barcode says:</p>`:`<p class="hint">Found by its barcode. No online search was needed.</p>`)
+    +card(x.b,items.length-1)+CREDIT+`<div class="row">${canAsk()&&online()?`<button type="button" class="ghost" data-fc="web">Look it up online too</button>`:""}<button type="button" class="ghost" data-fc="shoot">Take a photo of the front</button></div>`)}
+// a QR code helps when it names a coffee that this phone knows, or when its link is a product page
+function gotQr(q){const r=BagReader.understand(asLines([q.site.join(" "),q.words.join(" ")]),known())[0];
+  if(r&&r.same.length){stop();fromPhoto=false;items=r.same;box.value="";draw(`<p class="hint">Your phone knows this one, so no online search was needed.</p>${items.map(card).join("")}<div class="row"><button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`);return true}
+  if(q.product&&q.words.length){box.value=[...new Set([...q.site,...q.words])].join(" ").slice(0,100);typed();return true}return false}
+function pixels(src,w,h,max){const f=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*f);c.height=Math.round(h*f);const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);return x.getImageData(0,0,c.width,c.height)}
+// a barcode in a photo: enough when it is in the list; otherwise it is remembered with the bag
+async function codeOnPhoto(photo){const me=busy=new AbortController();draw(`<p class="fcBusy" role="status">Reading your photo…</p>`);
+  try{const img=new Image();img.src="data:image/jpeg;base64,"+photo;await img.decode();const gs=[...new Set((await BagCodes.read(pixels(img,img.naturalWidth,img.naturalHeight,2000),4000)).map(BagCodes.understand).filter(x=>x&&x.gtin).map(x=>x.gtin))];
+    if(busy!==me)return true;if(gs.length!==1)return false;if(knows(gs[0])){gotCode(gs[0]);return true}code={g:gs[0],at:Date.now()};return false}
+  catch{return busy!==me}finally{if(busy===me)busy=null}}
+// looks for a code while the camera is open
+async function watch(me){const told=new Set();while(me===opening&&stream){
+  if(BagCodes.ready()&&video.videoWidth){for(const c of await BagCodes.read(pixels(video,video.videoWidth,video.videoHeight,1280))){if(me!==opening)return;const u=BagCodes.understand(c);if(!u||told.has(c.text))continue;told.add(c.text);
+      if(u.gtin){if(code&&code.g===u.gtin)continue;if(knows(u.gtin)){done();gotCode(u.gtin);return}code={g:u.gtin,at:Date.now()};$("camTip").textContent="New barcode. Now photograph the front of the bag, and next time I'll know it."}
+      else{if(gotQr(u)){done();return}$("camTip").textContent="This QR code doesn't say which coffee it is. Photograph the front of the bag."}}}
+  await new Promise(ok=>setTimeout(ok,300))}}
+const done=()=>{camClose();try{navigator.vibrate&&navigator.vibrate(40)}catch{/* no matter */}};
+// ---------- What this phone learned from your corrections ----------
+function alike(a,b){const x=a.split(" "),y=b.split(" "),hit=(p,q)=>p.filter(w=>q.some(v=>v===w||near(w,v))).length;return hit(x,y)+hit(y,x)>=.8*(x.length+y.length)}
+function learned(x){if(!x.bag.name)return;const k=flat(title(x.bag)),b=beans.find(b=>(b.reads||[]).some(r=>alike(r,k)));if(b){x.same=[b];x.learned=true}}
+// ---------- Saved without internet: look it up when there is internet again ----------
+const later=document.createElement("div");later.id="fcLater";out.after(later); // below the results: what appears by itself must never move a button that someone is about to tap
+function waiting(){const b=online()&&canAsk()?beans.find(x=>x.later===true):null;later.innerHTML=b?`<div class="fcCard"><span class="hint">You saved this one without internet. Look up the rest?</span><b>${escH(title(b))}</b><div class="row"><button type="button" class="ghost" data-later="${escH(b.id)}">Look it up now</button><button type="button" class="linkBtn" data-later="${escH(b.id)}" data-no>No need</button></div></div>`:""}
+
 // ---------- Camera inside the app ----------
 // The picture stays on the device until the shutter is tapped. The camera stops as soon as this window closes or the app goes to the background.
 const cam=document.createElement("dialog");cam.id="camDlg";cam.setAttribute("aria-labelledby","camTitle");
 cam.innerHTML=`<div class="camTop"><h2 id="camTitle">Photo of your coffee</h2><button type="button" class="close" id="camClose" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="camView"><video id="camVideo" playsinline muted autoplay aria-label="Camera picture"></video><i id="camRing" hidden></i><p id="camSay" role="status"></p><button type="button" id="camLens" hidden>Other lens</button></div>
-  <p class="hint" id="camTip">Fill the picture with the front of the bag. Tap the picture to focus. Several bags at once is fine.</p>
+  <p class="hint" id="camTip">Show the barcode, or fill the picture with the front of the bag and take a photo. Tap the picture to focus.</p>
   <button type="button" id="camShot" aria-label="Take the photo" disabled><span></span></button>
   <div class="camMore"><button type="button" class="linkBtn" id="camFile">Choose a photo you already have</button><button type="button" class="linkBtn" id="camOwn">Use the phone's own camera</button></div><input type="file" id="camSnap" accept="image/*" capture="environment" hidden>`;
 document.body.append(cam);
@@ -184,7 +234,7 @@ async function best(w,h){const keep=document.createElement("canvas");keep.width=
   for(let i=0;i<4;i++){if(i)await new Promise(ok=>setTimeout(ok,110));if(me!==opening)return null;const s=sharp(video,w,h);if(s>top){top=s;keep.getContext("2d").drawImage(video,0,0,w,h)}}return keep}
 function camStop(){opening++;clearTimeout(refocus);$("camLens").hidden=true;$("camRing").hidden=true;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$("camShot").disabled=true}
 const camClose=()=>{camStop();if(cam.open||cam.hasAttribute("open"))cam.close()};
-async function camera(){autoGet();const media=navigator.mediaDevices;if(!media||!media.getUserMedia){$("fcFile").click();return}
+async function camera(){autoGet();codesGet();const media=navigator.mediaDevices;if(!media||!media.getUserMedia){$("fcFile").click();return}
   camStop();const me=opening;camSay("Allow the camera, so you can photograph your coffee here.");if(!cam.open)try{cam.showModal()}catch{cam.setAttribute("open","")}
   const size={width:{ideal:2560},height:{ideal:1440}},use=async want=>{const s=await media.getUserMedia({audio:false,video:{...want,...size}});
     if(me!==opening){s.getTracks().forEach(t=>t.stop());return false} // closed while the phone was still asking
@@ -194,7 +244,7 @@ async function camera(){autoGet();const media=navigator.mediaDevices;if(!media||
     const all=await lenses();if(me!==opening)return;const want=all.find(d=>d.deviceId===savedLens())||all[0];
     if(want&&nowLens()&&want.deviceId!==nowLens()){const old=nowLens();stream.getTracks().forEach(t=>t.stop());stream=null;
       try{if(!await use({deviceId:{exact:want.deviceId}}))return}catch{if(me!==opening||!await use({deviceId:{ideal:old}}))return}}
-    video.srcObject=stream;await video.play();if(me!==opening)return;await tune();if(me!==opening)return;setTimeout(()=>{if(me===opening)tune()},700);$("camLens").hidden=all.length<2;camSay("");$("camShot").disabled=false;$("camShot").focus({preventScroll:true})}
+    video.srcObject=stream;await video.play();if(me!==opening)return;await tune();if(me!==opening)return;setTimeout(()=>{if(me===opening)tune()},700);$("camLens").hidden=all.length<2;camSay("");$("camShot").disabled=false;$("camShot").focus({preventScroll:true});watch(me)}
   catch(e){if(me!==opening)return;camStop();const n=e&&e.name;
     camSay(n==="NotAllowedError"||n==="SecurityError"?"The camera is blocked. Allow it for Café Lab in the settings of your phone or browser, or choose a photo below.":n==="NotReadableError"?"Another app is using the camera. Close that app and try again, or choose a photo below.":"No camera found. Choose a photo below.")}}
 $("camShot").onclick=async()=>{const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;$("camShot").disabled=true;let photo;const me=opening;try{const c=await best(w,h);photo=c&&jpeg(c,w,h)}catch{photo=null}if(me!==opening)return;
@@ -217,13 +267,18 @@ let count=0;
 // a name is handy, not required
 function freeName(){const base=(trText("My coffee")||"My coffee");let n=base,i=1;while(beans.some(x=>flat(title(x))===flat(n)))n=`${base} ${++i}`;return n}
 function keep(b,past){let id=b.id;
-  if(b.ai){const same=beans.find(x=>x.id!=="mybeans"&&flat(title(x))===flat(title(b))&&!!x.ground===b.ground);
+  if(b.ai){const same=into&&beans.find(x=>x.id===into)||beans.find(x=>x.id!=="mybeans"&&flat(title(x))===flat(title(b))&&!!x.ground===b.ground);
     const bag={roaster:b.roaster,name:b.name||b.roaster,roast:b.roast||"medium",robusta:b.robusta,startTemp:T0[b.roast]??92,notes:[b.roast?"":"Roast not stated.",b.notes].filter(Boolean).join(" ")};
     if(b.ground){bag.ground=true;if(b.gsize)bag.gsize=b.gsize}if(b.withRobusta&&b.robusta===null)bag.withRobusta=true;if(b.decaf)bag.decaf=true;if(b.roastDate)bag.roastDate=b.roastDate;if(b.source)bag.src=[[new URL(b.source).hostname.replace(/^www\./,""),b.source]];
     if(!b.name)bag.roaster="";
-    if(same){id=same.id;Object.assign(same,bag)}else{id=`b${Date.now()}${++count}`;beans.push({id,...bag})}}
+    if(same){id=same.id;if(!b.roast){delete bag.roast;delete bag.startTemp;delete bag.notes}if(b.robusta===null)delete bag.robusta;Object.assign(same,bag)}else{id=`b${Date.now()}${++count}`;beans.push({id,...bag})}}
   else if(!beans.some(x=>x.id===id))beans.push({...b});
   const bag=beans.find(x=>x.id===id);bag.upd=Date.now();
+  // what this phone learns from it: the barcode, and how the reader (mis)read the name. So next time it is recognised, also after a correction.
+  const add=(k,v,n)=>{if(v&&!(bag[k]||[]).includes(v))bag[k]=[...(bag[k]||[]),v].slice(-n)};
+  if(b.code)add("codes",b.code,8);if(code&&Date.now()-code.at<6e5)add("codes",code.g,8);code=null;
+  if(fromPhoto&&reads.length===1&&reads[0].length>5&&reads[0]!==flat(title(bag)))add("reads",reads[0],5);
+  if(b.ai&&b.how&&!b.source&&!online()&&canAsk()&&b.name)bag.later=true;else delete bag.later;into="";setTimeout(waiting);
   if(past&&beans.some(x=>x!==bag&&!x.archived))bag.archived=true;else bag.archived=false;
   save();fillBeans();return id}
 // open a brewer with this bag chosen; the dial-in does the rest
@@ -237,7 +292,8 @@ out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)
     if(a==="past"){el.innerHTML=`<b>${escH(title(b))}</b><span class="hint">Saved with your past coffees.</span>`;toast("Bag added");return}
     if(back){brewWith(back,id);return}
     el.innerHTML=`<b>${escH(title(b))}</b><span class="hint">Saved with your coffees.</span>${brewers(id)}`;toast("Bag added");return}
-  if(a==="all"){out.querySelectorAll("[data-i]").forEach(c=>{const x=items[+c.dataset.i];if(!c.querySelector("[data-fc]"))return;readCard(c,x);if(title(x)){keep(x,false);share(x);c.innerHTML=`<b>${escH(title(x))}</b><span class="hint">Saved with your coffees.</span>`}});t.remove();toast("Bags added");return}
+  if(a==="wrong"){const x=beans.find(x=>x.id===(b&&b.id)),g=t.dataset.code;if(x&&x.codes){x.codes=x.codes.filter(c=>c!==g);x.upd=Date.now();save()}gotCode(g);return}
+  if(a==="all"){code=null;reads=[];out.querySelectorAll("[data-i]").forEach(c=>{const x=items[+c.dataset.i];if(!c.querySelector("[data-fc]"))return;readCard(c,x);if(title(x)){keep(x,false);share(x);c.innerHTML=`<b>${escH(title(x))}</b><span class="hint">Saved with your coffees.</span>`}});t.remove();toast("Bags added");return}
   if(a==="web"){const q=box.value.trim();ask(async()=>({q}),"Looking for your coffee…");return}
   if(t.dataset.word!=null){const f=el.querySelector("[data-f=name]");f.value=t.classList.contains("on")?f.value.replace(t.dataset.word,"").replace(/\s+/g," ").trim():(el.querySelector(".fcWords .on")?`${f.value} ${t.dataset.word}`:t.dataset.word).slice(0,90);t.classList.toggle("on");t.setAttribute("aria-pressed",t.classList.contains("on"));return}
   if(a==="here"){again=null;readHere();return}
@@ -248,29 +304,40 @@ out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)
   if(a==="sign"){openWho();return}
   if(a==="mail"){t.disabled=true;try{await window.cafeSync.sendConfirmation();toast("Link sent. Check your inbox.")}catch{t.disabled=false;toast("Not sent. Try again later.",0,1)}return}
   if(a==="self"){const p=$("addBag");p.hidden=false;p.open=true;if(box.value.trim())$("nbName").value=box.value.trim();goTo($("nbName"));$("nbName").focus({preventScroll:true})}});
-box.addEventListener("input",typed);
-$("fcPhoto").onclick=camera;
+box.addEventListener("input",()=>{if(code&&code.known)code=null;typed()});
+$("fcPhoto").onclick=()=>{code=null;camera()};
+$("fcLater").addEventListener("click",e=>{const t=e.target.closest("[data-later]"),b=t&&beans.find(x=>x.id===t.dataset.later);if(!b)return;
+  if(t.dataset.no!=null){delete b.later;b.upd=Date.now();save();waiting();return}
+  box.value=title(b);typed();into=b.id;ask(async()=>({q:title(b).slice(0,100)}),"Looking for your coffee…")});
 for(const el of [$("fcFile"),$("camSnap")])el.addEventListener("change",()=>{const f=el.files[0];el.value="";if(!f)return;stop();items=[];draw(`<p class="fcBusy" role="status">Reading your photo…</p>`);shrink(f).then(gotPhoto,()=>problem(SAY["bad-photo"]))});
 // "Not in the list? Find your coffee" on a recipe page (dialin.js): come back to that brewer afterwards
 document.addEventListener("click",e=>{if(!e.target.closest("[data-find]"))return;back=sm;show("beans");box.focus({preventScroll:true});goTo($("findBox"))});
-$("nbPhoto").onclick=()=>{$("findBox").scrollIntoView({behavior:"instant"});camera()}; // at once: the camera window keeps the page where it is
+$("nbPhoto").onclick=()=>{$("findBox").scrollIntoView({behavior:"instant"});code=null;camera()}; // at once: the camera window keeps the page where it is
 // The reader is 13 MB. On Wi-Fi it comes by itself when someone looks at their coffees; otherwise after a tap, or with the first photo.
 const free=()=>!!link&&!link.saveData&&(link.type==="wifi"||link.type==="ethernet");
 let asked=false;function autoGet(){if(has||asked||!online()||!free())return;asked=true;BagReader.get().then(checkReader,()=>{asked=false})}
 $("fcGet").onclick=async()=>{const b=$("fcGet");b.disabled=true;b.setAttribute("aria-busy","true");try{await BagReader.get();await checkReader();toast("Done. Your phone can now read bags without internet.")}catch{toast("That didn't work. Try again later.",0,1)}finally{b.disabled=false;b.removeAttribute("aria-busy")}};
-new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();setTimeout(autoGet,3000);poolGet()}}).observe($("findBox"));
-addEventListener("online",hint);addEventListener("offline",hint);
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();setTimeout(autoGet,3000);poolGet();if(!(link&&(link.saveData||link.type==="cellular")))codesGet()}}).observe($("findBox"));
+addEventListener("online",()=>{hint();waiting()});addEventListener("offline",()=>{hint();waiting()});
+waiting();BagCodes.have().then(x=>{if(x)BagCodes.open().catch(()=>{})});
 hint();checkReader();poolLoad();
 
 // ---------- Portuguese and Dutch ----------
-const TX=[["Your phone knows this one, so no online search was needed.","O teu telemóvel conhece este, por isso não foi preciso procurar na internet.","Je telefoon kent deze al, dus online zoeken was niet nodig."],["Not this one? Search online","Não é este? Procurar na internet","Niet deze? Online zoeken"],
+const TX=[["From the barcode","Do código de barras","Van de streepjescode"],["Contains information from","Contém informação do","Bevat informatie van"],[", made available under the",", disponibilizada ao abrigo da",", beschikbaar onder de"],
+["This barcode is new to me. Take a photo of the front of the bag, or type the name. Next time I'll know it.","Este código de barras é novo para mim. Tira uma foto à frente do pacote ou escreve o nome. Da próxima vez já o conheço.","Deze streepjescode is nieuw voor mij. Maak een foto van de voorkant van de zak of typ de naam. De volgende keer ken ik hem."],
+["Take a photo","Tirar uma foto","Maak een foto"],["Take a photo of the front","Tirar uma foto à frente","Maak een foto van de voorkant"],["You have had this one before.","Já tiveste este.","Deze heb je al eens gehad."],["Not this one?","Não é este?","Niet deze?"],
+["Is it a different one? This is what the barcode says:","É outro? Isto é o que diz o código de barras:","Is het een andere? Dit zegt de streepjescode:"],["Found by its barcode. No online search was needed.","Encontrado pelo código de barras. Não foi preciso procurar na internet.","Gevonden met de streepjescode. Online zoeken was niet nodig."],
+["New barcode. Now photograph the front of the bag, and next time I'll know it.","Código de barras novo. Fotografa agora a frente do pacote e da próxima vez já o conheço.","Nieuwe streepjescode. Fotografeer nu de voorkant van de zak, dan ken ik hem de volgende keer."],
+["This QR code doesn't say which coffee it is. Photograph the front of the bag.","Este código QR não diz que café é. Fotografa a frente do pacote.","Deze QR-code zegt niet welke koffie het is. Fotografeer de voorkant van de zak."],
+["You saved this one without internet. Look up the rest?","Guardaste este sem internet. Procurar o resto?","Deze bewaarde je zonder internet. De rest opzoeken?"],["Look it up now","Procurar agora","Nu opzoeken"],["No need","Não é preciso","Niet nodig"],
+["Your phone knows this one, so no online search was needed.","O teu telemóvel conhece este, por isso não foi preciso procurar na internet.","Je telefoon kent deze al, dus online zoeken was niet nodig."],["Not this one? Search online","Não é este? Procurar na internet","Niet deze? Online zoeken"],
 ["If you keep it, these facts help the next person too. Never your photo or who you are.","Se o guardares, estes dados também ajudam a próxima pessoa. Nunca a tua foto nem quem és.","Bewaar je hem, dan helpen deze gegevens ook de volgende. Nooit je foto of wie je bent."],
 ["Photo of your coffee","Foto do teu café","Foto van je koffie"],["My coffee","O meu café","Mijn koffie"],["Read from the bag","Lido no pacote","Gelezen op de zak"],["My guess, please check","O meu palpite, confirma","Mijn gok, controleer dit"],
 ["Not on the bag? Look at the beans: light brown is light, dark and shiny is dark. Not sure is fine too.","Não está no pacote? Olha para o grão: castanho-claro é clara, escuro e brilhante é escura. Também podes deixar Não sei.","Staat het niet op de zak? Kijk naar de bonen: lichtbruin is licht, donker en glanzend is donker. Weet ik niet mag ook."],
 ["Often not on the bag. 100% arabica means 0. Leave it empty if you don't know.","Muitas vezes não está no pacote. 100% arábica quer dizer 0. Deixa vazio se não souberes.","Staat vaak niet op de zak. 100% arabica betekent 0. Laat het leeg als je het niet weet."],
 ["Whole beans still need a grinder. Ground coffee: fine is like fine sand, medium like table salt, coarse like sea salt.","O café em grão ainda precisa de moinho. Café moído: fino é como areia fina, médio como sal de mesa, grosso como sal marinho.","Hele bonen moet je nog malen. Gemalen koffie: fijn is als fijn zand, medium als tafelzout, grof als zeezout."],
 ["Is the name wrong? Tap the right words:","O nome está errado? Toca nas palavras certas:","Klopt de naam niet? Tik op de juiste woorden:"],
-["Type the name, or take a photo of the front of the bag.","Escreve o nome ou tira uma foto à frente do pacote.","Typ de naam of maak een foto van de voorkant van de zak."],
+["Type the name, scan the barcode, or take a photo of the front of the bag.","Escreve o nome, lê o código de barras ou tira uma foto à frente do pacote.","Typ de naam, scan de streepjescode of maak een foto van de voorkant van de zak."],
 ["No internet: type the name, or take a photo. Your phone reads the bag itself.","Sem internet: escreve o nome ou tira uma foto. O telemóvel lê o pacote sozinho.","Geen internet: typ de naam of maak een foto. Je telefoon leest de zak zelf."],
 ["No internet: you can still search by name. Reading photos needs internet the first time.","Sem internet: podes procurar pelo nome. Para ler fotos é preciso internet na primeira vez.","Geen internet: zoeken op naam werkt nog. Voor het lezen van foto's is de eerste keer internet nodig."],
 ["I can't read any words on this photo. Try again closer to the bag, with more light and no shine.","Não consigo ler palavras nesta foto. Tenta mais perto do pacote, com mais luz e sem reflexos.","Ik kan op deze foto geen woorden lezen. Probeer het dichter bij de zak, met meer licht en zonder glans."],
@@ -284,7 +351,7 @@ const TX=[["Your phone knows this one, so no online search was needed.","O teu t
 ["Read bags without internet (13 MB)","Ler pacotes sem internet (13 MB)","Zakken lezen zonder internet (13 MB)"],["Done. Your phone can now read bags without internet.","Feito. O telemóvel já lê pacotes sem internet.","Klaar. Je telefoon kan nu zakken lezen zonder internet."],["That didn't work. Try again later.","Não funcionou. Tenta mais tarde.","Dat lukte niet. Probeer het later opnieuw."],
 ["Fill this in with a photo","Preencher com uma foto","Vul dit in met een foto"],["Only fill in what you know. The app works with blanks too.","Preenche só o que sabes. A app também funciona com espaços vazios.","Vul alleen in wat je weet. De app werkt ook met lege vakken."],
 ["Camera picture","Imagem da câmara","Camerabeeld"],["Take the photo","Tirar a foto","Foto maken"],["Choose a photo you already have","Escolher uma foto que já tens","Een foto kiezen die je al hebt"],["Code:","Código:","Code:"],
-["Fill the picture with the front of the bag. Tap the picture to focus. Several bags at once is fine.","Enche a imagem com a frente do pacote. Toca na imagem para focar. Podem ser vários pacotes ao mesmo tempo.","Vul het beeld met de voorkant van de zak. Tik op het beeld om scherp te stellen. Meerdere zakken tegelijk mag."],["Other lens","Outra lente","Andere lens"],["Use the phone's own camera","Usar a câmara do telemóvel","Gebruik de camera van je telefoon"],
+["Show the barcode, or fill the picture with the front of the bag and take a photo. Tap the picture to focus.","Mostra o código de barras, ou enche a imagem com a frente do pacote e tira uma foto. Toca na imagem para focar.","Laat de streepjescode zien, of vul het beeld met de voorkant van de zak en maak een foto. Tik op het beeld om scherp te stellen."],["Other lens","Outra lente","Andere lens"],["Use the phone's own camera","Usar a câmara do telemóvel","Gebruik de camera van je telefoon"],
 ["This phone focuses by itself here. Still blurry? Hold the bag a bit further away, or use the phone's own camera.","Aqui este telemóvel foca sozinho. Ainda desfocado? Afasta um pouco o pacote, ou usa a câmara do telemóvel.","Deze telefoon stelt hier zelf scherp. Nog wazig? Houd de zak iets verder weg, of gebruik de camera van je telefoon."],
 ["Allow the camera, so you can photograph your coffee here.","Autoriza a câmara, para poderes fotografar o teu café aqui.","Sta de camera toe, zodat je hier je koffie kunt fotograferen."],
 ["The camera stopped. Close this and tap Photo again.","A câmara parou. Fecha isto e toca outra vez em Foto.","De camera is gestopt. Sluit dit en tik opnieuw op Foto."],
