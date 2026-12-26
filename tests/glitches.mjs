@@ -15,6 +15,7 @@ const problems = [];
 async function open(setup = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: "block", reducedMotion: "reduce" }), page = await ctx.newPage();
   page.on("pageerror", e => problems.push(e.message));
+  await page.route("**/*.cloudfunctions.net/**", r => r.abort()); // never the live server
   await page.addInitScript(s => { if (localStorage.getItem("setup")) return; localStorage.setItem("tourDone", "2"); localStorage.setItem("setup", JSON.stringify(s)); localStorage.setItem("beans", JSON.stringify([{ id: "mine", roaster: "", name: "My beans", roast: "medium", robusta: null, startTemp: 92 }])); },
     { grinder: "encore", machine: "bambino", drink: "espresso", dose: 18, done: true, mode: "simple", units: "C", lang: "en", langSet: true, ground: "whole", ...setup });
   await page.goto("http://127.0.0.1:8768/index.html"); await page.waitForFunction(() => window.cafeLabReady === true);
