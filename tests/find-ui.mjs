@@ -116,7 +116,10 @@ const vals = p => p.evaluate(() => Object.fromEntries([...document.querySelector
   const t = await open(), p = t.page; await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.click("[data-fc=here]"); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.equal(t.sent.length, 0); assert.equal(await p.evaluate(() => !!setup.aiOk), false); await t.done();
 }
 { // the phone looks first: a coffee it knows costs no online search, and "not this one" still searches
-  const t = await open(), p = t.page; await p.evaluate(async () => { setup.aiOk = "x"; await BagReader.get(); }); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(() => { setup.aiOk = "x"; show("beans"); }); await p.waitForFunction(() => $("fcGet").hidden);
+  const t = await open(), p = t.page; await p.evaluate(() => { setup.aiOk = "x"; });
+  // the first photo goes online and brings the reader along, so the next one can be read here
+  t.reply({ result: { coffees: [A] } }); await p.setInputFiles("#fcFile", await photo(p)); await p.waitForSelector("[data-fc=have]"); assert.equal(t.sent.length, 1); t.sent.length = 0;
+  await p.waitForFunction(() => $("fcGet").hidden).catch(async () => assert.fail("no reader: " + await p.evaluate(async () => JSON.stringify([await caches.keys(), (await (await caches.open("bica-reader-1")).keys()).map(r => r.url), await BagReader.have(), await BagReader.get().then(() => "ok", String)]))));
   const S = "ab".repeat(12); t.reply({ result: { coffees: [{ ...A, share: S }, { ...B, share: "constructor" }] } });
   await p.setInputFiles("#fcFile", await bag(p, DELTA)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.equal(t.sent.length, 0, "no paid search for a known coffee"); assert.match(await p.innerText("#fcOut"), /Delta Cafés Roast Portugal[^]*Not this one\?/); await t.snap("10-known");
   await p.click("[data-fc=more]"); await p.waitForSelector("[data-i='1']"); assert.equal(t.sent.length, 1);
@@ -127,11 +130,11 @@ const vals = p => p.evaluate(() => Object.fromEntries([...document.querySelector
 }
 { // the shared list: cleaned, kept on the device, found without internet, and entries can be taken out
   const X = `"'><img src=x onerror="window.__pwned=1">`, fact = (id, o) => ({ ...A, notes: undefined, origin: undefined, id: id.repeat(24), at: 5, ...o });
-  const t = await open(), p = t.page; await p.evaluate(() => BagReader.get());
+  const t = await open(), p = t.page;
   Object.assign(t.shared, { at: 5, coffees: [fact("a", { roaster: "Kaldi Koffie", name: "Huisblend Donker", roast: "dark", robusta: 30 }), fact("b", { name: "Zebrano" }), fact("c", { name: X, roaster: X }), fact("d", { source: "javascript:alert(1)", name: "Zebrano bad" }), { ...fact("e"), id: "__proto__" }, null] });
   await p.evaluate(() => localStorage.removeItem("fcShared")); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(() => { setup.aiOk = "x"; show("beans"); }); await p.waitForFunction(() => /Zebrano/.test(localStorage.getItem("fcShared"))); await t.ctx.setOffline(true);
   await p.fill("#fcQ", "zebrano"); assert.equal(await p.locator("#fcOut .fcCard").count(), 1); assert.match(await p.innerText("#fcOut"), /example\.com/); await p.fill("#fcQ", "onerror"); assert.equal(await p.evaluate(() => window.__pwned || document.querySelectorAll("#fcOut img").length), 0);
-  await t.ctx.setOffline(false); await p.setInputFiles("#fcFile", await bag(p, KALDI)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.match(await p.innerText("#fcOut"), /Kaldi Koffie Huisblend Donker[^]*Not this one/); assert.equal(t.sent.length, 0);
+  await t.ctx.setOffline(false); await p.click("#fcGet"); await p.waitForFunction(() => $("fcGet").hidden); await p.setInputFiles("#fcFile", await bag(p, KALDI)); await p.waitForSelector("[data-fc=have]", { timeout: 60000 }); assert.match(await p.innerText("#fcOut"), /Kaldi Koffie Huisblend Donker[^]*Not this one/); assert.equal(t.sent.length, 0);
   await p.click("[data-fc=have]"); assert.deepEqual(await p.evaluate(() => { const b = beans.at(-1); return [b.roaster, b.name, b.roast, b.robusta, !!b.ground]; }), ["Kaldi Koffie", "Huisblend Donker", "dark", 30, false]); assert.deepEqual(t.kept, []);
   t.shared.coffees = [{ id: "b".repeat(24), at: 9, gone: true }]; await p.evaluate(() => { const x = JSON.parse(localStorage.getItem("fcShared")); x.got = 1; localStorage.setItem("fcShared", JSON.stringify(x)); }); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(() => show("beans")); await p.waitForFunction(() => !/Zebrano"/.test(localStorage.getItem("fcShared"))); await p.fill("#fcQ", "zebrano"); assert.equal(await p.locator("#fcOut .fcCard").count(), 0);
   await t.done();
