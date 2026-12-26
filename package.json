@@ -8,6 +8,7 @@
     "e2e": "firebase emulators:exec --config firebase.test.json --only auth,firestore --project demo-cafelab \"node tests/e2e.mjs\"",
     "test:find": "node --test tests/find.test.mjs",
     "test:read": "node --test tests/read-bag.test.mjs",
+    "test:update": "node tests/update.mjs",
     "test:find-ui": "node tests/find-ui.mjs",
     "test:brewers": "node tests/brewers.mjs",
     "test:native": "npm run ios:www && node tests/native.mjs",
