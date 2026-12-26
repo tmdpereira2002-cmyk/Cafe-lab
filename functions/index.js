@@ -27,6 +27,12 @@ const store = {
     return c.why || null;
   }),
 };
+// a short reason the app can show, so a problem can be found without opening the logs. Never the text of an error.
+function why(e) {
+  if (e && e.code === 'no-answer') return 'no-answer';
+  if (e instanceof Anthropic.APIError) return /credit balance/i.test(e.message) ? 'claude-credit' : e.status ? `claude-${e.status}` : 'claude-connection';
+  return e && Number.isInteger(e.code) ? `data-${e.code}` : 'other';
+}
 const CODES = { 'sign-in': 'unauthenticated', unverified: 'failed-precondition', 'bad-request': 'invalid-argument', 'bad-photo': 'invalid-argument', 'day-limit': 'resource-exhausted', 'month-limit': 'resource-exhausted' };
 
 exports.findCoffee = onCall({
@@ -40,7 +46,8 @@ exports.findCoffee = onCall({
   } catch (e) {
     const c = e && Object.hasOwn(CODES, e.code) ? CODES[e.code] : null;
     if (c) throw new HttpsError(c, e.code);
-    logger.error('findCoffee', e && e.name, e && (e.status || e.code)); // never the search, the photo or the person
-    throw new HttpsError('unavailable', 'try-later');
+    const reason = why(e);
+    logger.error('findCoffee', e && e.name, reason, e && e.type); // never the search, the photo or the person
+    throw new HttpsError('unavailable', 'try-later', { why: reason });
   }
 });

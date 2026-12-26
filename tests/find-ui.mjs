@@ -10,7 +10,7 @@ const root = new URL("..", import.meta.url).pathname, SHOTS = process.env.SHOTS;
 const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
 const server = createServer((q, s) => { const f = join(root, new URL(q.url, "http://x").pathname.replace(/\/$/, "/index.html")); if (!existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": TYPE[extname(f)] || "text/plain" }); s.end(readFileSync(f)); });
 await new Promise(r => server.listen(8766, "127.0.0.1", r));
-const browser = await pw[process.env.E2E_BROWSER || "chromium"].launch();
+const KIND = process.env.E2E_BROWSER || "chromium", browser = await pw[KIND].launch(KIND === "chromium" ? { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } : {});
 const FN = "https://europe-west1-cafe-lab-6fd23.cloudfunctions.net/findCoffee", CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
 const problems = [];
 async function open({ on = true, signedIn = true, lang = "en" } = {}) {
@@ -70,6 +70,24 @@ const B = { roaster: "Example Roasters", name: "Night", roast: null, robusta: nu
   for (const [m, rx] of [["day-limit", /laatste online/], ["unverified", /Bevestig/], ["constructor", /werkt nu niet/]]) { t.reply({ error: { message: m, status: "X" } }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("[role=alert]"); assert.match(await p.innerText("#fcOut"), rx); }
   // every text of this screen has a Dutch version
   assert.doesNotMatch(await p.innerText("#findBox"), /\b(your|the|with)\b/i); await t.done();
+}
+{ // the camera inside the app: agreement first, one tap, nothing left running
+  const t = await open(), p = t.page; t.reply({ result: { coffees: [A] } });
+  if (KIND !== "chromium") await p.evaluate(() => { // a drawn picture instead of a real camera
+    navigator.mediaDevices.getUserMedia = async () => { const c = document.createElement("canvas"); c.width = 640; c.height = 480; const x = c.getContext("2d"); setInterval(() => { x.fillStyle = "#" + (Date.now() % 900 + 100); x.fillRect(0, 0, 640, 480); }, 40); return c.captureStream(20); }; });
+  await p.evaluate(() => { const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.__cams = []; navigator.mediaDevices.getUserMedia = async o => { const s = await g(o); __cams.push(s); return s; }; });
+  const live = () => p.evaluate(() => __cams.filter(s => s.getTracks().some(x => x.readyState === "live")).length);
+  await p.click("#fcPhoto"); assert.equal(await p.evaluate(() => __cams.length), 0, "no camera before the person agrees"); await p.click("[data-fc=ok]");
+  await p.waitForSelector("#camShot:enabled"); assert.equal(await live(), 1); await t.snap("6-camera");
+  await p.click("#camShot"); await p.waitForSelector("[data-fc=have]"); assert.equal(await live(), 0, "the camera stops after the photo"); assert.equal(await p.evaluate(() => $("camDlg").open), false);
+  assert.equal(Buffer.from(t.sent[0].photo, "base64").readUInt16BE(0), 0xffd8);
+  await p.click("#fcPhoto"); await p.waitForSelector("#camShot:enabled"); await p.click("#camClose"); assert.equal(await live(), 0, "closing stops the camera"); assert.equal(t.sent.length, 1);
+  await p.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("no", "NotAllowedError"); }; });
+  await p.click("#fcPhoto"); await p.waitForFunction(() => /blocked/.test($("camSay").textContent)); assert.equal(await p.isDisabled("#camShot"), true); await t.snap("7-blocked");
+  const [pick] = await Promise.all([p.waitForEvent("filechooser"), p.click("#camFile")]); await pick.setFiles(await photo(p)); await p.waitForSelector("[data-fc=have]"); assert.equal(t.sent.length, 2, "a photo from the gallery still works");
+  t.reply({ error: { message: "try-later", status: "UNAVAILABLE", details: { why: "claude-credit" } } }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("#fcOut [role=alert]"); assert.match(await p.innerText("#fcOut"), /claude-credit/);
+  await p.evaluate(() => { setup.lang = "nl"; applyLang(); }); await p.click("#fcPhoto"); await p.waitForFunction(() => /geblokkeerd/.test($("camSay").textContent)); assert.doesNotMatch(await p.innerText("#camDlg"), /\b(your|the|with)\b/i);
+  await t.done();
 }
 { const t = await open({ signedIn: false }), p = t.page; await p.evaluate(() => { setup.aiOk = "x"; }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("[data-fc=sign]"); assert.equal(t.sent.length, 0); await t.done(); }
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("find-ui: all good");
