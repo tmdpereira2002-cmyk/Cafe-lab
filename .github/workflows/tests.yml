@@ -39,6 +39,8 @@ jobs:
         run: |
           npm run test:find
           npm run test:find-ui
+      - name: Every brewer (drinks, fixes, bags, ratios, texts)
+        run: npm run test:brewers
       - name: Firestore rules tests
         run: npm run test:rules
       - name: Two-device end-to-end test (Chromium)

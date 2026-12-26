@@ -167,7 +167,7 @@ function ice(list,sz=11){return list.map(([x,y,r])=>`<g transform="translate(${x
 const LAY={esp:["Coffee",m("Crema")],milk:["Latte","#F0DABB"],foam:["Foam",m("FoamTop")],water:["Long","#A9713F"],choc:["Choc","#5A3120"],ice:["Ice","#E6F4FA"],cream:["Cream","#FFF6E2"]};
 const SHAPE={demi:[21,56,12,90,1],small:[27,49,15,91,1],cup:[36,45,18,93,1],mug:[27,30,25,97],glass:[25,42,20,97],tall:[20,16,15.5,99]};
 const HAND={demi:"M119 62c12-2 12 16-2 16",small:"M125 57c14-2 14 21-3 21",cup:"M134 53c16-2 15 25-5 25",mug:"M127 42c17-2 17 36-1 36"};
-function drink(d){const s=SHAPE[d.cup]||SHAPE.cup,cold=/^(Iced|Affogato)/.test(d.n),sau=["demi","small","cup"].includes(d.cup),b=s[3],rx=s[0]*1.75;
+function drink(d){const s=SHAPE[d.cup]||SHAPE.cup,cold=/^Affogato/.test(d.n)||d.L.some(l=>l[2]==="ice"),sau=["demi","small","cup"].includes(d.cup),b=s[3],rx=s[0]*1.75;
  const L=d.L.filter(l=>l[2]!=="ice").map(([,f,c])=>[f,LAY[c][0],LAY[c][1]]),iced=d.L.some(l=>l[2]==="ice");
  if(iced){const tot=L.reduce((a,l)=>a+l[0],0);L.forEach(l=>l[0]/=tot)}
  const saucer=sau?sh(100,b+6,rx*1.12,6)+el(100,b+3.8,rx,rx*.125,"#B4BDC7")+el(100,b+2.4,rx,rx*.12,m("Plate"))+el(100,b+1.8,s[2]*1.5,s[2]*.17,"#AEB7C1",'opacity=".45"'):"";
