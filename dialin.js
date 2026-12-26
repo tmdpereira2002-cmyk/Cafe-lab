@@ -17,8 +17,9 @@ const DIAL={
   phin:{fits:["fine","medium"],levers:["grind","temp"]},buna:{fits:["medium"],levers:["time"],sec:60},
   olla:{fits:["medium","coarse"],levers:["time"],sec:60},kok:{fits:["coarse"],levers:["time"],sec:60}};
 const COLD_H=14;
-// Bialetti's basket decides the dose: water below the valve (Moka Express) and about 1 g per 10 ml, level and not pressed
-const MOKA_POT={1:[6,60],2:[9,90],3:[14,130],4:[18,185],6:[25,250],9:[40,410],12:[58,595]};
+// The basket decides the dose: about 1 g per 10 g of water, level and not pressed. Bialetti's 60, 90, 130, 185, 250, 410
+// and 595 ml are the coffee that comes OUT; about 87% of the water does (134 g from 150 g in Angeloni et al.), so more goes in.
+const MOKA_POT={1:[7,70],2:[10,105],3:[15,150],4:[20,210],6:[25,285],9:[45,470],12:[62,680]};
 // Moka pot: minutes on medium-low heat until it gurgles, for hot or cold water in the base. A guide only: stoves differ.
 const mokaSecs=(n,wt)=>wt==="cold"?(n<=3?330:n<=6?510:660):(n<=3?180:n<=6?240:360);
 const wtOf=()=>mset("moka").wt==="cold"?"cold":"hot";
@@ -263,6 +264,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("#logAny,[data-lo
 // ---------- After the brew: what you really used, and how it tasted ----------
 const parseTime=v=>{const m=/^\s*(\d{1,3})\s*[:.]\s*(\d{2})\s*$/.exec(v);if(m)return +m[2]<60?+m[1]*60+ +m[2]:null;return /^\s*\d{1,3}\s*$/.test(v)?+v*60:null};
 const halfStep=v=>{v=+v||0;return Math.sign(v)*(Math.abs(v)<1?.5*!!v:1)};
+// People often know how much coffee came out, not how much water went in. The wet grounds (and a moka pot's base) keep
+// this many grams of water per gram of coffee, measured by Angeloni et al. and Coava; the rest is in the cup.
+const OUT_KEEP={v60:2.9,drip:2.9,french:3.4,aeropress:2.3,moka:1.5,cold:2,phin:2};
+const inOf=(k,f)=>f.out!=null?Math.round(f.out+OUT_KEEP[k]*(+f.c||0)):f.w,outOf=(k,f)=>f.w==null?null:Math.max(0,Math.round(f.w-OUT_KEEP[k]*(+f.c||0)));
+const WATER_HINT={moka:"Water means what you put in the base, not the coffee that came out.",drip:"Water means what you put in the tank, not the coffee that came out.",iced:"Water means the hot water you poured, without the ice."};
+const waterAsk=(k,f)=>k==="espresso"?"":`<p class="hint">${f.out!=null?"The app adds the water that stays in the wet coffee.":WATER_HINT[k]||"Water means what you poured in, not the coffee that came out."}</p>${OUT_KEEP[k]?`<button type="button" class="linkBtn" id="outSwap">${f.out!=null?"I know how much water I put in":"I only know how much coffee came out"}</button>`:""}`;
 let rateState={taste:null,strength:null,f:{}};
 function startRate(time){const {c,w}=amounts(sm),q=mset(sm);
   rateState={taste:null,strength:null,dt:dtOf(sm),plan:timed(brewSteps(sm)),pre:isPre(),grinder:setup.grinder,f:{c,w,temp:tempOf(sm),time:!time?"":sm==="espresso"?time:mmss(time),hrs:hrsOf(sm),grind:isPre()?"":grindNow(sm),pack:packOf(sm),wt:wtOf()}};
@@ -274,19 +281,20 @@ function drawRate(){const R=rateState,f=R.f,k=sm,q=(kk,opts)=>`<div class="rq" d
   const inp=(id,l,v,a)=>`<label class="field"><span>${l}</span><input data-rf="${id}" value="${escH(v??"")}" ${a}></label>`,num='type="number" inputmode="decimal" step="any" min="0"';
   $("rate").innerHTML=`<div class="panel"><h2>${R.edit?"Fix this brew":"How was it?"}</h2>${mset(k).bean&&!R.edit?`<p class="hint">${escH(beanName(mset(k).bean))}</p>`:""}
    <b>What did you really use?</b><p class="hint">Change anything that was different. The next tip uses these numbers.</p>
-   <div class="grid">${inp("c",coffeeLabel(),setup.noScale?spoonN(f.c):f.c,num)}${inp("w",waterLabel(k),f.w,num)}
+   <div class="grid">${inp("c",coffeeLabel(),setup.noScale?spoonN(f.c):f.c,num)}${f.out!=null?inp("out",setup.noScale?"Coffee that came out (ml)":"Coffee that came out (g)",f.out,num):inp("w",waterLabel(k),f.w,num)}
    ${k==="cold"?inp("hrs","Steeped (hours)",f.hrs,num):k==="espresso"?inp("time","Time (s)",f.time,num):inp("time","Brew time (min:sec)",f.time,`inputmode="text" maxlength="6" placeholder="${mmss(R.plan||240)}" autocomplete="off"`)}
    ${f.temp==null?"":inp("temp",setup.units==="F"?"Water temperature (°F)":"Water temperature (°C)",setup.units==="F"?Math.round(f.temp*9/5+32):f.temp,num)}
    ${R.pre?"":inp("grind","Your grinder setting",f.grind,'maxlength="20" autocomplete="off" placeholder="e.g. 18 or 5C"')}</div>
+   ${waterAsk(k,f)}
    ${k==="moka"?wtSeg(f.wt,"data-rwt"):""}
    ${R.pre?`<div class="packBox"><b>How is your pack ground?</b>${packChips(f.pack,"data-rpack")}</div>`:""}
    <b>Taste</b>${q("taste",[[-1,"Sour",-1.5,"Sharp, like lemon juice"],[-.5,"A bit sour",-.5,"Nearly there, slightly sharp"],[0,"Just right",0,"Sweet and smooth"],[.5,"A bit bitter",.5,"Nearly there, slightly dry"],[1,"Bitter",1.5,"Harsh, like burnt toast"]])}
    <div class="tasteHelp"><b>Sour or bitter?</b><p><b>Sour</b> <span>is sharp and makes your mouth water, like lemon. Too little came out of the coffee.</span></p><p><b>Bitter</b> <span>is dry and stays after you swallow, like very dark chocolate. Too much came out of the coffee.</span></p></div>
    <b>Strength</b>${q("strength",[[-1,"Too weak",-1,"Thin and watery"],[-.5,"A bit weak",-.5,"Could use more flavour"],[0,"Just right",0,"Full, but easy to drink"],[.5,"A bit strong",.5,"Slightly too heavy"],[1,"Too strong",1,"Heavy, hard to finish"]])}
    <button type="button" id="saveRate" ${R.taste==null||R.strength==null?"disabled":""}>${R.edit?"Save changes":"Save to journal"}</button><button type="button" class="linkBtn" id="rateBack">Back to the recipe</button><div id="tip"></div></div>`}
-document.getElementById("rate").addEventListener("input",e=>{const k=e.target.dataset.rf;if(!k)return;const v=e.target.value;rateState.f[k]=k==="grind"||k==="time"?v:v===""?null:k==="c"&&setup.noScale?spoonG(+v):k==="temp"&&setup.units==="F"?Math.round((+v-32)*5/9):+v});
-function saveRate(btn){const R=rateState,f=R.f,s=mset(sm),bad=(m,k)=>{toast(m);$("rate").querySelector(`[data-rf="${k}"]`)?.focus()};
-  if(!okNum(f.c,.5,500))return bad("Check the coffee amount","c");if(!okNum(f.w,5,5000))return bad("Check the water amount","w");
+document.getElementById("rate").addEventListener("input",e=>{const k=e.target.dataset.rf;if(!k)return;const v=e.target.value;rateState.f[k]=k==="grind"||k==="time"?v:v===""?(k==="out"?0:null):k==="c"&&setup.noScale?spoonG(+v):k==="temp"&&setup.units==="F"?Math.round((+v-32)*5/9):+v});
+function saveRate(btn){const R=rateState,f={...R.f,w:inOf(sm,R.f)},s=mset(sm),bad=(m,k)=>{toast(m);$("rate").querySelector(`[data-rf="${k}"]`)?.focus()};
+  if(!okNum(f.c,.5,500))return bad("Check the coffee amount","c");if(!okNum(f.w,5,5000)||(f.out!=null&&!okNum(f.out,5,5000)))return bad(f.out!=null?"Check the coffee amount":"Check the water amount",f.out!=null?"out":"w");
   if(f.temp!=null&&!okNum(f.temp,50,100))return bad("Check the temperature","temp");
   let time=null;if(sm==="cold"){if(!okNum(f.hrs,1,72))return bad("Check the hours","hrs");time=Math.round(f.hrs*3600)}
   else if(sm==="espresso"){time=+f.time;if(!(time>0&&time<600))return bad("Fill in the time in seconds","time")}
@@ -314,6 +322,8 @@ document.getElementById("rate").addEventListener("click",e=>{const b=e.target.cl
     else{const k=b.closest(".rq").dataset.q;R[k]=+b.dataset.v;mark(`[data-q="${k}"] .rbtn`,x=>x===b)}
     const sv=$("saveRate");sv.disabled=R.taste==null||R.strength==null;sv.textContent=R.edit?"Save changes":"Save to journal";$("tip").innerHTML="";trTree($("rate"));return}
   const id=e.target.id;if(id==="saveRate")saveRate(e.target);
+  // water in or coffee out: when fixing an old cup, the number noted then is most likely the coffee that came out
+  if(id==="outSwap"){const R=rateState,f=R.f;if(f.out!=null){f.w=inOf(sm,f);delete f.out}else f.out=R.edit!=null?f.w:outOf(sm,f);drawRate();$("rate").querySelector(`[data-rf="${f.out!=null?"out":"w"}"]`).focus()}
   if(id==="rateBack"||id==="again"){recipeStep("recipe");renderRecipe();scrollTo({top:0,behavior:"instant"})}
   if(e.target.dataset.goto)show(e.target.dataset.goto)});
 
@@ -336,3 +346,5 @@ rx:[
  [/^Let it brew (\d+) seconds shorter$/,"Deixa infundir menos $1 segundos","Laat het $1 seconden korter trekken"],
  [/^Steep for about (\d+) hours instead of (\d+)$/,"Deixa em infusão cerca de $1 horas em vez de $2","Laat ongeveer $1 uur trekken in plaats van $2"],
  [/^Cover and leave it in the fridge for about (\d+) hours\.$/,"Tapa e deixa no frigorífico cerca de $1 horas.","Dek af en zet het ongeveer $1 uur in de koelkast."]]};
+Object.assign(DIAL_TR.pt,{"Water means what you put in the base, not the coffee that came out.":"Água é a que puseste na base, não o café que saiu.","Water means what you put in the tank, not the coffee that came out.":"Água é a que puseste no depósito, não o café que saiu.","Water means the hot water you poured, without the ice.":"Água é a água quente que deitaste, sem o gelo.","Water means what you poured in, not the coffee that came out.":"Água é a que deitaste, não o café que saiu.","The app adds the water that stays in the wet coffee.":"A app soma a água que fica no café molhado.","I know how much water I put in":"Sei quanta água pus","I only know how much coffee came out":"Só sei quanto café saiu","Coffee that came out (g)":"Café que saiu (g)","Coffee that came out (ml)":"Café que saiu (ml)"});
+Object.assign(DIAL_TR.nl,{"Water means what you put in the base, not the coffee that came out.":"Water is wat je in de onderkant deed, niet de koffie die eruit kwam.","Water means what you put in the tank, not the coffee that came out.":"Water is wat je in het reservoir deed, niet de koffie die eruit kwam.","Water means the hot water you poured, without the ice.":"Water is het hete water dat je schonk, zonder het ijs.","Water means what you poured in, not the coffee that came out.":"Water is wat je erin schonk, niet de koffie die eruit kwam.","The app adds the water that stays in the wet coffee.":"De app telt het water erbij dat in de natte koffie blijft.","I know how much water I put in":"Ik weet hoeveel water ik erin deed","I only know how much coffee came out":"Ik weet alleen hoeveel koffie eruit kwam","Coffee that came out (g)":"Koffie die eruit kwam (g)","Coffee that came out (ml)":"Koffie die eruit kwam (ml)"});

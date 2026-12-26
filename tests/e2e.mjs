@@ -338,7 +338,7 @@ try {
   // 10c. Dial-in for every brewer: your own numbers are kept, and drive the next cup
   await G.page.setViewportSize({ width: 390, height: 800 });
   await G.page.evaluate(() => { setup.lang = "en"; setup.ground = "pre"; setup.simple = {}; applyLang(); pickMethod("moka"); cups = 6; mset("moka").cups = 6; renderRecipe(); });
-  assert.deepEqual(await G.page.evaluate(() => amounts("moka")), { c: 25, w: 250 }, "a 6-cup moka pot gets what fits its basket");
+  assert.deepEqual(await G.page.evaluate(() => amounts("moka")), { c: 25, w: 285 }, "a 6-cup moka pot gets what fits its basket");
   const heat = () => G.page.evaluate(() => { const s = brewSteps("moka"); return [/hot water/.test(s[0][1]), /cold water/.test(s[0][1]), s[2][2], s[2][3]]; });
   assert.deepEqual(await heat(), [true, false, 240, true], "hot water: about 4 minutes, and the step waits for you");
   await G.page.click("[data-wt=cold]"); assert.deepEqual(await heat(), [false, true, 510, true], "cold water takes longer");
@@ -351,7 +351,7 @@ try {
   await G.page.fill("[data-rf=c]", "24"); await G.page.fill("[data-rf=time]", "4:30");
   assert.deepEqual(await G.page.evaluate(() => { const s = document.querySelector("[data-q=strength] [data-v='0']"); document.querySelector("[data-q=taste] [data-v='1']").click(); const kept = s.isConnected; s.click(); return [kept, $("saveRate").disabled]; }), [true, false], "two quick taps both count");
   await G.page.click("#saveRate");
-  assert.deepEqual(await G.page.evaluate(() => { const s = shots.at(-1); return [s.style, s.dose, s.yield, s.time, s.gsize, s.cups]; }), ["moka", 24, 250, 270, "fine", 6]);
+  assert.deepEqual(await G.page.evaluate(() => { const s = shots.at(-1); return [s.style, s.dose, s.yield, s.time, s.gsize, s.cups]; }), ["moka", 24, 285, 270, "fine", 6]);
   assert.match(await G.page.textContent("#tip"), /lower heat/);
   await G.page.click("#again");
   assert.equal(await G.page.inputValue("#amtC"), "24", "the next recipe starts from what you really used");
@@ -456,15 +456,22 @@ try {
   await G.page.evaluate(() => { setup.lang = "en"; save(); saveSetup(); });
   // the chart: every drink and brew method, each around its own recipe; a coffee; an empty state; hostile names stay text
   assert.deepEqual(await G.page.evaluate(() => { const bad = [], keep = [shots, beans, setup.simple, sm, cups]; setup.simple = {}; shots = [];
-    for (const k in METHODS) { sm = k; cups = METHODS[k].sizes ? 3 : 1; const a = stdAmounts(k, cups), b = chBox(METHODS[k].style), t = k === "cold" ? 50400 : timed(brewSteps(k)), r = a.w / a.c; if (r < b.lo || r > b.hi || t < b.tLo || t > b.tHi) bad.push([k, r, t]); }
+    for (const k in METHODS) for (const n of METHODS[k].sizes || Array.from({ length: METHODS[k].max }, (_, i) => i + 1)) { sm = k; cups = n; const a = stdAmounts(k, cups), b = chBox(METHODS[k].style, a.c), t = k === "cold" ? 50400 : timed(brewSteps(k)), r = a.w / a.c; if (r < b.lo || r > b.hi || (!b.free && (t < b.tLo || t > b.tHi))) bad.push([k, n, r, t]); const st = STYLES[METHODS[k].style]; if (st.lo !== b.lo || st.hi !== b.hi) bad.push("two targets " + k); if (!CH_SURE[METHODS[k].style] || !CH_SRC[METHODS[k].style]) bad.push("no source " + k); }
     beans = [...beans, { id: "x1", name: "<img src=x onerror=alert(1)>", roast: "medium" }];
     show("hist"); const opts = [...$("chStyle").options].map(o => o.value); for (const k in METHODS) if (!opts.includes(METHODS[k].style)) bad.push("missing " + k);
     const mk = (id, o) => ({ id, at: "2026-12-24T10:00", simple: true, style: "moka", grind: "pre-ground", bean: "x1", dose: 14, yield: 130, time: 240, taste: 0, strength: 0, cups: 3, ...o });
     chSel.style = "moka"; chSel.bean = ""; renderHist(); if ($("chNone").hidden) bad.push("no empty state");
     shots = [mk(1, {}), mk(2, { time: 250 }), mk(3, { time: null }), mk(4, { style: "espresso", dose: 18, yield: 36, time: 26 })]; chSel.bean = "x1"; renderHist(); if (document.querySelectorAll("#chart g[data-j]").length !== 3 || $("chart").querySelector(".chSweet") || $("chNoTime").hidden) bad.push("moka dots");
     shots.push(mk(5, { time: 230 })); renderHist(); if (!$("chart").querySelector(".chSweet")) bad.push("no sweet spot");
+    // a moka pot is never judged by its time; a cup called just right outside the box makes the box bigger, a slip far outside doesn't
+    const inBox = s => { const v = chView("moka", [s]); return v.fx(s) >= v.box[0] && v.fx(s) <= v.box[1] && v.fy(s) >= v.box[2] && v.fy(s) <= v.box[3]; };
+    if (!inBox(mk(6, { time: 100 })) || !inBox(mk(6, { time: 640, yield: 100 }))) bad.push("moka time judged");
+    if (chOwn(chBox("moka"), [mk(6, { yield: 84 })])?.lo !== 6 || chOwn(chBox("moka"), [mk(6, { yield: 30 })]) || chOwn(chBox("moka"), [mk(6, { yield: 84, taste: 1 })])) bad.push("own box");
+    shots.push(mk(7, { yield: 84 })); renderHist(); if (!$("chart").querySelector(".chOwn") || !/cup/.test($("chTips").textContent)) bad.push("own box not drawn");
+    // only the coffee that came out is known: the water in is worked out from it
+    editBrew(7); $("outSwap").click(); if (rateState.f.out !== 84 || inOf("moka", rateState.f) !== 105) bad.push(["out", rateState.f]); for (const l of ["pt", "nl"]) for (const e of document.querySelectorAll("#rate .field span,#outSwap")) { if (trText(e.textContent) == null && !(e.textContent in (l === "pt" ? PT : NL))) bad.push([l, e.textContent]); } $("saveRate").click(); if (shots.find(x => x.id === 7).yield !== 105) bad.push("not saved"); shots = shots.filter(x => x.id !== 7); show("hist"); chSel.style = "moka";
     chSel.style = "all"; renderHist(); if (document.querySelectorAll("#chart g[data-j]").length !== 5) bad.push("all"); if (/NaN|undefined/.test($("tab-hist").innerHTML)) bad.push("NaN"); if (document.querySelector("#tab-hist img")) bad.push("html");
-    for (const l of ["pt", "nl"]) for (const st of opts) for (const xs of [shots, []]) { const all = shots; shots = xs; setup.lang = "en"; chSel.style = st; renderHist(); setup.lang = l; for (const e of document.querySelectorAll("#chart text,#chHint,#chartBox,#chNone b,#chNone p,#chNone button,#chNoTime,#chTapHint")) { const t = e.textContent; if (t && !/^[\d:.sh –]+$/.test(t) && trText(t) == null) bad.push([l, t]); } shots = all; }
+    for (const l of ["pt", "nl"]) for (const st of opts) for (const xs of [shots, []]) { const all = shots; shots = xs; setup.lang = "en"; chSel.style = st; renderHist(); setup.lang = l; for (const e of document.querySelectorAll("#chart text,#chHint,#chartBox,#chNone b,#chNone p,#chNone button,#chNoTime,#chTapHint,#chTips li,#chSure b,#chSure p")) { const t = e.textContent; if (t && !/^[\d:.sh –]+$/.test(t) && trText(t) == null) bad.push([l, t]); } shots = all; }
     setup.lang = "en"; [shots, beans, setup.simple, sm, cups] = keep; chSel.style = "phin"; chSel.bean = ""; shots = []; renderHist(); return bad.slice(0, 5); }), [], "the chart works for every way of making coffee");
   await G.page.click("[data-chmake=phin]"); assert.equal(await G.page.evaluate(() => sm + page), "phinrecipe", "an empty chart leads to the recipe");
   console.log("✔ dial-in for every brewer, formula from grams, ground packs, correcting a brew");
