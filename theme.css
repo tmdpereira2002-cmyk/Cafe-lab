@@ -27,7 +27,7 @@
   color-scheme:dark}
 
 /* ---------- type ---------- */
-body{font:15.5px/1.5 var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"ss01","cv11";padding-block:16px 116px}
+body{font:15.5px/1.5 var(--body);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"ss01","cv11";padding-block:16px calc(116px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3{font-family:var(--display);font-weight:700;font-stretch:82%;letter-spacing:-.018em;line-height:1.08}
 h1{font-size:27px;font-weight:800;font-stretch:76%}
 h2{font-size:27px}
@@ -356,3 +356,15 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 #chart{max-width:none}#chart g[data-j]{cursor:pointer}#chart .chTap{animation:none}#chart.chEmpty{opacity:.55}
 #chart text.chSweet{font:700 22px var(--display);fill:var(--good)}
 #chNone:not([hidden]){display:flex;flex-direction:column;gap:8px;align-items:flex-start}#chNone p{margin:0}
+/* every brewer: fixes, drinks and bags */
+.fixBox{display:flex;flex-direction:column;gap:6px;background:var(--crema-soft);border-radius:var(--r-m);padding:14px;min-width:0}
+.fixBox .kchips,.bagBrews .kchips{min-width:0;max-width:100%}
+.fixBox .fixList{margin:0;padding-left:20px}
+.brewGos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.brewGo{justify-content:flex-start;gap:8px;padding:8px 10px;text-align:left;min-width:0}.brewGo svg{width:36px;height:36px;flex:none}.brewGo span{min-width:0;overflow-wrap:anywhere}
+.bagBrews{display:flex;flex-direction:column;gap:8px;margin:12px 0;min-width:0}
+.bagCup{width:100%;grid-template-columns:40px minmax(0,1fr) 32px;padding:8px 10px;background:var(--bg);background-image:none;box-shadow:none;color:var(--ink);text-align:left;border:0;border-radius:14px}
+#setupForm label:has(#suDrink):has(+ label[hidden]){grid-column:1/-1}
+/* calculators: a number that followed another card lights up for a moment */
+@keyframes linked{from{background-color:var(--crema-soft);box-shadow:0 0 0 2px var(--crema)}}.linked{animation:linked 1s ease-out}
+@media (prefers-reduced-motion:reduce){.linked{animation:none}}
