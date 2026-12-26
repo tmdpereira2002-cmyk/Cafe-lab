@@ -130,4 +130,7 @@ function count(doc, uid, day, month, perDay, perMonth) {
   return { next: { month, total: total + 1, day, by: { ...by, [uid]: n + 1 } } };
 }
 
-module.exports = { find, count, readRequest, cleanCoffees, SCHEMA, PER_DAY };
+// The daily check: the smallest possible call. It fails the same way a search would when the key or the credit is gone.
+const check = (client, model) => client.messages.create({ model, max_tokens: 16, messages: [{ role: 'user', content: 'Say ok' }] });
+
+module.exports = { find, check, count, readRequest, cleanCoffees, SCHEMA, PER_DAY };

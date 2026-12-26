@@ -337,6 +337,8 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 #fcOut{display:flex;flex-direction:column;gap:12px}#fcOut:not(:empty){margin-top:14px}
 .fcCard{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
 .fcCard a{color:var(--crema)}.fcCard .row{gap:8px;flex-wrap:wrap;margin-top:4px}.fcCard details{margin-top:4px}.fcCard .grid{margin-top:10px}
+#fcOut .field small{color:var(--muted);font-size:.8rem;line-height:1.35}#fcOut small.fcRead{color:var(--good)}#fcOut small.fcGuess{color:var(--crema)}
+.fcWords .kchip.on{border-color:var(--crema);color:var(--crema)}
 .fcBusy{display:flex;align-items:center;gap:10px}.fcBusy::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--crema);animation:fcSpin 1s linear infinite}
 @keyframes fcSpin{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){.fcBusy::before{animation-duration:4s}}
 #camDlg{width:min(560px,100%);max-width:100%;max-height:100%;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;overflow:auto}

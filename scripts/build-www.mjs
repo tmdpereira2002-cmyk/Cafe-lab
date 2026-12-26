@@ -10,7 +10,7 @@ const out = join(root, "www");
 
 // Every file the app needs at run time. A missing one stops the build.
 const REQUIRED = [
-  "index.html", "rescue.js", "art.js", "dialin.js", "grind.js", "cups.js", "chart.js", "brewers.js", "app.js", "find-coffee.js", "effects.js", "native.js", "pwa.js", "compat.js", "chips.js", "dots.js",
+  "index.html", "rescue.js", "art.js", "dialin.js", "grind.js", "cups.js", "chart.js", "brewers.js", "app.js", "read-bag.js", "reader", "find-coffee.js", "effects.js", "native.js", "pwa.js", "compat.js", "chips.js", "dots.js",
   "knowledge.js", "library.js", "lib", "milk.js", "ui-kit.js", "config.js", "fb.js", "sw.js",
   "fonts.css", "fonts", "manifest.webmanifest",
   "theme.css", "icons.js", "ground.js", "logo.svg",
@@ -19,7 +19,7 @@ const REQUIRED = [
 // Legal pages: copied when they exist.
 const OPTIONAL = ["privacy.html", "terms.html", "contact.html", "licenses.html", "licenses"];
 // Inside folders, only these kinds of file are copied.
-const FOLDER_FILES = /\.(woff2|html|txt|css|png|svg|js)$/i;
+const FOLDER_FILES = /\.(woff2|html|txt|css|png|svg|js|json|gz)$/i;
 
 const missing = REQUIRED.filter(f => !existsSync(join(root, f)));
 if (missing.length) { console.error("build-www: missing " + missing.join(", ")); process.exit(1); }
