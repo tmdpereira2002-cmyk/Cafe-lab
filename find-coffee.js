@@ -147,8 +147,7 @@ function jpeg(src,w,h){const f=Math.min(1,2000/Math.max(w,h)),c=document.createE
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.84).split(",")[1]}
 async function shrink(file){const url=URL.createObjectURL(file);
   try{const img=new Image();img.src=url;await img.decode();return jpeg(img,img.naturalWidth,img.naturalHeight)}
-  catch{try{const b=await createImageBitmap(file);return jpeg(b,b.width,b.height)}catch{throw new Error("bad-photo")}} // some browsers don't open the address of a file without internet
-  finally{URL.revokeObjectURL(url)}}
+  catch{throw new Error("bad-photo")}finally{URL.revokeObjectURL(url)}}
 
 // ---------- Barcodes and QR codes (scan.js) ----------
 // Free and without internet. The order: a bag you scanned before, then the barcode list, then a photo of the front.
@@ -193,7 +192,7 @@ const done=()=>{camClose();try{navigator.vibrate&&navigator.vibrate(40)}catch{/*
 function alike(a,b){const x=a.split(" "),y=b.split(" "),hit=(p,q)=>p.filter(w=>q.some(v=>v===w||near(w,v))).length;return hit(x,y)+hit(y,x)>=.8*(x.length+y.length)}
 function learned(x){if(!x.bag.name)return;const k=flat(title(x.bag)),b=beans.find(b=>(b.reads||[]).some(r=>alike(r,k)));if(b){x.same=[b];x.learned=true}}
 // ---------- Saved without internet: look it up when there is internet again ----------
-const later=document.createElement("div");later.id="fcLater";out.before(later);
+const later=document.createElement("div");later.id="fcLater";out.after(later); // below the results: what appears by itself must never move a button that someone is about to tap
 function waiting(){const b=online()&&canAsk()?beans.find(x=>x.later===true):null;later.innerHTML=b?`<div class="fcCard"><span class="hint">You saved this one without internet. Look up the rest?</span><b>${escH(title(b))}</b><div class="row"><button type="button" class="ghost" data-later="${escH(b.id)}">Look it up now</button><button type="button" class="linkBtn" data-later="${escH(b.id)}" data-no>No need</button></div></div>`:""}
 
 // ---------- Camera inside the app ----------
