@@ -77,6 +77,12 @@ if (KIND === "chromium") { // the camera inside the app: one tap, agreement befo
   await p.click("#fcPhoto"); await p.waitForSelector("#camShot:enabled"); assert.equal(await live(), 1); await t.snap("6-camera");
   await p.click("#camShot"); await p.waitForSelector("[data-fc=ok]"); assert.equal(t.sent.length, 0, "no photo is sent before the person agrees"); await p.click("[data-fc=ok]"); await p.waitForSelector("[data-fc=have]"); assert.equal(await live(), 0, "the camera stops after the photo"); assert.equal(await p.evaluate(() => $("camDlg").open), false);
   assert.equal(Buffer.from(t.sent[0].photo, "base64").readUInt16BE(0), 0xffd8);
+  // the page scrolls again after the camera, wherever it was opened and however it was closed
+  const scrolls = async why => { await p.waitForFunction(() => !document.documentElement.classList.contains("locked") && document.body.style.position === "", null, { timeout: 3000 }).catch(() => assert.fail("page stuck " + why)); await p.mouse.move(195, 400); await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.mouse.wheel(0, 500); await p.waitForFunction(() => scrollY > 200, null, { timeout: 3000 }).catch(() => assert.fail("no scrolling " + why)); };
+  await scrolls("after a photo"); await p.click("[data-fc=have]"); await scrolls("after saving the coffee");
+  await p.click("#fcPhoto"); await p.waitForSelector("#camShot:enabled"); await p.keyboard.press("Escape"); await scrolls("after Escape");
+  await p.evaluate(() => { $("addBag").hidden = false; $("addBag").open = true; }); await p.click("#nbPhoto"); await p.waitForSelector("#camShot:enabled"); await p.click("#camShot"); await p.waitForSelector("[data-fc=have]"); await p.waitForTimeout(800);
+  assert.ok(await p.evaluate(() => { const r = $("fcOut").getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }), "the result is on the screen"); await scrolls("after a photo from the form"); t.sent.length = 1;
   await p.click("#fcPhoto"); await p.waitForSelector("#camShot:enabled"); await p.click("#camClose"); assert.equal(await live(), 0, "closing stops the camera"); assert.equal(t.sent.length, 1);
   await p.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("no", "NotAllowedError"); }; });
   await p.click("#fcPhoto"); await p.waitForFunction(() => /blocked/.test($("camSay").textContent)); assert.equal(await p.isDisabled("#camShot"), true); await t.snap("7-blocked");
