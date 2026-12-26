@@ -8,10 +8,11 @@ const start = () => ready ||= (async () => {
   const wasmBinary = h[0] !== 0x1f || h[1] !== 0x8b ? b : await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   await prepareZXingModule({ overrides: { wasmBinary }, fireImmediately: true });
 })().catch(e => { ready = null; throw e; });
-onmessage = async ({ data: { id, image } }) => {
+// only the bytes come over: not every browser can move the memory of a whole ImageData
+onmessage = async ({ data: { id, w, h, b } }) => {
   try {
     await start();
-    const found = await readBarcodes(image, { formats: ["EAN-13", "EAN-8", "UPC-A", "UPC-E", "QRCode", "DataMatrix"], maxNumberOfSymbols: 8, tryHarder: true, textMode: "Plain" });
+    const found = await readBarcodes(new ImageData(new Uint8ClampedArray(b), w, h), { formats: ["EAN-13", "EAN-8", "UPC-A", "UPC-E", "QRCode", "DataMatrix"], maxNumberOfSymbols: 8, tryHarder: true, textMode: "Plain" });
     postMessage({ id, codes: found.filter(c => c.isValid).map(c => ({ format: String(c.format), text: c.text })) });
-  } catch { postMessage({ id, codes: [] }); }
+  } catch (e) { postMessage({ id, codes: [], error: String(e && e.message).slice(0, 200) }); }
 };

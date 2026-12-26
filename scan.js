@@ -31,12 +31,12 @@ const find=g=>{const x=book&&book.get(g);return x?line(...x):null};
 // every coffee in the list for which test(brand, name) says yes
 function search(score,n){if(!book)return [];const out=[];for(const [r,c] of book.values()){const s=score(r,c[1]);if(s>0)out.push([s,r,c])}return out.sort((a,b)=>b[0]-a[0]).slice(0,n).map(x=>line(x[1],x[2]))}
 
-let worker=null,n=0,idle=0;const waiting=new Map();
+let worker=null,n=0,idle=0,trouble="";const waiting=new Map();
 function quit(){clearTimeout(idle);if(worker)worker.terminate();worker=null;for(const ok of waiting.values())ok([]);waiting.clear()}
 // a picture (ImageData) in, codes out. A failure is the same as no code: the photo still works.
 function read(image,wait=8000){clearTimeout(idle);
-  if(!worker){try{worker=new Worker("scan/worker.js",{type:"module"})}catch{return Promise.resolve([])}worker.onerror=quit;
-    worker.onmessage=e=>{const ok=waiting.get(e.data.id);if(ok){waiting.delete(e.data.id);ok(Array.isArray(e.data.codes)?e.data.codes.slice(0,8):[])}}}
-  return new Promise(ok=>{const id=++n,t=setTimeout(()=>{waiting.delete(id);ok([])},wait);waiting.set(id,x=>{clearTimeout(t);clearTimeout(idle);idle=setTimeout(quit,60000);ok(x)});worker.postMessage({id,image},[image.data.buffer])})}
-root.BagCodes={gtin,understand,have,get,open,find,search,read,ready:()=>!!book,stop:quit};
+  if(!worker){try{worker=new Worker("scan/worker.js",{type:"module"})}catch{return Promise.resolve([])}worker.onerror=e=>{trouble="start: "+(e&&e.message);quit()};
+    worker.onmessage=e=>{if(e.data.error)trouble=String(e.data.error);const ok=waiting.get(e.data.id);if(ok){waiting.delete(e.data.id);ok(Array.isArray(e.data.codes)?e.data.codes.slice(0,8):[])}}}
+  return new Promise(ok=>{const id=++n,t=setTimeout(()=>{trouble="slow";waiting.delete(id);ok([])},wait);waiting.set(id,x=>{clearTimeout(t);clearTimeout(idle);idle=setTimeout(quit,60000);ok(x)});worker.postMessage({id,w:image.width,h:image.height,b:image.data.buffer},[image.data.buffer])})}
+root.BagCodes={error:()=>trouble,gtin,understand,have,get,open,find,search,read,ready:()=>!!book,stop:quit};
 })(typeof window==="undefined"?globalThis:window);
