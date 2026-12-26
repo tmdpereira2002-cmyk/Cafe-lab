@@ -336,7 +336,7 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .fcBar{display:flex;gap:8px;margin-top:10px}.fcBar input{flex:1;min-width:0}.fcBar button{flex:none}
 #fcOut{display:flex;flex-direction:column;gap:12px}#fcOut:not(:empty){margin-top:14px}
 .fcCard{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
-.fcCard a{color:var(--crema)}.fcCard .row{gap:8px;flex-wrap:wrap;margin-top:4px}.fcCard details{margin-top:4px}.fcCard .grid{margin-top:10px}
+.fcCard a,#fcOut .hint a{color:var(--crema)}#fcLater:not(:empty){margin-top:14px}.fcCard .row{gap:8px;flex-wrap:wrap;margin-top:4px}.fcCard details{margin-top:4px}.fcCard .grid{margin-top:10px}
 #fcOut .field small{color:var(--muted);font-size:.8rem;line-height:1.35}#fcOut small.fcRead{color:var(--good)}#fcOut small.fcGuess{color:var(--crema)}
 .fcWords .kchip.on{border-color:var(--crema);color:var(--crema)}
 .fcBusy{display:flex;align-items:center;gap:10px}.fcBusy::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--crema);animation:fcSpin 1s linear infinite}
