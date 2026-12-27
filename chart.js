@@ -52,7 +52,8 @@ function chHint(k,xs,sw){if(!xs.length)return "";if(k===CH_ALL)return "Every cup
 function renderHist(){
   const pts=shots.filter(s=>s.dose>0&&s.yield>0),brews=Object.keys(METHODS).filter(k=>k!=="espresso").map(k=>METHODS[k].style).filter(chBrew);
   const esp=[...new Set([...CH_ESP,...pts.map(chStyleOf).filter(k=>!chBrew(k))])],all=[CH_ALL,...esp,...brews];
-  if(!all.includes(chSel.style))chSel.style=pts.length?chStyleOf(pts[pts.length-1]):"espresso";if(!all.includes(chSel.style))chSel.style="espresso";
+  if(!all.includes(chSel.style)){const e=pts.filter(s=>!chBrew(chStyleOf(s))),l=(e.length?e:pts).at(-1);chSel.style=l?chStyleOf(l):"espresso"} // your last espresso, or else your last cup
+  if(!all.includes(chSel.style))chSel.style="espresso";
   const k=chSel.style,name=x=>METHODS[Object.keys(METHODS).find(m=>METHODS[m].style===x)].name,o=(v,l)=>`<option value="${escH(v)}">${escH(l)}</option>`;
   $("chStyle").innerHTML=o(CH_ALL,"Everything together")+esp.map(x=>o(x,STYLES[x].name)).join("")+brews.map(x=>o(x,name(x))).join("");$("chStyle").value=k;
   // every coffee in your bags, and the ones you logged before
