@@ -14,6 +14,7 @@
     "test:find-ui": "node tests/find-ui.mjs",
     "test:brewers": "node tests/brewers.mjs",
     "test:glitches": "node tests/glitches.mjs",
+    "test:guided": "node tests/guided.mjs",
     "test:stress": "node tests/stress.mjs",
     "test:native": "npm run ios:www && node tests/native.mjs",
     "ios:www": "node scripts/build-www.mjs",
