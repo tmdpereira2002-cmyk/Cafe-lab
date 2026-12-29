@@ -56,7 +56,7 @@ for (const bad of [{ at: 1e300 }, { at: -9e15 }, { at: 12345 }, { at: "yesterday
   await p.evaluate(() => { show("dial"); renderDial(1, { edit: true }); });
   await p.fill('#editForm [data-e="yield"]', "99999"); await p.click("#editForm [type=submit]"); assert.equal(await p.evaluate(() => shots[0].yield), 36);
   await p.fill('#editForm [data-e="yield"]', "40"); await p.click("#editForm [type=submit]"); assert.deepEqual(await p.evaluate(() => [shots[0].yield, shots[0]._t > 0]), [40, true]);
-  await p.evaluate(() => show("log")); await p.fill("#time", "99999999999"); assert.ok(!/too slow/.test(await p.innerText("#advice")));
+  await p.evaluate(() => show("log")); await p.click("#gsHave"); await p.fill("#time", "99999999999"); assert.ok(!/too slow/.test(await p.innerText("#advice")));
   await done();
 }
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("stress: all good");

@@ -376,3 +376,27 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 /* calculators: a number that followed another card lights up for a moment */
 @keyframes linked{from{background-color:var(--crema-soft);box-shadow:0 0 0 2px var(--crema)}}.linked{animation:linked 1s ease-out}
 @media (prefers-reduced-motion:reduce){.linked{animation:none}}
+
+/* guided.js: the espresso shot in steps, first questions, care reminders */
+.gsFields,.gsGo,.gsAfter,#ask2,#careDue{display:flex;flex-direction:column;gap:14px}
+.gsFields[hidden],.gsAfter[hidden],#ask2[hidden],#careDue[hidden]{display:none}
+.gsSum{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.gsSum>span{background:var(--sunk);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:15px}
+.gsSum>span>b{font-size:20px}.gsSum .gsBag{flex-basis:100%;font-size:17px}
+#gsEdit{align-self:flex-start;min-height:44px}
+#timerBtn.gsStart{width:100%;height:auto;min-height:72px;font-size:21px;padding:16px 18px;gap:12px;display:flex;align-items:center;justify-content:center}
+#timerBtn.gsStart .ico{width:28px;height:28px;fill:currentColor}
+#timerBtn.gsStart.run{background:var(--heat);color:#fff;border-color:var(--heat)}
+#gsSec{font-size:26px;min-width:5ch;text-align:right}
+#gsHave{align-self:center;min-height:44px}
+.askGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.askGrid button{flex-direction:column;gap:4px;padding:10px 4px;font-size:14px;line-height:1.2;min-height:104px;justify-content:flex-start}
+.askGrid svg{width:52px;height:52px}
+.askTwo{display:flex;flex-direction:column;gap:8px}.askTwo button{min-height:56px}
+#careDue{gap:8px;border-left:4px solid var(--gold)}
+.careRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.careRow>button{grid-column:1/-1}
+#timerBtn.gsStart.again:not(.run){min-height:48px;font-size:16px;background:var(--sunk);background-image:none;color:var(--ink);box-shadow:none}
+#timerBtn.gsStart.again:not(.run) .ico{width:18px;height:18px}
+.gsSum>span>span{font-size:14px;color:var(--muted)}
+#s-brew.asking>:not(#ask2){display:none}
