@@ -9,8 +9,9 @@ import assert from "node:assert/strict";
 const root = new URL("..", import.meta.url).pathname;
 const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png" };
 const server = createServer((q, s) => { const f = join(root, new URL(q.url, "http://x").pathname.replace(/\/$/, "/index.html")); if (!existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": TYPE[extname(f)] || "text/plain" }); s.end(readFileSync(f)); });
-await new Promise(r => server.listen(8771, "127.0.0.1", r));
+await new Promise(r => server.listen(8773, "127.0.0.1", r));
 const browser = await pw[process.env.E2E_BROWSER || "chromium"].launch(), problems = [];
+const txt = async (p, sel) => (await p.innerText(sel)).replace(/\s/g, " ");
 const D = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 16);
 const shot = (id, o) => ({ id, at: D(20 - id), bean: "mine", style: "espresso", grinder: "encore", machine: "bambino", grind: "12", dose: 18, yield: 36, time: 26, temp: 93, taste: 0, strength: 0, ...o });
 const SETUP = { grinder: "encore", machine: "bambino", drink: "espresso", dose: 18, done: true, mode: "pro", units: "C", lang: "en", langSet: true, ground: "whole" };
@@ -19,11 +20,12 @@ async function open({ setup = SETUP, shots = [] } = {}) {
   page.on("pageerror", e => problems.push(e.message)); await page.route("**/*.cloudfunctions.net/**", r => r.abort());
   await page.addInitScript(([s, sh]) => { window.__csp = []; document.addEventListener("securitypolicyviolation", e => __csp.push(e.blockedURI)); if (localStorage.getItem("tourDone")) return; localStorage.setItem("tourDone", "2");
     if (s) localStorage.setItem("setup", JSON.stringify(s)); if (sh.length) localStorage.setItem("shots", JSON.stringify(sh)); localStorage.setItem("beans", JSON.stringify([{ id: "mine", roaster: "", name: "My beans", roast: "medium", robusta: null, startTemp: 92 }])); }, [setup, shots]);
-  await page.goto("http://127.0.0.1:8771/index.html"); await page.waitForFunction(() => window.cafeLabReady === true);
+  await page.goto("http://127.0.0.1:8773/index.html"); await page.waitForFunction(() => window.cafeLabReady === true);
   return { p: page, done: async () => { problems.push(...await page.evaluate(() => __csp)); await ctx.close(); } };
 }
 { // a shot in three steps
   const { p, done } = await open({ shots: [shot(1)] });
+  assert.equal(await p.inputValue("#grind"), "12", "starts from your last settings");
   await p.click("[data-make]"); assert.equal(await p.isVisible("#time"), false, "taste comes after the shot"); assert.equal(await p.isVisible("#gsFields"), false);
   assert.match(await p.innerText("#gsSum"), /12[\s\S]*18 g[\s\S]*36 g/);
   await p.click("#gsEdit"); await p.fill("#dose", "18.5"); assert.match(await p.innerText("#gsSum"), /18\.5 g/);
@@ -59,14 +61,15 @@ async function open({ setup = SETUP, shots = [] } = {}) {
   const { p, done } = await open({ shots: Array.from({ length: 9 }, (_, i) => shot(i + 1, i === 4 ? { style: "v60", yield: 250, time: 180, notes: "Peachy café" } : {})) });
   await p.evaluate(() => show("journal")); assert.match((await p.locator("#journal .jrow").first().innerText()).replace(/\s/g, " "), /18 g in, 36 g out · grind 12/);
   await p.fill("#jSearch", "peachy cafe"); assert.equal(await p.locator("#journal .jrow").count(), 1); await p.fill("#jSearch", "<img src=x>"); assert.equal(await p.locator("#journal .jrow").count(), 0); assert.equal(await p.locator('img[src="x"]').count(), 0);
-  await p.evaluate(() => show("tools")); assert.match(await p.innerText("#tcCost"), /^€0\.22 per cup · 55 cups per bag · €12\.96 a month$/); await p.selectOption("#tcCur", "kr"); assert.match(await p.innerText("#tcCost"), /^0\.22 kr per cup/); await done();
-  for (const cur of ["constructor", 7, "<b>"]) { const t = await open({ setup: { ...SETUP, cur } }); await t.p.evaluate(() => show("tools")); assert.match(await t.p.innerText("#tcCost"), /^€/); await t.done(); }
+  await p.evaluate(() => show("tools")); assert.match(await txt(p, "#tcCost"), /^€0\.22 per cup · 55 cups per bag · €12\.96 a month$/); await p.selectOption("#tcCur", "kr"); assert.match(await txt(p, "#tcCost"), /^0\.22 kr per cup/); await done();
+  for (const cur of ["constructor", 7, "<b>"]) { const t = await open({ setup: { ...SETUP, cur } }); await t.p.evaluate(() => show("tools")); assert.match(await txt(t.p, "#tcCost"), /^€/); await t.done(); }
 }
 for (const lang of ["pt", "nl"]) { // nothing new stays in English
   const EN = /\b(your settings|make it|start|tap start|already made|all details|remind|care|every|search|browse|type in|grind|in the cup|of coffee|currency|days ago|not ticked)\b/i;
+  const snap = async (p, n) => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${lang}-${n}.png`, fullPage: false }); };
   const { p, done } = await open({ setup: { ...SETUP, lang, care: { clean: { at: Date.now() - 30 * 864e5 }, descale: { from: Date.now() } } }, shots: Array.from({ length: 9 }, (_, i) => shot(i + 1)) });
-  const see = async (k, sel) => { await p.evaluate(k => { show(k); document.querySelectorAll("main details").forEach(d => { if (d.id === "careBox") d.open = true; }); }, k); await p.waitForTimeout(80); const t = await p.innerText(sel); assert.ok(!EN.test(t.replace(/\bstart\b/gi, lang === "nl" ? "" : "start")), `${lang} ${k}: ${t}`); };
-  await see("brew", "#careDue"); await see("log", "#shotForm"); await see("you", "#careBox"); await see("journal", "#journal"); assert.ok(!/search/i.test(await p.getAttribute("#jSearch", "placeholder"))); await p.evaluate(() => show("beans")); assert.ok(!EN.test(await p.innerText("#browseLib") + await p.innerText("#addBag"))); await done();
-  const t = await open({ setup: { lang, langSet: true } }); assert.ok(!/brew with most|Skip/.test(await t.p.innerText("#ask2"))); await t.done();
+  const see = async (k, sel) => { await p.evaluate(k => { show(k); document.querySelectorAll("main details").forEach(d => { if (d.id === "careBox") d.open = true; }); }, k); await p.waitForTimeout(80); if (process.env.SHOTS) await p.locator(sel).first().scrollIntoViewIfNeeded(); await snap(p, k); const t = await p.innerText(sel); assert.ok(!EN.test(t.replace(/\bstart\b/gi, lang === "nl" ? "" : "start")), `${lang} ${k}: ${t}`); };
+  await see("brew", "#careDue"); await p.emulateMedia({ colorScheme: "dark" }); await see("log", "#shotForm"); await see("you", "#careBox"); await see("journal", "#journal"); assert.ok(!/search/i.test(await p.getAttribute("#jSearch", "placeholder"))); await p.evaluate(() => show("beans")); const bt = await p.innerText("#browseLib summary") + " / " + await p.innerText("#addBag"); assert.ok(!EN.test(bt), bt); await done();
+  const t = await open({ setup: { lang, langSet: true } }); await snap(t.p, "ask"); assert.ok(!/brew with most|Skip/.test(await t.p.innerText("#ask2"))); await t.done();
 }
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("guided: all good");

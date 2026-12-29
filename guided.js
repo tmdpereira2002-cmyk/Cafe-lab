@@ -60,6 +60,7 @@ const _show=show;show=function(k,how){_show(k,how);paintNav()};
 const _step=recipeStep;recipeStep=function(v){_step(v);paintNav()};
 openEspresso=function(){if(setup.mode!=="pro"){pickMethod("espresso");return}
   const last=espShots().filter(s=>!s.simple).pop();if(last&&!timer&&after.hidden)fillFrom(last,true);show("log")};
+{const last=espShots().filter(s=>!s.simple).pop();if(last)fillFrom(last,true)} // your last settings, not made-up ones
 fieldsOpen(!shots.some(s=>!s.example&&!s.simple));stage("plan");noTime();live();
 
 // ---------- The first time: two questions ----------
@@ -121,4 +122,5 @@ $("tcCur").onchange=()=>{setup.cur=$("tcCur").value;saveSetup();tools()};tools()
 const _home=renderHome;renderHome=function(){_home();careStart();paintAsk();if(newHere())$("askHint").hidden=true;paintCareCard()};
 const _you=renderYou;renderYou=function(){_you();paintCareBox();$("tcCur").value=curOf()};
 paintNav();if(page==="brew")renderHome();
+if(LANGS[setup.lang])["browseLib","addBag"].forEach(id=>trTree($(id))); // these texts were on the page before X() knew them
 })();
