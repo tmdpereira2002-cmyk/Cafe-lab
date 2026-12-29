@@ -438,7 +438,7 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 #guide:not([hidden]),#rate:not([hidden]),#recipe:not([hidden]){display:block}.recTop{display:flex;align-items:center;justify-content:space-between;gap:12px}.recTop svg.mpic{width:84px;height:84px;flex:none;margin:-4px 0}.recTop .stepper{margin-left:auto}@media(max-width:350px){.recTop{flex-wrap:wrap;gap:8px}.recTop svg.mpic{width:46px;height:46px}}
 .simplerLink{align-self:center;min-height:44px}
 #beanList{display:flex;flex-direction:column;gap:10px}#goAddBag{padding:10px 14px;font-size:14.5px}#addBag>*+*{margin-top:4px}
-.linkRow{width:100%}.linkRow .chev{color:var(--muted)}
+.linkRow{width:100%}.capLink{margin-top:12px}.capRow{margin:0 0 10px}.capRow .hint{display:block;margin-bottom:4px}.capRow>div{display:flex;flex-wrap:wrap;gap:6px}.capOut{margin:14px 0 18px}.capOut p{margin:12px 0 0}.capOut dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}.capOut dl>div{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:10px 12px;border-radius:14px;background:var(--gold-soft,var(--crema-soft))}.capOut dt{font-size:13px;line-height:1.25;color:var(--muted)}.capOut dd{margin:0;font-size:20px;font-weight:600}.capOut .go{background:var(--crema)}.capOut .go dt,.capOut .go dd{color:var(--on-crema)}.linkRow .chev{color:var(--muted)}
 .jKinds[hidden]{display:none}.jDay{font:600 13.5px var(--body);color:var(--muted);margin:18px 4px 8px}.jDay::first-letter{text-transform:uppercase}#journal>.jDay:first-child{margin-top:4px}
 .jList{background:var(--surface);border-radius:var(--r-l);box-shadow:var(--sh-1);overflow:hidden}
 .jList .jrow{width:100%;display:grid;grid-template-columns:46px minmax(0,1fr) 32px;gap:12px;align-items:center;padding:11px 14px 11px 10px;background:transparent;background-image:none;color:var(--ink);text-align:left;border-radius:0;font:inherit;border:0;border-top:1px solid var(--line)}.jList .jrow:first-child{border-top:0}.jList .jrow:hover{background:var(--sunk)}
@@ -599,6 +599,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
     <div class="secHead"><h2>What are you making?</h2></div>
     <p class="hint askHint" id="askHint" hidden>Tap it: you get the amounts, a timer, and one tip for next time.</p>
     <div class="methods" id="methods"></div>
+    <button type="button" class="lrow linkRow capLink" id="capLink" data-learn="capsule"></button>
     <div class="secHead"><h2>Drinks</h2><button type="button" class="linkBtn" data-show="drinks">See all</button></div>
     <div class="shelf" id="drinkShelf"></div>
     <div class="secHead"><h2>Calculators</h2></div>
@@ -762,6 +763,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <script src="chart.js"></script>
 <script src="brewers.js"></script>
 <script src="app.js"></script>
+<script src="capsule.js"></script>
 <script src="read-bag.js"></script>
 <script src="scan.js"></script>
 <script src="find-coffee.js"></script>
