@@ -20,6 +20,7 @@ Café Lab is a public, offline-first PWA, and it is heading for the App Store. T
 - `npm run test:brewers`: every screen for every brewer. New features must work for all brewers in `METHODS` and all drinks, never espresso only (`brewers.js`). Café Lab is still an espresso app first: espresso leads every list and is the starting choice.
 - `npm run test:glitches`: every window frees the page again (back button, Escape, closed by the browser), bag lists keep their place, double taps save once.
 - `npm run test:stress`: thousands of made-up cups through the advice, damaged saved shots, impossible numbers. An edited shot must get `_t:Date.now()`, or other devices never see the change.
+- `npm run test:guided`: the espresso shot in steps, the two first questions, care reminders (they count days, never cups), journal search, euro signs (`guided.js`).
 
 ## Legal and content
 - Pages: `privacy.html`, `terms.html`, `contact.html`, `licenses.html`. If the app starts collecting new data, using a new service or showing other people's content, update `privacy.html` (and the App Store privacy answers) in the same change.

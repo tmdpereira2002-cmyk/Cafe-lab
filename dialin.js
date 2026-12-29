@@ -250,7 +250,7 @@ function dialNote(k){const s=dialSeries(k).pop();if(!s)return "";const x=dialNex
 function dialLog(k){const xs=dialSeries(k),last=xs[xs.length-1],good=s=>!(+s.taste)&&!(+s.strength),best=xs.filter(good).pop();if(!last)return "";
   return `<div class="dialLog"><b>Compare your cups</b><div id="cmpBox"></div><b>Your last cups</b><div class="jList">${xs.slice(-4).reverse().map(s=>`<button type="button" class="jrow" data-dlog="${escH(s.id)}"><span class="jt"><span class="num">${amtLine(s)}</span><span class="hint">${grindBits(s)}${s.time&&k!=="cold"&&k!=="espresso"?`<span>${mmss(s.time)}</span>`:""}<span>${tasteWord(s)}</span>${s.strength?`<span>${strengthWord(s)}</span>`:""}</span></span><svg class="face" viewBox="0 0 44 44" aria-hidden="true">${faceSVG(tasteStep(s))}</svg></button>`).join("")}</div>
    ${best&&best!==last?`<button type="button" class="ghost" data-best="${escH(best.id)}">Go back to my best cup</button>`:""}</div>`}
-const grindBits=s=>s.grind==="pre-ground"?(hasKey(PACKS,s.gsize)?`<span>${PACKS[s.gsize].name}</span>`:""):s.grind?`<span>${escH(s.grind)}</span>`:"";
+const grindBits=s=>s.grind==="pre-ground"?(hasKey(PACKS,s.gsize)?`<span>${PACKS[s.gsize].name}</span>`:""):s.grind?`<span>grind ${escH(s.grind)}</span>`:"";
 const grindWord=s=>s.grind==="pre-ground"&&hasKey(PACKS,s.gsize)?`pre-ground, ${PACKS[s.gsize].name.toLowerCase()}`:s.grind;
 const keepFields=()=>{const s=mset(sm);if($("sGrind"))setGrind(sm,$("sGrind").value);s.bean=$("sBean").value;return s};
 // keep the coffee and grinder setting that are filled in, and put a library coffee in your bags
