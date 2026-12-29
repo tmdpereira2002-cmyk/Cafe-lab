@@ -25,10 +25,11 @@ function saneSetup(x){if(!isObj(x))return x;
   if(x.secManual!=null&&!isObj(x.secManual))x.secManual={};
   for(const k of ["myG","myM"])for(const id of Object.keys(x[k])){const u=x[k][id];if(!isObj(u)){delete x[k][id];continue}
     for(const f of ["brand","name","short","kind","start"])if(u[f]!=null&&typeof u[f]!=="string")u[f]=txt(u[f]);if(typeof u.name!=="string")u.name="";}
+  {const c=x.cg;if(["min","max","step"].some(k=>c[k]!=null)&&!(+c.max>+c.min&&+c.step>0&&(+c.max-+c.min)/+c.step<=2000))x.cg={}}
   // your-own grinders: the same limits as the form (finest below coarsest, a step above 0, at most 2000 steps)
   for(const u of Object.values(x.myG)){const mn=+u.min,mx=+u.max,st=+u.step;
     if(!(Number.isFinite(mn)&&Number.isFinite(mx)&&mx>mn&&st>0&&(mx-mn)/st<=2000)){u.min=0;u.max=40;u.step=1;u.start="10"}}
-  for(const u of Object.values(x.myM))for(const f of ["tmin","tmax"])if(u[f]!=null&&!(typeof u[f]==="number"&&u[f]>=80&&u[f]<=100))delete u[f];
+  for(const u of [...Object.values(x.myM),x.cm])for(const f of ["tmin","tmax"])if(u[f]!=null&&!(typeof u[f]==="number"&&u[f]>=80&&u[f]<=105))delete u[f];
   if(x.drink!=null&&!hasKey(STYLES,x.drink))x.drink="espresso";
   if(x.usual!=null&&typeof x.usual!=="string")delete x.usual;
   if(x.lang!=null&&!["en","pt","nl"].includes(x.lang))x.lang=null;
@@ -40,12 +41,13 @@ function saneSetup(x){if(!isObj(x))return x;
   return x}
 function saneShots(a){if(!Array.isArray(a))return [];
   return a.filter(v=>{if(!isObj(v)||!(typeof v.id==="number"||typeof v.id==="string"))return false;
-    if(typeof v.at==="number"&&Number.isFinite(v.at))v.at=new Date(v.at).toISOString().slice(0,16);
-    if(typeof v.at!=="string"||!v.at)return false;
+    if(typeof v.at==="number")v.at=Math.abs(v.at)<864e13?new Date(v.at).toISOString().slice(0,16):"?";
+    if(typeof v.at!=="string"||!v.at)return false;if(isNaN(Date.parse(v.at)))v.at=v.id>1e12&&v.id<864e13?localAt(new Date(+v.id)):"2000-01-01T00:00"; // a damaged date: the id is the moment it was saved
     if(v.style!=null&&!hasKey(STYLES,v.style))v.style="two";
     if(v.bean!=null&&typeof v.bean!=="string"&&typeof v.bean!=="number")v.bean=null;
     for(const k of ["grind","notes"])if(v[k]!=null&&typeof v[k]!=="string")v[k]=txt(v[k]);
     for(const k of ["dose","yield","time","temp","taste"])if(v[k]!=null&&typeof v[k]!=="number"&&typeof v[k]!=="string")v[k]=null;
+    for(const k of ["dose","yield","time"])if(v[k]!=null&&!(v[k]>0))v[k]=null;for(const k of ["taste","strength"])if(v[k]!=null)v[k]=Math.max(-2,Math.min(2,Math.round(v[k]*2)/2||0));if(v.taste==null)v.taste=0;
     if(v.gsize!=null&&!hasKey(PACKS,v.gsize))delete v.gsize;
     for(const k of ["dt","cups"])if(v[k]!=null&&!(typeof v[k]==="number"&&Number.isFinite(v[k])))delete v[k];
     if(v.flavours!=null)v.flavours=Array.isArray(v.flavours)?v.flavours.map(txt).filter(Boolean):[];
@@ -65,6 +67,7 @@ function saneBeans(a){if(!Array.isArray(a))return null;
 
 const $=id=>document.getElementById(id);
 const localAt=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function daysOff(b){const d=b?.roastDate?Date.parse(b.roastDate):NaN;return isNaN(d)?null:Math.max(0,Math.round((Date.parse(localAt().slice(0,10))-d)/864e5))} // whole days, by the calendar of this device
 // Targets. "two" = Tiago's usual: 17.5 g double, ~66 g total, split into two cups of ~33 g.
 // Drink targets. Ratio = grams out ÷ grams in; works for any dose.
 const STYLES={
@@ -86,7 +89,9 @@ const opt=([k,v])=>`<option value="${k}">${v.name}</option>`,visible=Object.entr
 const styleOptions=()=>visible.filter(([k,v])=>!v.method).map(opt).join("");
 const isBrew=st=>!!st?.method;
 // the Espresso pages only deal with espresso: pour-overs, moka and the rest live in the journal and on their own recipe page
-const espShots=()=>shots.filter(s=>!isBrew(STYLES[s.style]));
+const espShots=()=>shots.filter(dialable);
+// an espresso with everything the advice needs
+const dialable=s=>!isBrew(STYLES[s.style])&&s.dose>0&&s.yield>0&&s.time>0;
 const TASTE={"-2":["Very sour","Sharp and salty, makes you wince. Clearly under-extracted."],"-1.5":["Sour and thin","Sour first, watery body, short finish."],"-1":["Sour","Noticeably sharp right from the first sip."],"-0.5":["Slightly sour","Mostly pleasant with a sharp edge."],"0":["Balanced","Sweet, round, no sharp or harsh note. Keep this."],"0.5":["Slightly bitter","Pleasant but with a bitter tail."],"1":["Bitter","Bitterness builds late and lingers after you swallow."],"1.5":["Bitter and dry","Leaves the mouth dry, like over-steeped tea."],"2":["Ashy","Harsh, burnt, drying. Clearly over-extracted."]};
 const FLAVOURS=["chocolate","caramel","nutty","fruity","berry","citrus","floral","spicy","earthy","smoky"];
 const TMIN=85, TMAX=95;
@@ -226,7 +231,7 @@ Object.assign(GRINDERS,{
   senbi15:{"name":"Sencor built-in grinder (15 settings)","brand":"Sencor","short":"Built-in grinder","type":"num","min":1,"max":15,"step":1,"sec":2.3,"start":"7","fam":"grinderin","howS":["Settings 1–15.","Lower is finer.","No published espresso range: start at 7 and Café Lab learns from your shots."]},
   merbi30:{"name":"Meraki built-in grinder (30 settings)","brand":"Meraki","short":"Built-in grinder","type":"num","min":1,"max":30,"step":1,"sec":1.6,"start":"13","fam":"grinderin","howS":["Settings 1–30.","Lower is finer.","No published espresso range: start at 13 and Café Lab learns from your shots."]},
   merbi45:{"name":"Meraki built-in grinder (45 settings)","brand":"Meraki","short":"Built-in grinder","type":"num","min":1,"max":45,"step":1,"sec":1.3,"start":"19","fam":"grinderin","howS":["Settings 1–45.","Lower is finer.","No published espresso range: start at 19 and Café Lab learns from your shots."]},
-  brebi30s15:{"name":"Breville (UK) built-in grinder (30 settings)","brand":"Breville (UK)","short":"Built-in grinder","type":"num","min":1,"max":30,"step":1,"sec":1.6,"start":"15","fam":"grinderin","howS":["Settings 1–30.","Lower is finer.","No published espresso range: start at 15 and Café Lab learns from your shots."]},
+  brebi30s15:{"name":"Breville (UK) Barista Sense built-in grinder (30 settings)","brand":"Breville (UK)","short":"Built-in grinder","type":"num","min":1,"max":30,"step":1,"sec":1.6,"start":"15","fam":"grinderin","howS":["Settings 1–30.","Lower is finer.","No published espresso range: start at 15 and Café Lab learns from your shots."]},
   brebi30:{"name":"Breville (UK) built-in grinder (30 settings)","brand":"Breville (UK)","short":"Built-in grinder","type":"num","min":1,"max":30,"step":1,"sec":1.6,"start":"13","fam":"grinderin","howS":["Settings 1–30.","Lower is finer.","No published espresso range: start at 13 and Café Lab learns from your shots."]},
   melbi5:{"name":"Melitta built-in grinder (5 settings)","brand":"Melitta","short":"Built-in grinder","type":"num","min":1,"max":5,"step":1,"sec":3,"start":"3","fam":"b2c","howS":["Settings 1–5.","Lower is finer.","Turn it only while it grinds, one step at a time."]},
   melbi3:{"name":"Melitta built-in grinder (3 settings)","brand":"Melitta","short":"Built-in grinder","type":"num","min":1,"max":3,"step":1,"sec":3,"start":"2","fam":"b2c","howS":["Settings 1–3.","Lower is finer.","Turn it only while it grinds, one step at a time."]},
@@ -346,8 +351,8 @@ Object.assign(GRINDERS,{
   zez1:{"name":"Zerno Z1","brand":"Zerno","short":"Z1","type":"num","min":0,"max":1400,"step":10,"sec":0.8,"start":"280","fam":"single","howS":["Settings 0–1400, in steps of 10.","Lower is finer.","Espresso is about 180–380; start at 280."],"aka":"Z 1"},
   fellowopus:{"name":"Fellow Opus Conical Burr Grinder","brand":"Fellow","short":"Opus","type":"num","min":1,"max":11,"step":0.25,"sec":3.8,"start":"1.5","fam":"cone","howS":["Settings 1–11, in steps of 0.25.","Lower is finer.","Espresso is about 1–2; start at 1.5."],"aka":"Opus Gen 1 Opus Conical Burr Grinder"},
   fellowopus2:{"name":"Fellow Opus 2 Conical Burr Grinder","brand":"Fellow","short":"Opus 2","type":"num","min":0,"max":10,"step":0.5,"sec":3.8,"start":"1","fam":"cone","howS":["Stepless, with marks 0–10.","Lower is finer.","Espresso is about 0–2; start at 1."],"aka":"Opus Gen 2 1222MB-NA 1222MW-NA"},
-  fellowode:{"name":"Fellow Ode Brew Grinder (Gen 1)","brand":"Fellow","short":"Ode Gen 1","type":"num","min":1,"max":11,"step":0.33,"sec":2.4,"start":"1","fam":"cone","howS":["Settings 1–11, in steps of 0.33.","Lower is finer.","Made for filter coffee: it doesn't grind fine enough for espresso."],"aka":"Ode Brew Grinder Ode Gen 1"},
-  fellowode2:{"name":"Fellow Ode Brew Grinder Gen 2","brand":"Fellow","short":"Ode Gen 2","type":"num","min":1,"max":11,"step":0.33,"sec":2.4,"start":"1","fam":"cone","howS":["Settings 1–11, in steps of 0.33.","Lower is finer.","Made for filter coffee: it doesn't grind fine enough for espresso."],"aka":"Ode 2 Ode Gen 2"},
+  fellowode:{"name":"Fellow Ode Brew Grinder (Gen 1)","brand":"Fellow","short":"Ode Gen 1","type":"num","min":1,"max":11,"step":1/3,"dec":2,"sec":2.4,"start":"1","fam":"cone","howS":["Settings 1–11, in steps of 0.33.","Lower is finer.","Made for filter coffee: it doesn't grind fine enough for espresso."],"aka":"Ode Brew Grinder Ode Gen 1"},
+  fellowode2:{"name":"Fellow Ode Brew Grinder Gen 2","brand":"Fellow","short":"Ode Gen 2","type":"num","min":1,"max":11,"step":1/3,"dec":2,"sec":2.4,"start":"1","fam":"cone","howS":["Settings 1–11, in steps of 0.33.","Lower is finer.","Made for filter coffee: it doesn't grind fine enough for espresso."],"aka":"Ode 2 Ode Gen 2"},
   wilfauniform:{"name":"Wilfa Svart Uniform","brand":"Wilfa","short":"Uniform","type":"num","min":1,"max":41,"step":1,"sec":3.8,"start":"5","fam":"cone","howS":["Settings 1–41.","Lower is finer.","Espresso is about 3–7; start at 5."],"aka":"WSFB-100 WSFB-100S WSFBS-100B WSFBS-200B Svart Uniform"},
   wilfauniformevo:{"name":"Wilfa Uniform Evo","brand":"Wilfa","short":"Uniform Evo","type":"num","min":1,"max":41,"step":1,"sec":2.1,"start":"5","fam":"cone","howS":["Settings 1–41.","Lower is finer.","Espresso is about 5–12; start at 5."],"aka":"CG4B-S150 Uniform Evo Solo"},
   wilfazense:{"name":"Wilfa Zense","brand":"Wilfa","short":"Zense","type":"num","min":1,"max":30,"step":1,"sec":2.5,"start":"8","fam":"cone","howS":["Settings 1–30.","Lower is finer.","No published espresso range: start at 8 and Café Lab learns from your shots."],"aka":"Zense Alux 602300 602299"},
@@ -769,7 +774,7 @@ function M(id=setup.machine){const base=(hasKey(MACHINES,id)&&MACHINES[id])||min
 function EM(styleKey,machineId){const m=M(machineId),st=STYLES[styleKey];return isBrew(st)?{...m,temp:true,tmin:85,tmax:96,pre:false,pressurized:false,short:"kettle",name:"kettle",kind:"kettle"}:m}
 const L=g=>g.type==="mm"?g.letters.length:1;
 const maxIdx=g=>g.type==="mm"?(g.max-g.min+1)*L(g)-1:Math.round((g.max-g.min)/g.step);
-const decimals=g=>g.type==="num"?(String(g.step).split(".")[1]||"").length:0;
+const decimals=g=>g.dec!=null?g.dec:g.type==="num"?(String(g.step).split(".")[1]||"").length:0;
 // ---------- Bean library, by brand ----------
 // Facts from roaster and retailer pages (Oct 2026). Many brands don't publish their arabica/robusta split: null = not published.
 // Blends change over time and by country, so the app always says "check your bag".
@@ -1065,16 +1070,16 @@ let persistAsked=false;
 function keepData(){if(persistAsked)return;persistAsked=true;try{navigator.storage?.persisted?.().then(p=>{if(!p)navigator.storage.persist?.()}).catch(()=>{})}catch{}}
 // The phone refused to store it (usually: no space left). Shown after the "Saved" message, so it is the one people read.
 const notKept=()=>setTimeout(()=>toast("Not saved: this device has no space left. Free up some space and try again.",null,true),0);
-const save=()=>{scrub(beans);scrub(shots);const kept=[store.set("beans",beans),store.set("shots",shots)].every(Boolean);if(!kept)notKept();syncSoon();if(shots.length||beans.length)keepData();const c=document.getElementById("copyLast");if(c)c.disabled=!espShots().length};
+const save=()=>{_lsCache={};_ldCache={};_tpCache={};scrub(beans);scrub(shots);const kept=[store.set("beans",beans),store.set("shots",shots)].every(Boolean);if(!kept)notKept();syncSoon();if(shots.length||beans.length)keepData();const c=document.getElementById("copyLast");if(c)c.disabled=!espShots().length};
 
 // ---------- Dial-in logic (pure) ----------
 function parseGrind(str,g=G()){if(g.none)return 0;if(str==null)return null;str=String(str).trim().toUpperCase();
   if(g.type==="mm"){const m=/^(\d{1,3})\s*([A-Z])?$/.exec(str);if(!m)return null;const mac=+m[1],li=m[2]?g.letters.indexOf(m[2]):0;if(mac<g.min||mac>g.max||li<0)return null;return (mac-g.min)*L(g)+li}
-  if(!/^\d+([.,]\d+)?$/.test(str))return null;const v=parseFloat(str.replace(",","."));if(isNaN(v)||v<g.min||v>g.max)return null;return Math.round((g.rev?g.max-v:v-g.min)/g.step)}
+  if(!/^-?\d+([.,]\d+)?$/.test(str))return null;const v=parseFloat(str.replace(",","."));if(isNaN(v)||v<g.min||v>g.max)return null;return Math.round((g.rev?g.max-v:v-g.min)/g.step)}
 function fmtGrind(i,g=G()){if(g.none)return "pre-ground";i=Math.max(0,Math.min(maxIdx(g),i));if(g.type==="mm")return (Math.floor(i/L(g))+g.min)+g.letters[i%L(g)];return (g.rev?g.max-i*g.step:g.min+i*g.step).toFixed(decimals(g))}
-function grindHint(g=G()){return g.type==="mm"?`a number ${g.min}–${g.max} and a letter ${g.letters[0]}–${g.letters[g.letters.length-1]}, like ${g.start}`:`a number from ${g.min} to ${g.max}${g.step<1?` in steps of ${g.step}`:""}, like ${g.start}`}
+function grindHint(g=G()){return g.type==="mm"?`a number ${g.min}–${g.max} and a letter ${g.letters[0]}–${g.letters[g.letters.length-1]}, like ${g.start}`:`a number from ${g.min} to ${g.max}${g.step<1?` in steps of ${+g.step.toFixed(decimals(g))}`:""}, like ${g.start}`}
 function advise(s){
-  const g=G(s.grinder||setup.grinder), m=EM(s.style,s.machine||setup.machine);
+  const g=G(s.grind==="pre-ground"?"none":s.grinder||setup.grinder), m=EM(s.style,s.machine||setup.machine);
   const st=STYLES[s.style]||STYLES.espresso, ratio=s.yield/s.dose, pref=s.bean&&!st.method?tastePref(s.style,s.grinder||setup.grinder,s):null, target=Math.round(s.dose*(pref?pref.r:(st.lo+st.hi)/2));
   const ratioOk=ratio>=st.lo-0.15&&ratio<=st.hi+0.15, ratioFar=ratio>st.hi+0.5||ratio<st.lo-0.5;
   const pre=Math.min(s.pre||0,s.time-1), tAtTarget=ratioOk?s.time:pre+(s.time-pre)*target/s.yield;   // time to reach target weight at the same flow
@@ -1084,7 +1089,7 @@ function advise(s){
   const timeSteps=Math.round(off/(g.sec*(st.secMul||1))), bigSteps=Math.max(2,Math.round(8/g.sec)), stepsPerTaste=Math.max(1,Math.round(1.74/g.sec));
   const bean=s.beanObj||(typeof beans!=="undefined"?beans:[]).find(b=>b.id==s.bean), bias=bean&&(bean.robusta>=40||/torrefacto/.test(bean.roast||""))?0.5:0;
   const tasteAdj=s.taste>0?Math.max(0,s.taste-bias):s.taste; // robusta/torrefacto blends taste a bit bitter even when right
-  const tasteSteps=Math.round(tasteAdj*stepsPerTaste);
+  const tasteSteps=Math.sign(tasteAdj)*Math.round(Math.abs(tasteAdj)*stepsPerTaste); // sour and bitter count the same
   if(g.none)return adviseNone({s,g,m,st,pref,bias,ratio,target,ratioOk,ratioFar,tAtTarget,tUse,fit,off,tasteAdj});
   let step=Math.abs(timeSteps)>=bigSteps&&Math.sign(timeSteps)===Math.sign(tasteSteps)?timeSteps:timeSteps+tasteSteps, why;
   // slow but sour: water is channelling through cracks and skipping most of the coffee, so finer would make it worse (Cameron et al. 2020)
@@ -1098,14 +1103,15 @@ function advise(s){
   const t=s.temp??92, tmin=m.tmin??TMIN, tmax=m.tmax??TMAX; let dT=0, tempWhy="";
   if(off===0&&tasteAdj!==0&&Math.abs(tasteAdj)<=0.5){const want=tasteAdj<0?1:-1;
     if(!m.temp){tempWhy=m.kind==="boiler"?(tasteAdj<0?`The ${m.short} has no temperature setting. For a touch more heat, flush until the heating light comes on, wait about 30 s, then pull.`:`The ${m.short} has no temperature setting. For a touch less heat, flush a few seconds of water through the group just before pulling.`):`The ${m.short} has a fixed temperature, so grind is your main lever. You can also make the ratio a little ${tasteAdj<0?"longer":"shorter"} (about 0.2) to ${tasteAdj<0?"soften sourness":"tame bitterness"}.`}
-    else{const nt=Math.max(tmin,Math.min(tmax,t+want));dT=nt-t;
+    else{const nt=Math.max(tmin,Math.min(tmax,t+want));dT=(nt-t)*want>0?nt-t:0; // never the other way when the last shot was outside the range
     tempWhy=dT?`${dT>0?"Hotter water pulls more out and softens sourness":"Cooler water pulls less out and tames bitterness"}.`:(tasteAdj<0?`You're at ${fmtT(tmax)}, the top of the ${m.short}'s range, so grind is the only lever.`:`You're at ${fmtT(tmin)}, the bottom of the ${m.short}'s range, so grind is the only lever.`)}}
   if(dT&&Math.abs(step)<=2*stepsPerTaste&&Math.abs(timeSteps)===0){step=0;why=`Timing is right, so keep the grind and change the temperature instead.`}
   if(tasteAdj===0&&ratioOk&&step!==0&&Math.abs(off)<=5){step=0;why="It tastes balanced, so keep everything as it is: the time is a guide, not a goal."}
   if(strengthOnly(s,st,tasteAdj)&&!why)why=s.strength<0?"Balanced, but thin.":"Balanced, but too strong.";
   // strength (thin or too strong) is about the ratio, not the grind (the coffee compass)
   let strengthWhy="",nextYield=null;if(s.strength&&!st.method){const r=Math.round(Math.max(st.lo-0.3,Math.min(st.hi+0.5,ratio+(s.strength<0?-0.25:0.25)))*10)/10;
-    if(step===0&&dT===0){nextYield=Math.round(s.dose*r);flag=true;strengthWhy=s.strength<0?`It tastes thin, so make it stronger: stop at about ${nextYield} g (1:${r}) and keep the grind.`:`It tastes too strong, so let it run longer: stop at about ${nextYield} g (1:${r}) and keep the grind.`}
+    if(step===0&&dT===0&&tasteAdj===0&&(Math.round(s.dose*r)-s.yield)*s.strength<=0){flag=true;strengthWhy=s.strength<0?X("It tastes thin, but the shot is already as short as it should be. Use about 0.5 g more coffee.","Sabe a aguado, mas a extração já é tão curta quanto deve ser. Usa cerca de 0,5 g a mais de café.","Hij smaakt dun, maar de shot is al zo kort als hij moet zijn. Gebruik ongeveer 0,5 g meer koffie."):X("It tastes too strong, but the shot is already as long as it should be. Use about 0.5 g less coffee.","Sabe demasiado forte, mas a extração já é tão longa quanto deve ser. Usa cerca de 0,5 g a menos de café.","Hij smaakt te sterk, maar de shot is al zo lang als hij moet zijn. Gebruik ongeveer 0,5 g minder koffie.")}
+    else if(step===0&&dT===0&&tasteAdj===0){nextYield=Math.round(s.dose*r);flag=true;strengthWhy=s.strength<0?`It tastes thin, so make it stronger: stop at about ${nextYield} g (1:${r}) and keep the grind.`:`It tastes too strong, so let it run longer: stop at about ${nextYield} g (1:${r}) and keep the grind.`}
     else strengthWhy=s.strength<0?"Fix the sour or bitter first. If it still tastes thin after that, stop the shot a little earlier.":"Fix the sour or bitter first. If it still tastes too strong after that, let the shot run a little longer."}
   const status=step===0&&dT===0&&!flag?"ok":Math.abs(step)>=bigSteps?"bad":"warn";
   if(!why) why=status==="ok"?"Right weight, right time, and it tastes balanced.":off<-8?`It ran about ${Math.round(-off)} s too fast for this weight.`:off>8?`It ran about ${Math.round(off)} s too slow.`:off<0?`About ${Math.round(-off)} s fast${tasteSteps<0?" and sour":""}.`:off>0?`About ${Math.round(off)} s slow${tasteSteps>0?" and bitter":""}.`:tasteSteps<0?"Timing is fine but it tastes sour.":"Timing is fine but it tastes bitter.";
@@ -1115,7 +1121,7 @@ function advise(s){
     nextDose=+(s.dose+(want<0?dg:-dg)).toFixed(1);doseWhy=want<0?`Your grinder is at its finest setting, so use about ${dg} g more coffee instead (${nextDose} g): a bigger dose slows the shot.`:`Your grinder is at its coarsest setting, so use about ${dg} g less coffee instead (${nextDose} g): a smaller dose speeds the shot up.`}
   const fitWhy=fit&&fit.n>1&&Math.abs(fit.tHere-tAtTarget)>=1.5?`Averaged with your ${fit.n===2?"previous shot":`last ${fit.n-1} shots`} of this bag, this setting runs about ${Math.round(fit.tHere)} s, so the advice uses that instead of this one shot.`:"";
   const jumpWhy=fit&&fit.jump?`Same grind and dose as your last shot, but ${Math.abs(fit.jump)} s ${fit.jump<0?"faster":"slower"}. A jump that big usually comes from puck prep (clumps, an uneven bed or tamp), not from the grind.`:"";
-  const age=bean?.roastDate?Math.floor((Date.now()-new Date(bean.roastDate))/864e5):null,ageWhy=age!=null&&age>=21&&age<=42&&tUse<st.tLo+3&&!st.method?`Day ${age} off roast: beans lose gas and start to run faster from about the third week, which may be why this ran quick.`:"";
+  const age=daysOff(bean),ageWhy=age!=null&&age>=21&&age<=42&&tUse<st.tLo+3&&!st.method?`Day ${age} off roast: beans lose gas and start to run faster from about the third week, which may be why this ran quick.`:"";
   return {g,m,pref,bigSteps,bias,tasteAdj,ratio,target,ratioOk,ratioFar,tAtTarget,tUse,fitN:fit?fit.n:1,fitWhy,jumpWhy,ageWhy,strengthWhy,nextYield,off,status,why,step,next,st,temp:t,nextTemp:t+dT,dT,tempWhy,doseWhy,nextDose};
 }
 // ---------- No grinder: pre-ground coffee is dialled in with the dose, where the shot stops, the temperature and the tamp ----------
@@ -1125,7 +1131,7 @@ function adviseNone(c){const {s,g,m,st,pref,bias,ratio,target,ratioOk,ratioFar,t
   let lever={kind:"keep"},why="",tips=[],nextDose=null,nextYield=null,dT=0;
   const setDose=d=>{nextDose=+Math.max(5,Math.min(24,s.dose+d)).toFixed(1);lever={kind:"dose",up:d>0,by:Math.abs(d)}};
   const setYield=(up,by)=>{const r=up?Math.min(st.hi+(brew?1:0.5),ratio+by):Math.max(st.lo-(brew?1:0.3),ratio-by),y=Math.round(s.dose*r);if(up?y<=s.yield:y>=s.yield)return false;nextYield=y;lever={kind:"yield",up};return true};
-  const setTemp=d=>{if(!m.temp)return false;const nt=Math.max(tmin,Math.min(tmax,t+d));if(nt===t)return false;dT=nt-t;lever={kind:"temp",up:dT>0};return true};
+  const setTemp=d=>{if(!m.temp)return false;const nt=Math.max(tmin,Math.min(tmax,t+d));if((nt-t)*d<=0)return false;dT=nt-t;lever={kind:"temp",up:dT>0};return true};
   const p1=fit&&fit.prev[0],p1Off=p1?(tAt(p1)<st.tLo?tAt(p1)-st.tLo:tAt(p1)>st.tHi?tAt(p1)-st.tHi:0):0;
   if(ratioFar){nextYield=target;lever={kind:"yield",up:target>s.yield,toTarget:true};
     why=brew?`This brew used ${s.yield} g of water for ${s.dose} g of coffee, far from the usual 1:${st.lo}–${st.hi}. Fix that first, then judge the taste.`:`This shot went to ${s.yield} g from ${s.dose} g of coffee, far from the usual 1:${st.lo}–${st.hi}. Fix that first, then judge the taste.`}
@@ -1274,8 +1280,8 @@ const ICON={ok:'<path d="M5 12l5 5 9-10"/>',warn:'<path d="M12 7v6M12 17h.01"/>'
 
 function dialSVG(from,to,g=G()){
   // zoomed dial around the current setting so even one step turns the needle visibly
-  const per=g.type==="mm"?L(g):Math.max(1,Math.round(1/g.step)),major=g.type==="mm"?L(g):per*5;
-  const g0=parseGrind(from,g)??0,g1=parseGrind(to,g)??g0,span=Math.max(major*4,Math.abs(g1-g0)+major*2),mid=Math.max(span/2,Math.min(maxIdx(g)-span/2,(g0+g1)/2));
+  const per=g.type==="mm"?L(g):Math.max(1,Math.round(1/g.step)),major=g.type==="mm"?L(g):maxIdx(g)<=10?per:per*5; // a grinder with a few settings: a number at each one, and nothing past the last
+  const g0=parseGrind(from,g)??0,g1=parseGrind(to,g)??g0,span=Math.max(1,Math.min(maxIdx(g),Math.max(major*4,Math.abs(g1-g0)+major*2))),mid=Math.max(span/2,Math.min(maxIdx(g)-span/2,(g0+g1)/2));
   const ang=i=>-120+240*(i-(mid-span/2))/span,pt=(a,r)=>[60+r*Math.sin(a*Math.PI/180),60-r*Math.cos(a*Math.PI/180)];
   const every=Math.max(1,Math.ceil(span/48));
   let t="";for(let i=Math.ceil(mid-span/2);i<=Math.floor(mid+span/2);i++){const maj=i%major===0;if(!maj&&i%every&&i!==g1)continue;const a=ang(i),[x1,y1]=pt(a,48),[x2,y2]=pt(a,maj?39:44);
@@ -1299,7 +1305,7 @@ function adviceHTML(s,opts={}){
   const SW=opts.preview?null:sweetTime(s);const perCup=a.st.cups>1?` (${Math.round(a.target/a.st.cups)} g per cup)`:"";
   return `<div class="panel suggest ${opts.fresh?"fresh":""}">
     ${opts.preview?'<span class="preview-tag">Live preview, updates as you type</span>':""}
-    ${a.lever?(()=>{const h=leverHead(a,s);return `<div class="nextGrid">${leverSVG(a.lever)}<div><p class="hint">${h.hint}</p><div class="big${h.word?" word":""}">${escH(h.big)}</div><p style="font-weight:600">${escH(h.bold)}</p><p class="hint">${escH(h.sub)}</p></div></div>`})():`<div class="nextGrid">${dialSVG(s.grind,a.next||s.grind,g)}<div><p class="hint">Next shot, grind at</p><div class="big">${a.next??"?"}</div><p style="font-weight:600">${howMuch}</p><p class="hint">from ${s.grind} on the ${g.short}</p></div></div>`}
+    ${a.lever?(()=>{const h=leverHead(a,s);return `<div class="nextGrid">${leverSVG(a.lever)}<div><p class="hint">${h.hint}</p><div class="big${h.word?" word":""}">${escH(h.big)}</div><p style="font-weight:600">${escH(h.bold)}</p><p class="hint">${escH(h.sub)}</p></div></div>`})():`<div class="nextGrid">${dialSVG(s.grind,a.next||s.grind,g)}<div><p class="hint">Next shot, grind at</p>${a.next!=null?`<div class="big">${escH(a.next)}</div><p style="font-weight:600">${howMuch}</p><p class="hint">from ${escH(s.grind)} on the ${escH(g.short)}</p>`:`<div class="big word">${a.step<0?"Finer":a.step>0?"Coarser":"Same again"}</div><p class="hint">Write down your grinder setting, so the next tip can give you an exact number.</p>`}</div></div>`}
     <p>${escH(a.why)}</p>${a.lever?a.tips.map(x=>`<p class="hint">${escH(x)}</p>`).join(""):""}${(()=>{const bb=beans.find(b=>b.id==s.bean)||groundById(s.bean);return bb&&bb.decaf?`<p class="hint decaf-note">${DECAF_TIP}</p>`:""})()}${(()=>{const fn=freshNote(beans.find(b=>b.id==s.bean));return fn?`<p class="hint fresh-note"><svg class="ico" viewBox="0 0 24 24" style="margin-top:2px"><circle class="t" cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="4"/><path d="M12 2.800v2.400M12 18.800v2.400M2.800 12h2.400M18.800 12h2.400M5.500 5.500l1.700 1.700M16.800 16.800l1.700 1.700M5.500 18.500l1.700-1.700M16.800 7.200l1.700-1.700"/></svg>${fn}</p>`:""})()}
     ${a.lever?"":a.dT?`<div class="second">${thermoSVG(a.dT>0)}<div><b>${a.step?"Also: ":""}set ${fmtT(a.nextTemp)}</b> <span class="hint">(from ${fmtT(a.temp)})</span><p class="hint">${a.tempWhy}${a.step?" Change one thing per shot if you want to learn what each does.":""}</p></div></div>`:a.tempWhy?`<p class="hint">${a.tempWhy}</p>`:""}
     ${a.pref?`<p class="hint">${escH(`Aimed at your taste: about 1:${a.pref.r} in ${a.pref.lo}–${a.pref.hi} s, from ${a.pref.n} balanced shots of the bags you rated 4 stars or more.`)}</p>`:""}${a.strengthWhy?`<p class="hint"><b>${escH(a.strengthWhy)}</b></p>`:""}${a.doseWhy?`<p class="hint"><b>${escH(a.doseWhy)}</b></p>`:""}${a.jumpWhy?`<p class="hint">${escH(a.jumpWhy)}</p>`:""}${a.ageWhy?`<p class="hint">${escH(a.ageWhy)}</p>`:""}${a.fitWhy?`<p class="hint">${escH(a.fitWhy)}</p>`:""}
@@ -1319,6 +1325,8 @@ function animateAdvice(root,{flip}={}){requestAnimationFrame(()=>requestAnimatio
   if(flip)root.querySelectorAll(".big").forEach(b=>{b.classList.remove("flip");void b.offsetWidth;b.classList.add("flip")});}))}
 
 // ---------- Log ----------
+// what a shot can be: anything outside this is a typing slip
+const SHOT_OK=[["dose",.5,500],["yield",1,5000],["time",1,3600],["pre",0,600]];
 function readForm(){return {flavours:[...document.querySelectorAll("#flavChips [aria-pressed=true]")].map(b=>b.dataset.fl),grinder:setup.grinder,machine:setup.machine,bean:$("bean").value,style:$("style").value,grind:G().none?"pre-ground":$("grind").value.trim().toUpperCase(),dose:+$("dose").value,yield:+$("yield").value,time:+$("time").value,pre:EM($("style").value).pre?+$("pre").value:0,temp:EM($("style").value).temp?+$("temp").value:null,taste:+$("taste").value,strength:STYLES[$("style").value]?.method?0:bodyVal(),notes:$("notes").value}}
 function faceSVG(t){const mouth=t===0?"M14 28q8 6 16 0":t<0?`M14 ${28-t*1.5}q8 ${t*3} 16 0`:`M14 30q8 ${-t*3} 16 0`;const col=t<0?"var(--sour)":t>0?"var(--bitter)":"var(--good)";
   const eyes=t<=-1?'<path d="M13 17l4 2M31 17l-4 2" stroke="var(--on-crema)" stroke-width="2"/>':t>=1?'<path d="M13 19h4M27 19h4" stroke="var(--on-crema)" stroke-width="2"/>':'<circle cx="16" cy="18" r="2" fill="var(--on-crema)"/><circle cx="28" cy="18" r="2" fill="var(--on-crema)"/>';
@@ -1329,7 +1337,7 @@ $("stops").innerHTML=[-2,-1.5,-1,-0.5,0,0.5,1,1.5,2].map((v,i)=>{const p=i/8;ret
 let lastTaste=null,lastNext=null;
 function live(){
   const s=readForm(),st=STYLES[s.style];
-  $("ratio").textContent=s.dose&&s.yield?"1:"+(s.yield/s.dose).toFixed(2):"–";
+  $("ratio").textContent=s.dose>0&&s.yield>0?"1:"+(s.yield/s.dose).toFixed(2):"–";
   $("perCup").textContent=st.cups>1&&s.yield?`${(s.yield/2).toFixed(0)} g per cup`:"";
   $("copyLast").disabled=!espShots().length;const m=EM(s.style),brew=isBrew(st);
   $("yieldLbl").textContent=brew?"Water (g)":"Yield out, total (g)";$("timeLbl").textContent=brew?"Brew time (s)":"Shot time (s)";
@@ -1339,7 +1347,8 @@ function live(){
   if(t!==lastTaste){$("face").innerHTML=faceSVG(t);react($("face"),t);lastTaste=t}
   document.querySelectorAll("#stops span").forEach(x=>x.classList.toggle("on",+x.dataset.v===t));
   if(parseGrind(s.grind)==null){$("advice").innerHTML=`<p class="hint" style="color:var(--bitter)">On the ${G().short}, the grind should be ${grindHint()}.</p>`;return}
-  if(!(s.dose&&s.yield&&s.time)){$("advice").innerHTML=`<p class="hint">Pull the shot, then enter the time to see your next setting.</p>`;return}
+  if(!(s.dose>0&&s.yield>0&&s.time>0)){$("advice").innerHTML=`<p class="hint">Pull the shot, then enter the time to see your next setting.</p>`;return}
+  if(SHOT_OK.some(([k,lo,hi])=>s[k]!=null&&!okNum(s[k],lo,hi))){$("advice").innerHTML=`<p class="hint">Check that number</p>`;return} // half-typed or impossible
   $("advice").innerHTML=adviceHTML(s,{preview:true,compact:true});const ax=advise(s),nx=ax.next+ax.nextTemp+(ax.lever?ax.lever.kind+ax.nextDose+ax.nextYield:"");animateAdvice($("advice"),{flip:nx!==lastNext});lastNext=nx;
 }
 ["grind","dose","yield","time","pre","taste","bean"].forEach(i=>$(i).addEventListener("input",live));
@@ -1352,10 +1361,12 @@ $("taste").addEventListener("pointerdown",resetHelper);$("taste").addEventListen
 $("helpBtn").onclick=()=>{const h=$("helper");h.hidden=!h.hidden;$("helpBtn").setAttribute("aria-expanded",!h.hidden);if(!h.hidden)h.classList.add("enter"),[...h.children].forEach((c,i)=>c.style?.setProperty?.("--i",i))};
 $("helper").onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;const grp=b.parentElement,q=+grp.dataset.q;grp.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));answers[q]=+b.dataset.v;
   const got=answers.filter(v=>v!==null);if(got.length<2){live();return}const x=got.reduce((a,v)=>a+v,0)/got.length*4;$("taste").value=Math.max(-2,Math.min(2,Math.sign(x)*Math.round(Math.abs(x))/2));live()};
-function fillFrom(s){if(!s)return;const a=advise(s);if(s.grinder&&s.grinder!==setup.grinder){toast(`That shot was on the ${a.g.short}. Switch grinder in Setup first.`);return}$("bean").value=s.bean;$("style").value=s.style;$("grind").value=a.next||s.grind;const dose=a.nextDose??s.dose,tgt=a.nextYield??(a.nextDose?Math.round(dose*(a.st.lo+a.st.hi)/2):a.target);$("dose").value=dose;if(s.pre!=null)$("pre").value=s.pre;$("temp").value=a.nextTemp;$("yield").value=tgt;$("taste").value=0;$("time").value="";resetHelper();live();toast(a.lever?`Set for ${dose} g of coffee, stop at ${tgt} g`:a.m.temp?`Set for ${a.next} at ${fmtT(a.nextTemp)}, stop at ${tgt} g`:`Set for ${a.next}, stop at ${tgt} g`)}
+function fillFrom(s){if(!s)return;const a=advise(s);if(s.grinder&&s.grinder!==setup.grinder&&s.grind!=="pre-ground"){toast(`That shot was on the ${a.g.short}. Switch grinder in Setup first.`);return}$("bean").value=s.bean;$("style").value=s.style;if(s.grind!=="pre-ground"||G().none)$("grind").value=a.next||s.grind;const dose=a.nextDose??s.dose,tgt=a.nextYield??(a.nextDose?Math.round(dose*(a.st.lo+a.st.hi)/2):a.target);$("dose").value=dose;if(s.pre!=null)$("pre").value=s.pre;$("temp").value=a.nextTemp;$("yield").value=tgt;$("taste").value=0;$("time").value="";resetHelper();live();toast(a.lever?`Set for ${dose} g of coffee, stop at ${tgt} g`:a.next==null?`Stop at ${tgt} g`:a.m.temp?`Set for ${a.next} at ${fmtT(a.nextTemp)}, stop at ${tgt} g`:`Set for ${a.next}, stop at ${tgt} g`)}
 $("copyLast").onclick=()=>fillFrom(espShots().pop());
 $("shotForm").onsubmit=e=>{e.preventDefault();if($("saveBtn").classList.contains("saved"))return;showPred(null);const s={id:Date.now(),at:localAt(),...readForm()};
-  if(parseGrind(s.grind)==null||!s.dose||!s.yield||!s.time){toast("Fill in grind, dose, yield and time first");return}
+  if(timer)$("timerBtn").click(); // saving stops a running shot timer
+  s.time=+$("time").value;if(parseGrind(s.grind)==null||!s.dose||!s.yield||!s.time){toast("Fill in grind, dose, yield and time first");return}
+  for(const [k,lo,hi] of SHOT_OK)if(!okNum(s[k],lo,hi)){toast("Check that number");$(k).focus();return}
   shots.push(s);save();fillBeans();burst($("saveBtn"));$("notes").value="";resetHelper();document.querySelectorAll("#flavChips button").forEach(b=>b.setAttribute("aria-pressed","false"));const btn=$("saveBtn");btn.classList.add("saved");btn.querySelector("span").textContent="Saved";
   setTimeout(()=>{btn.classList.remove("saved");btn.querySelector("span").textContent="Save shot";show("dial")},550)};
 function toast(m,undo,bad){const t=$("toast");t.innerHTML=`<svg class="ico" viewBox="0 0 24 24"><path d="${bad?"M12 5v9M12 18.4v.2":"M4.8 12.6l4.6 4.6L19.4 6.8"}"/></svg>${escH(m)}${undo?' <button type="button" id="undoBtn">Undo</button>':""}`;t.classList.toggle("undo",!!undo);if(undo)$("undoBtn").onclick=()=>{undo();t.classList.remove("on","undo")};t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on","undo"),bad?8000:undo?5000:2400)}
@@ -1405,7 +1416,7 @@ function editHTML(s){const m=EM(s.style),o=(v,l,cur)=>`<option value="${v}"${Str
     <label class="field"><span>Dose (g)</span><input data-e="dose" type="number" inputmode="decimal" step="0.1" value="${ev(s.dose)}"></label>
     <label class="field"><span>Out, total (g)</span><input data-e="yield" type="number" inputmode="decimal" step="0.1" value="${ev(s.yield)}"></label>
     <label class="field"><span>Time (s)</span><input data-e="time" type="number" inputmode="numeric" value="${ev(s.time)}"></label>
-    ${s.temp!=null||m.temp?`<label class="field"><span>Temperature</span><input data-e="temp" type="number" inputmode="numeric" value="${ev(s.temp)}"></label>`:""}
+    ${s.temp!=null||m.temp?`<label class="field"><span>${setup.units==="F"?"Water temperature (°F)":"Water temperature (°C)"}</span><input data-e="temp" type="number" inputmode="numeric" value="${ev(s.temp!=null&&setup.units==="F"?Math.round(s.temp*9/5+32):s.temp)}"></label>`:""}
     ${m.pre?`<label class="field"><span>Pre-infusion (s)</span><input data-e="pre" type="number" inputmode="numeric" value="${ev(s.pre)}"></label>`:""}
     <label class="field" style="grid-column:1/-1"><span>Taste</span><select data-e="taste">${Object.keys(TASTE).map(Number).sort((a,b)=>a-b).map(v=>o(v,TASTE[String(v)][0],s.taste)).join("")}</select></label>
    </div>
@@ -1417,25 +1428,28 @@ function wireEdit(s,opts){const d=$("editShot"),f=$("editForm");if(!d)return;con
   $("editCancel").onclick=()=>{d.open=false;renderDial(s.id)};
   f.onsubmit=e=>{e.preventDefault();const before={...s},num=k=>{const el=q(k);return el&&el.value!==""?+el.value:undefined};
     const n={style:q("style").value,bean:q("bean").value||s.bean,grind:s.grind==="pre-ground"?"pre-ground":q("grind").value.trim().toUpperCase(),dose:num("dose"),yield:num("yield"),time:num("time"),taste:+q("taste").value};
-    if(q("temp"))n.temp=num("temp")??null;if(q("pre"))n.pre=num("pre")??0;
+    if(q("temp")){const v=num("temp")??null,was=s.temp!=null&&setup.units==="F"?Math.round(s.temp*9/5+32):s.temp??null;n.temp=v===was?s.temp??null:v!=null&&setup.units==="F"?Math.round((v-32)*5/9):v;if(n.temp!=null&&n.temp!==s.temp&&!okNum(n.temp,50,105)){toast("Check the temperature");q("temp").focus();return}}if(q("pre"))n.pre=num("pre")??0;
     if(s.grind!=="pre-ground"&&parseGrind(n.grind,G(s.grinder||setup.grinder))==null){toast("Check the grind setting");q("grind").focus();return}
     if(!(n.dose>0&&n.yield>0&&n.time>0)){toast("Fill in dose, weight out and time");return}
-    Object.assign(s,n);save();fillBeans();renderHist();renderDial(s.id);
-    toast("Shot updated",()=>{const t=shots.find(x=>x.id==before.id);if(t){Object.keys(t).forEach(k=>delete t[k]);Object.assign(t,before)}save();fillBeans();renderHist();renderDial(before.id)})}}
+    for(const [k,lo,hi] of SHOT_OK)if(n[k]!=null&&!(n.style===s.style&&n[k]===s[k])&&!okNum(n[k],lo,isBrew(STYLES[n.style])&&k==="time"?3e5:hi)){toast("Check that number");q(k)?.focus();return}
+    Object.assign(s,n,{_t:Date.now()}); // _t: when it last changed, so your other devices take the change over
+   save();fillBeans();renderHist();renderDial(s.id);
+    toast("Shot updated",()=>{const t=shots.find(x=>x.id==before.id);if(t){Object.keys(t).forEach(k=>delete t[k]);Object.assign(t,before,{_t:Date.now()})}save();fillBeans();renderHist();renderDial(before.id)})}}
 function renderDial(id,opts={}){
-  const sel=$("dialShot"),list=shots.filter(x=>x.id==id||!isBrew(STYLES[x.style]));sel.hidden=!list.length;sel.innerHTML=list.slice().reverse().map(s=>`<option value="${s.id}">${new Date(s.at).toLocaleDateString((typeof LANGS!=="undefined"&&LANGS[setup.lang]?.html)||undefined,{day:"numeric",month:"short"})} ${s.at.slice(11)} · ${s.grind==="pre-ground"?`${s.dose} g`:s.grind||"–"} · ${(beans.find(b=>b.id==s.bean)||{}).name||"Deleted bag"}</option>`).join("");
+  const sel=$("dialShot"),list=shots.filter(x=>x.id==id||dialable(x));sel.hidden=!list.length;sel.innerHTML=list.slice().reverse().map(s=>`<option value="${s.id}">${new Date(s.at).toLocaleDateString((typeof LANGS!=="undefined"&&LANGS[setup.lang]?.html)||undefined,{day:"numeric",month:"short"})} ${s.at.slice(11)} · ${s.grind==="pre-ground"?`${s.dose} g`:s.grind||"–"} · ${(beans.find(b=>b.id==s.bean)||{}).name||"Deleted bag"}</option>`).join("");
   if(!list.length){$("dialMain").innerHTML=`<div class="panel"><h3>No shots yet</h3><p>Log your first shot and the next setting appears here.</p><button type="button" data-show="log">Log a shot</button></div>`;return}
-  const s=list.find(x=>x.id==id)||list[list.length-1];sel.value=s.id;const a=advise(s),b=beans.find(x=>x.id==s.bean);
+  const s=list.find(x=>x.id==id)||list[list.length-1];sel.value=s.id;if(!(s.dose>0&&s.yield>0&&s.time>0)){$("dialMain").innerHTML=`<div class="panel"><p>Fill in dose, weight out and time</p></div>`+editHTML(s);wireEdit(s,{edit:true});return}
+  const a=advise(s),b=beans.find(x=>x.id==s.bean);
   $("dialMain").innerHTML=adviceHTML(s,{fresh:true})+`
   <div class="panel"><h3>Before you pull it</h3><ul class="todo">
-    ${a.step?`<li><label><input type="checkbox"><span>Set the ${a.g.short} to <b class="num">${a.next}</b>${a.g.id==="sette270"?" while it is running":""}</span></label></li><li><label><input type="checkbox"><span>Purge 1–2 g and throw it away</span></label></li>`:""}
+    ${a.step?`<li><label><input type="checkbox"><span>${a.next==null?(a.step<0?"Grind a little finer":"Grind a little coarser"):`Set the ${a.g.short} to <b class="num">${a.next}</b>${a.g.id==="sette270"?" while it is running":""}`}</span></label></li><li><label><input type="checkbox"><span>Purge 1–2 g and throw it away</span></label></li>`:""}
     ${a.dT?`<li><label><input type="checkbox"><span>Set the ${a.m.short} to <b class="num">${fmtT(a.nextTemp)}</b> and let it settle</span></label></li>`:""}
     ${a.lever?`<li><label><input type="checkbox"><span>Weigh <b class="num">${a.nextDose??s.dose} g</b> of ground coffee</span></label></li>${isBrew(a.st)?"":`<li><label><input type="checkbox"><span>Level it and tamp ${a.lever.word==="Tamp lighter"?"lighter than last time":"the same way every time"}</span></label></li>`}${a.lever.word==="Preheat"?`<li><label><input type="checkbox"><span>Run a blank shot through the portafilter into the cup</span></label></li>`:""}`:`<li><label><input type="checkbox"><span>Grind and weigh ${a.nextDose??s.dose} g${a.step<0?" (a finer grind gives fewer grams in the same time)":""}</span></label></li>`}
     ${b?.special?`<li><label><input type="checkbox"><span>Break up clumps in the basket before tamping</span></label></li>`:""}
     ${a.m.pre&&s.pre!=null?`<li><label><input type="checkbox"><span>Keep pre-infusion at ${s.pre} s</span></label></li>`:""}
     <li><label><input type="checkbox"><span>${isBrew(a.st)?"Use about":"Stop the shot at"} <b class="num">${a.nextYield??a.target} g</b>${isBrew(a.st)?" of water":""}${a.st.cups>1?`, about ${Math.round((a.nextYield??a.target)/2)} g in each cup`:""}</span></label></li>
   </ul><button type="button" id="goLog"><svg class="ico" viewBox="0 0 24 24"><path d="M4.600 12h14.800M13.400 5.800l6.200 6.200-6.200 6.200"/></svg>Log the next shot</button></div>`+sweetHTML(s)+editHTML(s);
-  $("goLog").onclick=()=>{fillFrom(s);show("log")};wireEdit(s,opts);
+  $("goLog").onclick=()=>{if(s.simple&&methodOf(s)){pickMethod(methodOf(s),1);return}fillFrom(s);show("log")};wireEdit(s,opts);
   stagger($("dialMain"));animateAdvice($("dialMain"),{flip:true});
 }
 $("dialShot").onchange=e=>renderDial(e.target.value);
@@ -1485,7 +1499,7 @@ const LEARN=[
 ];
 // Cards about the user's own gear, rebuilt whenever Setup changes
 function gearCards(){const g=G(),m=M();return [
- ["sette",`Your grinder: ${g.name}`,"Reading your grinder.",[...(g.howS||[g.how]),g.type==="mm"?`One letter is a small step; one number is ${L(g)} letters.`:`One step is ${g.step}. ${g.learned?`Learned from your own shots: one step moves the shot about ${g.sec} s.`:`Café Lab assumes one step moves the shot about ${g.sec} s until it has learned from your shots. After a few grind changes on the same bag it works this out itself.`}`,"After changing the setting, purge 1–2 g: the old grind is still in the chute.","Grind settings don't transfer between grinders, even of the same model."]],
+ ["sette",`Your grinder: ${g.name}`,"Reading your grinder.",[...(g.howS||[g.how]),g.type==="mm"?`One letter is a small step; one number is ${L(g)} letters.`:`One step is ${+g.step.toFixed(decimals(g))}. ${g.learned?`Learned from your own shots: one step moves the shot about ${g.sec} s.`:`Café Lab assumes one step moves the shot about ${g.sec} s until it has learned from your shots. After a few grind changes on the same bag it works this out itself.`}`,"After changing the setting, purge 1–2 g: the old grind is still in the chute.","Grind settings don't transfer between grinders, even of the same model."]],
  ["h10a",`Your machine: ${m.name}`,"What it can and can't do.",m.noEsp?["Your brewers are on the Brew page: moka pot, pour-over, French press, AeroPress and more. No machine needed."]:[m.temp?`Brew temperature: ${fmtR(m.tmin,m.tmax)}. Café Lab uses it to fine-tune taste once the timing is right.`:"No temperature setting. Café Lab suggests workarounds instead, like timing your shot against the heating cycle.",m.pre?"Pre-infusion: keep it the same length while dialling in, and count it in the shot time.":"No pre-infusion: the time starts when you press the button.",m.pressurized?"Pressurized (dual-wall) basket: it builds pressure itself and hides grind changes. A standard single-wall basket gives you real control.":"Standard basket: grind, dose and ratio all matter, which is what makes dialling in work.",m.basket?`Basket: about ${m.basket} g.`:"Dose what your basket is rated for. It is often printed on the basket, like 18 g.",...(m.tips||[])]]]}
 const EY_CALC=`<div class="tool eyCalc"><h3>Extraction yield</h3><p class="hint">Needs a refractometer reading (TDS).</p><div class="grid"><label class="field"><span>Coffee in (g)</span><input data-ey="dose" type="number" inputmode="decimal" step="0.1" value="18" class="num"></label><label class="field"><span>Drink out (g)</span><input data-ey="out" type="number" inputmode="decimal" step="0.1" value="36" class="num"></label><label class="field"><span>TDS (%)</span><input data-ey="tds" type="number" inputmode="decimal" step="0.01" value="10" class="num"></label></div><div class="out eyOut"><b class="big num" data-ey="res"></b><p data-ey="verdict"></p><p class="hint" data-ey="strength"></p></div></div>`;
 function eyRun(box){const v=k=>parseFloat((box.querySelector(`[data-ey="${k}"]`).value||"").replace(",","."));const d=v("dose"),o=v("out"),t=v("tds"),R=box.querySelector('[data-ey="res"]'),V=box.querySelector('[data-ey="verdict"]'),St=box.querySelector('[data-ey="strength"]');
@@ -1616,10 +1630,11 @@ $("beanList").addEventListener("click",e=>{const st=e.target.closest&&e.target.c
   if(t.dataset.delyes){const i=beans.findIndex(x=>x.id==t.dataset.delyes),b=beans[i];if(beans.filter(x=>x!==b&&!x.archived).length<1){toast("Keep at least one active bag");return}
     beans.splice(i,1);save();fillBeans();renderHist();toast(`${`${b.roaster||""} ${b.name}`.trim()} deleted`,()=>{beans.splice(i,0,b);save();fillBeans();renderHist()});return}
   if(t.dataset.arch){const b=beans.find(x=>x.id==t.dataset.arch);if(!b.archived&&beans.filter(x=>!x.archived).length<2){toast("Keep at least one active bag");return}b.archived=!b.archived;save();fillBeans();toast(b.archived?`${beanName(b.id)} archived`:`${beanName(b.id)} is back`,()=>{b.archived=!b.archived;save();fillBeans()})}});
-const daysOff=b=>b?.roastDate?Math.floor((Date.now()-new Date(b.roastDate))/864e5):null;
+const ROAST_LATE=X("That roast date is in the future. Check it.","Essa data de torra é no futuro. Verifica-a.","Die branddatum ligt in de toekomst. Kijk hem na.");
 const DECAF_TIP="This is a decaf. Decaf often runs faster and looks darker than it is: start a little finer than your regular beans, try a slightly longer ratio (about 1:2.2) if it tastes thin or sour, and judge by taste, not by the crema. More in Learn → Decaf.";
 function freshNote(b){const d=daysOff(b);if(d==null)return "";if(d<5)return `These beans were roasted ${d} day${d===1?"":"s"} ago. Very fresh coffee still releases gas, so it can spurt and taste sharp. Give it a few more days if you can.`;if(d>42)return `This bag is ${d} days off roast. Older beans flow faster and taste flatter: grind a little finer and expect less crema.`;return ""}
-$("beanList").addEventListener("change",e=>{const id=e.target.dataset.rd;if(id==null)return;const b=beans.find(x=>x.id==id);b.roastDate=e.target.value||null;save();fillBeans();toast(b.roastDate?`Roast date saved: day ${daysOff(b)}`:"Roast date cleared")});
+$("beanList").addEventListener("change",e=>{const id=e.target.dataset.rd;if(id==null)return;const b=beans.find(x=>x.id==id),d=e.target.value;if(!b||d&&d<"2000")return; // still typing the year
+  if(d>localAt().slice(0,10)){toast(ROAST_LATE);e.target.value=b.roastDate||"";return}b.roastDate=d||null;save();fillBeans();toast(b.roastDate?`Roast date saved: day ${daysOff(b)}`:"Roast date cleared")});
 function renderLib(){const q=($("libSearch").value||"").trim().toLowerCase();
   const libRow=b=>{const p=LIBRARY.find(x=>x.id===b.id),have=beans.some(x=>x.id===b.id&&!x.archived);return `<div class="libBag"><div style="min-width:0"><b>${b.name}</b> <span class="roast">${p.roast}${p.robusta!=null?`, ${p.robusta}% robusta`:""}</span>${p.decaf?` <span class="pill decafPill">decaf</span>`:""}${p.lowCaf?` <span class="pill decafPill">part decaf</span>`:""}<p class="hint">${p.notes}</p></div><button type="button" class="${have?"ghost":""}" data-lib="${b.id}" ${have?"disabled":""}>${have?"Added":"Add"}</button></div>`};
   const decAll=LIBRARY.filter(x=>(x.decaf||x.lowCaf)&&(!q||/decaf|descaf|cafe[iï]nevrij|caffeine|cafeína|cafeïne/.test(q)||((x.roaster||"")+" "+x.name+" "+(x.notes||"")).toLowerCase().includes(q)));
@@ -1631,7 +1646,7 @@ $("libSearch").addEventListener("input",renderLib);
 {const lab=$("libSearch").closest("label")?.querySelector("span");if(lab)lab.textContent=`Bean library: ${BRANDS.filter(B=>B.brand!=="Generic profiles").length} brands`}
 $("goAddBag").onclick=()=>{$("addBag").hidden=false;$("addBag").open=true;goTo($("addBag"));$("libSearch").focus({preventScroll:true})};
 $("libBrowse").addEventListener("click",e=>{const b=e.target.closest("[data-lib]");if(!b)return;const p=LIBRARY.find(x=>x.id===b.dataset.lib);const ex=beans.find(x=>x.id===p.id);if(ex)ex.archived=false;else beans.push({...p});save();fillBeans();$("bean").value=p.id;toast(`${beanName(p.id)} added`)});
-$("addBean").onclick=()=>{let n=$("nbName").value.trim();if(!n){const base=(trText("My coffee")||"My coffee");n=base;for(let i=2;beans.some(b=>b.name===n);i++)n=`${base} ${i}`}const r=parseFloat($("nbRob").value),form=$("nbForm").value,roast=$("nbRoast").value;beans.push({id:"b"+Date.now(),...(form==="whole"?{}:{ground:true,...(hasKey(PACKS,form)?{gsize:form}:{})}),roaster:$("nbRoaster").value.trim(),name:n,roast:roast||"medium",...(roast?{}:{notes:"Roast not stated."}),robusta:isNaN(r)?null:r,roastDate:$("nbDate").value||null,startTemp:roast==="light"?94:roast==="dark"?91:92});
+$("addBean").onclick=()=>{if($("nbDate").value>localAt().slice(0,10)){toast(ROAST_LATE);$("nbDate").focus();return}let n=$("nbName").value.trim();if(!n){const base=(trText("My coffee")||"My coffee");n=base;for(let i=2;beans.some(b=>b.name===n);i++)n=`${base} ${i}`}const r=parseFloat($("nbRob").value),form=$("nbForm").value,roast=$("nbRoast").value;beans.push({id:"b"+Date.now(),...(form==="whole"?{}:{ground:true,...(hasKey(PACKS,form)?{gsize:form}:{})}),roaster:$("nbRoaster").value.trim(),name:n,roast:roast||"medium",...(roast?{}:{notes:"Roast not stated."}),robusta:isNaN(r)?null:Math.max(0,Math.min(100,r)),roastDate:$("nbDate").value||null,startTemp:roast==="light"?94:roast==="dark"?91:92});
   for(const f of ["nbRoaster","nbName","nbRoast","nbRob","nbDate"])$(f).value="";$("nbForm").value="whole"; // the next bag starts empty
   const btn=$("addBean");btn.disabled=true;setTimeout(()=>{btn.disabled=false},800); // a double tap adds one bag
   save();fillBeans();toast("Bag added")};
@@ -1703,9 +1718,9 @@ const SCA_CARD=`<div class="scaCard"><b>The official SCA flavour wheel</b><p>Caf
 
 
 // ---------- Tools ----------
-function tools(){const d=+$("tcDose").value,r=+$("tcRatio").value;$("tcOut").textContent=d&&r?`${d} g in → ${Math.round(d*r)} g out${ratioK!=="espresso"||r>=10?" (water)":""}`:"–";
-  const price=+$("tcPrice").value,bag=+$("tcBag").value,cd=+$("tcCupDose").value,cups=+$("tcCups").value;if(price&&bag&&cd){const per=price*cd/bag;$("tcCost").textContent=`${per.toFixed(2)} per cup · ${Math.floor(bag/cd)} cups per bag${cups?` · ${(per*cups*30).toFixed(2)} a month`:""}`}else $("tcCost").textContent="–";
-  const cdz=+$("tcCafDose").value,rob=Math.max(0,Math.min(100,+$("tcRob").value||0))/100;if(cdz){const mg=cdz*(12*(1-rob)+22*rob);$("tcCaf").textContent=`about ${Math.round(mg*0.7/10)*10}–${Math.round(mg*0.9/10)*10} mg`}else $("tcCaf").textContent="–"}
+function tools(){const d=+$("tcDose").value,r=+$("tcRatio").value;$("tcOut").textContent=d>0&&r>0?`${d} g in → ${Math.round(d*r)} g out${ratioK!=="espresso"||r>=10?" (water)":""}`:"–";
+  const price=+$("tcPrice").value,bag=+$("tcBag").value,cd=+$("tcCupDose").value,cups=+$("tcCups").value;if(price>0&&bag>0&&cd>0){const per=price*cd/bag;$("tcCost").textContent=`${per.toFixed(2)} per cup · ${Math.floor(bag/cd)} cups per bag${cups>0?` · ${(per*cups*30).toFixed(2)} a month`:""}`}else $("tcCost").textContent="–";
+  const cdz=+$("tcCafDose").value,rob=Math.max(0,Math.min(100,+$("tcRob").value||0))/100;if(cdz>0){const mg=cdz*(12*(1-rob)+22*rob);$("tcCaf").textContent=`about ${Math.round(mg*0.7/10)*10}–${Math.round(mg*0.9/10)*10} mg`}else $("tcCaf").textContent="–"}
 ["tcDose","tcRatio","tcPrice","tcBag","tcCupDose","tcCups","tcCafDose","tcRob"].forEach(i=>$(i).addEventListener("input",tools));tools();
 
 // ---------- Backup ----------
@@ -1717,9 +1732,9 @@ function checkBackup(txt){let d;try{d=scrub(JSON.parse(txt))}catch{toast("That i
   if(!d||d.app!=="bica-lab"||!Array.isArray(d.shots)||!Array.isArray(d.beans)){toast("That isn't a Café Lab backup. Copy the whole text and try again.");return}
   d.shots=saneShots(d.shots);d.beans=saneBeans(d.beans)||[];if(!isObj(d.setup))d.setup=null;if(typeof d.at!=="string"&&typeof d.at!=="number")d.at="";
   pending=d;const c=$("restoreConfirm");c.hidden=false;
-  c.innerHTML=`<b>Replace what's on this device?</b><p>This device has ${shots.length} shots and ${beans.length} bags. The backup from ${new Date(d.at).toLocaleDateString()} has ${d.shots.length} shots and ${d.beans.length} bags.</p><div class="row"><button type="button" id="restoreYes">Replace with backup</button><button type="button" class="ghost" id="restoreNo">Cancel</button></div>`;
+  c.innerHTML=`<b>Replace what's on this device?</b><p>This device has ${shots.length} shots and ${beans.length} bags. The backup${isNaN(Date.parse(d.at))?"":` from ${new Date(d.at).toLocaleDateString(dateLang())}`} has ${d.shots.length} shots and ${d.beans.length} bags.</p><div class="row"><button type="button" id="restoreYes">Replace with backup</button><button type="button" class="ghost" id="restoreNo">Cancel</button></div>`;
   $("restoreNo").onclick=()=>{pending=null;c.hidden=true};
-  $("restoreYes").onclick=()=>{shots=pending.shots;beans=pending.beans.length?pending.beans:beans;if(pending.setup){setup=Object.assign(setup,pending.setup);saneSetup(setup)}pending=null;c.hidden=true;save();saveSetup();fillBeans();refreshSetup();renderHist();toast("Backup restored")}}
+  $("restoreYes").onclick=()=>{shots=pending.shots;beans=pending.beans.length?pending.beans:beans;if(pending.setup){setup=Object.assign(setup,pending.setup);saneSetup(setup)}pending=null;c.hidden=true;save();saveSetup();document.body.classList.toggle("simple",setup.mode!=="pro");mergeMine();fillBeans();applyDefaults();refreshSetup();renderHist();applyLang();toast("Backup restored")}}
 $("restoreFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>checkBackup(r.result);r.readAsText(f);e.target.value=""};
 $("restorePaste").onclick=()=>checkBackup($("restoreText").value);
 
@@ -1758,10 +1773,10 @@ $("closeSetup").onclick=()=>$("setupDlg").close();
 ["suGrinder","suMachine"].forEach(id=>$(id).addEventListener("change",()=>{const mm=MACHINES[$("suMachine").value];if(id==="suMachine"&&mm&&mm.grinder&&GRINDERS[mm.grinder])$("suGrinder").value=mm.grinder;fillSetupForm(true)}));
 ["cmTemp","cmPre","cmPress"].forEach(id=>$(id).addEventListener("change",()=>{$("cmTempRange").hidden=!$("cmTemp").checked;fillSetupForm(false)}));
 $("setupForm").onsubmit=e=>{e.preventDefault();const gs=$("suGrinder").value,ms=$("suMachine").value;
-  if(gs==="custom"){const mn=+$("cgMin").value,mx=+$("cgMax").value,stp=+$("cgStep").value;if(!(mx>mn)||!(stp>0)){toast("Coarsest must be above finest, and the step above 0");return}setup.cg={min:mn,max:mx,step:stp,start:$("cgStart").value||String(mn)}}
-  if(ms==="custom"){const lo=Math.max(80,+$("cmTmin").value||85),hi=Math.min(100,+$("cmTmax").value||95);setup.cm={temp:$("cmTemp").checked,tmin:Math.min(lo,hi),tmax:Math.max(lo,hi),pre:$("cmPre").checked,pressurized:$("cmPress").checked}}
+  if(gs==="custom"){const mn=+$("cgMin").value,mx=+$("cgMax").value,stp=+$("cgStep").value;if(!(mx>mn)||!(stp>0)||(mx-mn)/stp>2000){toast("Coarsest must be above finest, and the step above 0");return}const sv=parseFloat($("cgStart").value.replace(",","."));setup.cg={min:mn,max:mx,step:stp,start:sv>=mn&&sv<=mx?String(sv):String(+(Math.round((mn+(mx-mn)*.25)/stp)*stp).toFixed(2))}}
+  if(ms==="custom"){const lo=between(+$("cmTmin").value||85,80,105),hi=between(+$("cmTmax").value||95,80,105);setup.cm={temp:$("cmTemp").checked,tmin:Math.min(lo,hi),tmax:Math.max(lo,hi),pre:$("cmPre").checked,pressurized:$("cmPress").checked}}
   const sec=+$("suSec").value;setup.secManual=setup.secManual||{};if($("suSec").dataset.touched){setup.secManual[gs]=true;if(sec>0)setup.sec[gs]=sec}delete $("suSec").dataset.touched;
-  const dose=+$("suDose").value;if(dose>0)setup.dose=dose;saveUsual($("suDrink").value);setup.units=$("suUnits").value;const langChanged=setup.lang!==$("suLang").value;if(langChanged)setup.langSet=true;setup.lang=$("suLang").value;
+  const dose=+$("suDose").value;if(okNum(dose,.5,199))setup.dose=dose;saveUsual($("suDrink").value);setup.units=$("suUnits").value;const langChanged=setup.lang!==$("suLang").value;if(langChanged)setup.langSet=true;setup.lang=$("suLang").value;
   const changedG=gs!==setup.grinder;setup.grinder=gs;setup.machine=ms;setup.done=true;saveSetup();$("setupDlg").close();if(changedG)$("grind").value=G().start;applyDefaults();refreshSetup();if(langChanged)applyLang();fillBeans();if(page==="recipe"&&!$("recipe").hidden)renderRecipe();toast(`Set up for ${G().short} and ${M().short}`)};
 
 // ---------- Your own gear: add a grinder or machine that isn't in the list ----------
@@ -1801,7 +1816,7 @@ $("gearForm").onsubmit=e=>{e.preventDefault();const {k,id:old}=gearEdit||{};cons
   const known=gearBrands(k).find(b=>gearNorm(b)===gearNorm(brand))||brand,name=(known?known.split(/\s*\/\s*/)[0]+" ":"")+model;
   let u;if(isG){const mn=+$("gaMin").value,mx=+$("gaMax").value,st=+$("gaStep").value;if(!(mx>mn)||!(st>0)||(mx-mn)/st>2000){toast("Coarsest must be above finest, and the step above 0");return}
     let sv=$("gaStart").value.trim().replace(",",".");if(sv===""||isNaN(+sv)||+sv<mn||+sv>mx)sv=String(Math.round((mn+(mx-mn)*0.25)/st)*st);u={brand:known,name,short:model,hand:$("gaGKind").value==="hand",min:mn,max:mx,step:st,start:String(+(+sv).toFixed(2))}}
-  else{const lo=Math.max(80,+$("gaTmin").value||88),hi=Math.min(100,+$("gaTmax").value||96);u={brand:known,name,short:model,kind:$("gaMKind").value,temp:$("gaTemp").checked,tmin:Math.min(lo,hi),tmax:Math.max(lo,hi),pre:$("gaPre").checked,pressurized:$("gaPress").checked}}
+  else{const lo=between(+$("gaTmin").value||88,80,105),hi=between(+$("gaTmax").value||96,80,105);u={brand:known,name,short:model,kind:$("gaMKind").value,temp:$("gaTemp").checked,tmin:Math.min(lo,hi),tmax:Math.max(lo,hi),pre:$("gaPre").checked,pressurized:$("gaPress").checked}}
   const store=isG?setup.myG:setup.myM,id=old||("u_"+Date.now().toString(36));store[id]=u;saveSetup();mergeMine();
   const sel=$(isG?"suGrinder":"suMachine");sel.value=id;if(isG&&old&&setup.grinder===id&&parseGrind($("grind").value)==null)$("grind").value=G().start;
   $("gearDlg").close();fillSetupForm(true);if(old)refreshSetup();toast(old?"Saved":`Added to your list: ${name}`)};
@@ -1844,7 +1859,7 @@ const PT_RX=[
  [/^Machines with a PID let you set the temperature, usually in 1 °C steps; many others have no setting at all\. Café Lab covers (.+) and follows your machine's range in Setup\. Each degree is a small change: use it once the grind gets the timing right\.$/,"As máquinas com PID deixam escolher a temperatura, normalmente de 1 em 1 °C; muitas outras não têm regulação nenhuma. O Café Lab cobre $1 e segue a gama da tua máquina na Configuração. Cada grau é uma mudança pequena: usa-o quando a moagem já acertar o tempo."],
  [/^One step is (.+)\. Café Lab assumes one step moves the shot about (.+) s until it has learned from your shots\. After a few grind changes on the same bag it works this out itself\.$/,"Um passo é $1. O Café Lab assume que um passo muda a extração cerca de $2 s até aprender com as tuas extrações. Depois de algumas mudanças de moagem no mesmo pacote, calcula isto sozinho."],
  [/^from (.+) on the (.+)$/,(m,a,b)=>`a partir de ${a} no ${b==="My grinder"?"meu moinho":b}`],
- [/^((?:\d+ (?:numbers?|letters?|steps?)(?: and )?)+) (finer|coarser)$/,(m,a,d)=>a.replace(/numbers?/g,x=>x.endsWith("s")?"números":"número").replace(/letters?/g,x=>x.endsWith("s")?"letras":"letra").replace(/steps?/g,x=>x.endsWith("s")?"passos":"passo").replace(/ and /g," e ")+(d==="finer"?" mais fino":" mais grosso")],
+ [/^((?:\d+(?:\.\d+)? (?:numbers?|letters?|steps?)(?: and )?)+) (finer|coarser)$/,(m,a,d)=>a.replace(/numbers?/g,x=>x.endsWith("s")?"números":"número").replace(/letters?/g,x=>x.endsWith("s")?"letras":"letra").replace(/steps?/g,x=>x.endsWith("s")?"passos":"passo").replace(/ and /g," e ")+(d==="finer"?" mais fino":" mais grosso")],
  [/^It ran about (\d+) s too fast for this weight\.$/,"Correu cerca de $1 s depressa demais para este peso."],
  [/^It ran about (\d+) s too slow\.$/,"Correu cerca de $1 s devagar demais."],
  [/^About (\d+) s fast( and sour)?\.$/,(m,n,x)=>`Cerca de ${n} s depressa demais${x?" e azedo":""}.`],
@@ -1980,7 +1995,7 @@ const NL_RX=[
  [/^([\d.]+) g coffee : (\d+) g (water|out) per (cup|glass|double shot|cup pot)(, grind .+)?$/,(m,c,w,k,u,g)=>`${c.replace(".",",")} g koffie : ${w} g ${k==="out"?"in het kopje":"water"} per ${NL_UNIT[u]||u}${g?g.replace(", grind",", maling"):""}`],
  [/^(.+)'s (.+) recipe loaded$/,(m,a,b)=>`${b}-recept van ${a} geladen`],[/^Loaded your best recipe for (.+)$/,"Je beste recept voor $1 geladen"],
  [/^from (.+) on the (.+)$/,(m,a,b)=>`vanaf ${a} op de ${b==="My grinder"?"eigen molen":b}`],
- [/^((?:\d+ (?:numbers?|letters?|steps?)(?: and )?)+) (finer|coarser)$/,(m,a,d)=>a.replace(/numbers?/g,x=>x.endsWith("s")?"cijfers":"cijfer").replace(/letters?/g,x=>x.endsWith("s")?"letters":"letter").replace(/steps?/g,x=>x.endsWith("s")?"stappen":"stap").replace(/ and /g," en ")+(d==="finer"?" fijner":" grover")],
+ [/^((?:\d+(?:\.\d+)? (?:numbers?|letters?|steps?)(?: and )?)+) (finer|coarser)$/,(m,a,d)=>a.replace(/numbers?/g,x=>x.endsWith("s")?"cijfers":"cijfer").replace(/letters?/g,x=>x.endsWith("s")?"letters":"letter").replace(/steps?/g,x=>x.endsWith("s")?"stappen":"stap").replace(/ and /g," en ")+(d==="finer"?" fijner":" grover")],
  [/^It ran about (\d+) s too fast for this weight\.$/,"Hij liep ongeveer $1 s te snel voor dit gewicht."],
  [/^It ran about (\d+) s too slow\.$/,"Hij liep ongeveer $1 s te langzaam."],
  [/^About (\d+) s fast( and sour)?\.$/,(m,n,x)=>`Ongeveer ${n} s te snel${x?" en zuur":""}.`],
@@ -2229,6 +2244,15 @@ setup.ground=setup.ground||"pre";
 const GF={c:x=>`${x} g`,w:x=>`${x} g`};
 const F_=()=>setup.noScale?{c:x=>`${spoons(x)} (about ${x} g)`,w:x=>`${x} ml`}:GF;
 const kettle=t=>t==null?"":t>=95?"No thermometer? Pour as soon as the kettle has boiled.":t>=92?"No thermometer? Pour about 30 seconds after the kettle boils.":"No thermometer? Pour about 1–2 minutes after the kettle boils.";
+// ---------- advice with a machine's name in it (every machine, not only the ones listed above) ----------
+PT_RX.push(
+ [/^The (.+) has no temperature setting\. For a touch (more heat, flush until the heating light comes on, wait about 30 s, then pull|less heat, flush a few seconds of water through the group just before pulling)\.$/,(m,n,w)=>`A ${n} não tem regulação de temperatura. ${w.startsWith("more")?"Para um pouco mais de calor, deixa correr água até acender a luz de aquecimento, espera cerca de 30 s e tira o café":"Para um pouco menos de calor, deixa correr água pelo grupo durante uns segundos mesmo antes de tirar o café"}.`],
+ [/^You're at (.+?), the (top|bottom) of the (.+)'s range, so grind is the only lever\.$/,(m,t,w,n)=>`Já estás a ${t}, o ${w==="top"?"máximo":"mínimo"} da ${n}, por isso só resta mudar a moagem.`],
+ [/^The (.+) has a fixed temperature, so grind is your main lever\. You can also make the ratio a little (longer|shorter) \(about 0\.2\) to (?:soften sourness|tame bitterness)\.$/,(m,n,w)=>`A ${n} tem temperatura fixa, por isso a moagem é o principal ajuste. Também podes ${w==="longer"?"alongar um pouco a proporção (cerca de 0,2) para suavizar a acidez":"encurtar um pouco a proporção (cerca de 0,2) para reduzir o amargor"}.`]);
+NL_RX.push(
+ [/^The (.+) has no temperature setting\. For a touch (more heat, flush until the heating light comes on, wait about 30 s, then pull|less heat, flush a few seconds of water through the group just before pulling)\.$/,(m,n,w)=>`De ${n} heeft geen temperatuurinstelling. ${w.startsWith("more")?"Voor iets meer warmte: laat water lopen tot het verwarmingslampje aangaat, wacht ongeveer 30 s en zet dan je shot":"Voor iets minder warmte: laat vlak voor de shot een paar seconden water door de groep lopen"}.`],
+ [/^You're at (.+?), the (top|bottom) of the (.+)'s range, so grind is the only lever\.$/,(m,t,w,n)=>`Je zit op ${t}, het ${w==="top"?"maximum":"minimum"} van de ${n}, dus alleen de maling kan nog anders.`],
+ [/^The (.+) has a fixed temperature, so grind is your main lever\. You can also make the ratio a little (longer|shorter) \(about 0\.2\) to (?:soften sourness|tame bitterness)\.$/,(m,n,w)=>`De ${n} heeft een vaste temperatuur, dus de maling is je belangrijkste knop. Je kunt de ratio ook iets ${w==="longer"?"langer maken (ongeveer 0,2) om het zuur te verzachten":"korter maken (ongeveer 0,2) om het bitter te temperen"}.`]);
 const BUY={v60:"filter or pour-over grind",drip:"filter grind, often labelled for filter machines",french:"coarse grind, often labelled cafetière or French press",aeropress:"filter grind (fine filter if you can find it)",moka:"moka grind, or espresso grind for a stronger cup",espresso:"espresso grind",cold:"coarse grind, labelled cafetière or cold brew",cezve:"Turkish grind, often sold as Turkish coffee",phin:"Vietnamese coffee, or a medium-fine filter grind",buna:"filter grind; Ethiopian beans if you can find them",olla:"medium or filter grind",kok:"coarse grind, labelled cafetière or boiling coffee",iced:"filter or pour-over grind"};
 const mset=m=>setup.simple[m]=isObj(setup.simple[m])?setup.simple[m]:{mult:1,grind:"",cups:1};
 const BREWERS={"aeropress": {"label": "Your AeroPress", "note": "The Flow Control cap (sold separately, standard size only) stops drips, so you decide when the coffee goes through.", "models": [{"id": "original", "brand": "AeroPress", "name": "Original", "max": 1, "tips": ["Holds up to about 300 ml (10 oz): one big mug, or up to three espresso-style shots.", "Standard paper filters. Dishwasher: top rack only."]}, {"id": "clear", "brand": "AeroPress", "name": "Clear & Colors", "max": 1, "tips": ["Clear Tritan, the same size as the Original: up to about 300 ml.", "AeroPress's own quick recipe: one heaping scoop, water to the (4) at about 85 °C (185 °F), stir 10 seconds, then press."]}, {"id": "go", "brand": "AeroPress", "name": "Go", "max": 1, "tips": ["Smaller: up to about 240 ml (8 oz), so keep the water to 220 g or less.", "It packs into its own mug with the filters, scoop and stirrer."]}, {"id": "goplus", "brand": "AeroPress", "name": "Go Plus", "max": 1, "tips": ["The press makes up to about 300 ml; the insulated tumbler holds about 470 ml (16 oz). For a full tumbler, press twice: once to the (4) and once to the (3).", "Tritan chamber; the tumbler is double-wall stainless steel."]}, {"id": "xl", "brand": "AeroPress", "name": "Original XL", "max": 2, "tips": ["Double size: up to about 590 ml (20 oz), so it brews two mugs at once.", "XL filters only, and it comes with a 20 oz carafe. Don't press into a glass mug or carafe."]}, {"id": "clearxl", "brand": "AeroPress", "name": "Clear XL", "max": 2, "tips": ["Clear Tritan, double size: up to about 600 ml (20 oz), two mugs at once.", "XL filters only, with a 20 oz carafe. Don't press into a glass mug or carafe."]}, {"id": "premium", "brand": "AeroPress", "name": "Premium", "max": 1, "tips": ["Double-wall glass chamber, aluminium plunger and a steel filter cap. Same size as the Original: up to about 300 ml.", "Hand-wash only, and not meant for travel."]}]}, "drip": {"label": "Your filter machine", "models": [{"id": "precision", "brand": "Sage / Breville", "name": "Precision Brewer (glass or thermal)", "max": 7, "tips": ["Up to 1.8 litres (12 cups).", "Start with the Gold preset. You can also set the temperature, the bloom time and one of 3 flow rates.", "It comes with a flat-bottom and a cone basket. The Cold Brew preset wants a coarse grind."]}, {"id": "luxe", "brand": "Sage / Breville", "name": "Luxe Brewer (glass or thermal)", "max": 7, "tips": ["Up to 1.8 litres (12 cups).", "Brew mode meets the SCA Golden Cup standard. In Custom mode you can set the bloom amount, bloom time, temperature and flow rate.", "Cold Brew mode makes cold coffee in up to about 30 minutes, depending on the amount.", "The thermal jug keeps coffee warm for up to 4 hours; on the glass model you choose how long the hot plate stays on."]}, {"id": "grindcontrol", "brand": "Sage / Breville", "name": "Grind Control", "max": 7, "tips": ["It grinds the beans for you. Strength 1–8 sets how much coffee it grinds; a separate knob sets the grind size.", "Too weak? Raise the strength first. Already at 8? Grind a little finer.", "Brews 2 to 12 cups into the jug. The grams here are a guide for when you use your own ground coffee."]}, {"id": "other", "brand": "Other machines", "name": "Other filter machine", "max": 6, "tips": ["Use about 60 g of coffee per litre of water: 15 g per 250 ml mug.", "Don't leave the coffee on the hot plate for more than about 20 minutes: it turns bitter. A thermal jug keeps it better."]}]}};
@@ -2244,14 +2268,14 @@ const TOOLS=[["toolRatio","ratio","Ratio"],["toolCost","cup","Cost per cup"],["t
 $("toolRow").innerHTML=TOOLS.map(([id,ic,t])=>`<button type="button" data-tool="${id}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span>${t}</span></button>`).join("");
 $("toolRow").onclick=e=>{const b=e.target.closest("[data-tool]");if(b){show("tools");if(b.dataset.tool!==TOOLS[0][0])goTo($(b.dataset.tool))}};
 // The card at the top: the cup you most likely came for, with what to change this time and one button to start
-function renderNext(){const el=$("nextCup"),s=[...shots].reverse().find(x=>!x.example),k=s&&s.simple&&methodOf(s),st=s&&STYLES[s.style];
+function renderNext(){const el=$("nextCup"),s=[...shots].reverse().find(x=>!x.example&&(x.simple&&methodOf(x)?x.dose>0&&x.yield>0:isBrew(STYLES[x.style])||dialable(x))),k=s&&s.simple&&methodOf(s),st=s&&STYLES[s.style];
   if(!s||(!k&&!st)){el.hidden=true;el.innerHTML="";return}
   const bag=s.bean==null||s.bean===""?"":beanName(s.bean),name=bag==="Deleted bag"?"":bag,num=(v,t)=>`<span><b class="num">${escH(v)}</b> ${t}</span>`;el.hidden=false;
   if(k){const M_=METHODS[k],q=mset(k),n=Math.min(maxCups(k),q.cups||1),{c,w}=amounts(k,n),x=dialNext(k,forCups(k,s,n));
     el.innerHTML=`<div class="nextMain"><div><span class="kick">Your last brew</span><b class="bagNm">${M_.name}</b>${name?`<p>${escH(name)}</p>`:""}</div><span class="art">${window.CLART.brewer(k)}</span></div>
      <p><b>${escH(x.heads[0])}</b></p><div class="nextNums">${num(coffeeQ(c),"of coffee")}${num(waterQ(w),k==="espresso"?"in the cup":"of water")}${M_.temp?`<span><b class="num">${fmtT(tempOf(k))}</b></span>`:""}</div>
      <div class="nextGo"><button type="button" class="go" data-again="${k}">Brew again</button></div>`;return}
-  const a=advise(s),brew=isBrew(a.st),h=a.lever?leverHead(a,s):{hint:brew?"Next brew, grind at":"Next shot, grind at",big:a.next??"?",bold:grindMove(a)};
+  const a=advise(s),brew=isBrew(a.st),h=a.lever?leverHead(a,s):{hint:brew?"Next brew, grind at":"Next shot, grind at",big:a.next??(a.step<0?"Finer":a.step>0?"Coarser":"Same again"),word:a.next==null,bold:a.next==null?(a.step<0?"Grind a little finer":a.step>0?"Grind a little coarser":"Keep the same grind"):grindMove(a)};
   el.innerHTML=`<div class="nextMain"><div><b class="bagNm">${escH(name||brewName(s))}</b><p class="kick">${escH(h.hint)}</p><div class="big${h.word?" word":""}">${escH(h.big)}</div><p class="nextMv">${escH(h.bold)}</p></div>${a.lever?leverSVG(a.lever):dialSVG(s.grind,a.next||s.grind,a.g)}</div>
    <div class="nextNums">${num(`${a.nextDose??s.dose} g`,"of coffee")}${num(`${a.nextYield??a.target} g`,brew?"of water":"in the cup")}${a.m.temp?`<span><b class="num">${fmtT(a.nextTemp)}</b></span>`:""}</div>
    <div class="nextGo"><button type="button" class="go" data-make="${escH(s.id)}">${brew?"Make this brew":"Make this shot"}</button><button type="button" class="why" data-show="dial">Why?</button></div>`;
@@ -2463,7 +2487,7 @@ document.addEventListener("pointerdown",e=>{if(tourI>=0&&!$("tour").hidden&&!e.t
 $("suSec").addEventListener("input",()=>$("suSec").dataset.touched=1);if(!/github\.io$/.test(location.hostname))document.querySelectorAll(".appLink").forEach(e=>e.hidden=false);$("replayTour").onclick=()=>{$("setupDlg").close();setTimeout(()=>tourStep(0),300)};
 // ---------- Share a brew as a picture card (like a "brew print") ----------
 function shotSummary(s){const meth=s.simple&&Object.keys(METHODS).find(k=>METHODS[k].style===s.style),title=meth?METHODS[meth].name:(STYLES[s.style]?.name||"Espresso").replace(/,.*$/,""),bag=s.bean!=null&&s.bean!==""?beanName(s.bean):"";
- const ratio=s.dose&&s.yield?`1:${(s.yield/s.dose).toFixed(1)}`:"",stats=[[meth&&setup.noScale?coffeeLabel():"Coffee",meth&&setup.noScale?spoonN(s.dose):`${s.dose} g`],[meth&&meth!=="espresso"?"Water":"Out",meth?waterQ(s.yield):`${s.yield} g`],["Ratio",ratio]];
+ const ratio=s.dose&&s.yield?`1:${(s.yield/s.dose).toFixed(1)}`:"",stats=[[meth&&setup.noScale?coffeeLabel():"Coffee",meth&&setup.noScale?spoonN(s.dose):`${s.dose??"–"} g`],[meth&&meth!=="espresso"?"Water":"Out",meth?waterQ(s.yield??"–"):`${s.yield??"–"} g`],["Ratio",ratio]];
  if(s.time)stats.push(["Time",meth==="cold"&&s.time>=3600?`${Math.round(s.time/3600)} h`:meth&&meth!=="espresso"?mmss(s.time):`${s.time} s`]);if(s.temp!=null)stats.push(["Temperature",fmtT(s.temp)]);if(s.grind&&s.grind!=="pre-ground")stats.push(["Grind",s.grind]);else if(s.grind==="pre-ground")stats.push(["Grind",grindWord(s)]);
  const t=Math.max(-2,Math.min(2,s.taste||0)),taste=tasteWord(s);
  return {title,bag:bag==="Deleted bag"?"":bag,stats,taste,tc:tasteColor(t),strength:strengthWord(s).toLowerCase(),flav:s.flavours||[],date:s.at?.slice(0,10)||"",who:typeof whoName==="string"?whoName:""}}
@@ -2571,7 +2595,7 @@ function mergeIn(r){scrub(r);if(!isObj(r))return false;r.shots=saneShots(r.shots
   for(const t of ["shots","beans"])for(const [id,ts] of Object.entries(rg[t]||{}))if(!(gone[t][id]>=ts))gone[t][id]=ts;
   const alive=(x,t)=>!(gone[t][x.id]>((t==="shots"?x._t:x.upd)||0));
   const sMap=new Map(shots.map(s=>[String(s.id),s]));
-  for(const s of r.shots||[])if(!sMap.has(String(s.id))&&alive(s,"shots")){sMap.set(String(s.id),s);changed=true}
+  for(const s of r.shots||[]){const mine=sMap.get(String(s.id));if((!mine||(s._t||0)>(mine._t||0))&&alive(s,"shots")){sMap.set(String(s.id),s);changed=true}} // new here, or changed later on the other device
   let next=[...sMap.values()].filter(s=>{const ok=alive(s,"shots");if(!ok)changed=true;return ok}).sort((a,b)=>(a.at<b.at?-1:a.at>b.at?1:a.id-b.id));
   shots=next;
   const bMap=new Map(beans.map(b=>[String(b.id),b]));
@@ -2580,7 +2604,7 @@ function mergeIn(r){scrub(r);if(!isObj(r))return false;r.shots=saneShots(r.shots
   if((r.setupRev||0)>setupRev&&r.setup){const mode=setup.mode;setup=Object.assign(setup,r.setup);saneSetup(setup);setupRev=r.setupRev;changed=true;if(mode!==setup.mode)changed="mode"}
   if((r.pathRev||0)>pathRev&&r.path){pathDone=r.path;pathRev=r.pathRev;changed=changed||true}
   learnKnown();return changed}
-function persistLocal(){try{localStorage.setItem("setup",JSON.stringify(setup));localStorage.setItem("path",JSON.stringify(pathDone))}catch{}store.set("beans",beans);store.set("shots",shots)}
+function persistLocal(){_lsCache={};_ldCache={};_tpCache={};try{localStorage.setItem("setup",JSON.stringify(setup));localStorage.setItem("path",JSON.stringify(pathDone))}catch{}store.set("beans",beans);store.set("shots",shots)}
 function rerender(modeChanged){loading=true;persistLocal();fillBeans();refreshSetup();
   if(modeChanged)document.body.classList.toggle("simple",setup.mode!=="pro");if(page!=="beans")paint(page);
   applyLang();loading=false}

@@ -144,7 +144,7 @@ function dialNext(k,s){const D=DIAL[k],pre=s.grind==="pre-ground",t=Math.sign(+s
     x.grind=fmtGrind(ni,g);return say(`Grind at ${x.grind} instead of ${s.grind}`,mid?MID:t?because(why):why)};
   const lever={grind,
     // one degree or one click apart: this lever is as good as it gets, so the next one takes over
-    temp:()=>{if(temp==null||(flipT&&p.temp!=null&&Math.abs(p.temp-temp)===1))return false;const mid=flipT&&p.temp!=null&&Math.abs(p.temp-temp)>1,nt=mid?Math.round(temp+(p.temp-temp)*wT):between(temp-2*t*ta,80,96);if(nt===temp)return false;x.temp=nt;return say(`Use water at ${fmtT(nt)} instead of ${fmtT(temp)}`,mid?MID:because(t<0?"Hotter water brings out more.":"Cooler water brings out less."))},
+    temp:()=>{if(temp==null||(flipT&&p.temp!=null&&Math.abs(p.temp-temp)===1))return false;const mid=flipT&&p.temp!=null&&Math.abs(p.temp-temp)>1,nt=mid?Math.round(temp+(p.temp-temp)*wT):between(temp-2*t*ta,80,96);if(nt===temp||(!mid&&(nt-temp)*t>0))return false;x.temp=nt;return say(`Use water at ${fmtT(nt)} instead of ${fmtT(temp)}`,mid?MID:because(t<0?"Hotter water brings out more.":"Cooler water brings out less."))},
     time:()=>{const b0=formula(k,pre?s.gsize:null,"").dt,mid=flipT&&okNum(p.dt,-200,300)&&Math.abs(p.dt-dt)>=20,nd=mid?round(dt+(p.dt-dt)*wT,5):between(dt-t*round(D.sec*ta,5),Math.min(dt,b0-2*D.sec),Math.max(dt,b0+2*D.sec));if(nd===dt)return false;x.dt=nd;return say(`Let it brew ${Math.abs(nd-dt)} seconds ${nd>dt?"longer":"shorter"}`,mid?MID:because(t<0?"More time brings out more.":"Less time brings out less."))},
     hours:()=>{const ph=flipT&&p.time>=3600?Math.round(p.time/3600):null,mid=ph!=null&&Math.abs(ph-hrs)>1,nh=mid?Math.round(hrs+(ph-hrs)*wT):between(hrs-t*Math.round(3*ta),8,24);if(nh===hrs)return false;x.hrs=nh;return say(`Steep for about ${nh} hours instead of ${hrs}`,mid?MID:because(t<0?"More time brings out more.":"Less time brings out less."))},
     ratio:()=>{if(!ratio(t<0,flipT,ta,wT,p))return false;x.why=x.mid?MID:k!=="drip"?(!flipT?"The water is already as hot as it should be, so use more of it: more water brings out more.":t<0?"You already found the best grind, time and heat, so change the water: more water brings out more.":"You already found the best grind, time and heat, so change the water: less water brings out less."):ta<1?because():t<0?"The machine sets the time and the heat, so change the water: more water brings out more.":"The machine sets the time and the heat, so change the water: less water brings out less.";return true}};
@@ -159,7 +159,8 @@ function dialNext(k,s){const D=DIAL[k],pre=s.grind==="pre-ground",t=Math.sign(+s
       for(const v of [a.strengthWhy,a.doseWhy,a.tempWhy,...(a.tips||[])])if(v)x.tips.push(v);
       if(!x.heads.length)x.heads.push(t||st||a.status!=="ok"?"Change one thing":"Keep everything the same")}
     else if(t)grind()||prep();
-    else if(st){const nw=Math.round(w*(1+.1*st*sa));x.w=nw;say(`Stop at ${nw} g in the cup instead of ${w} g`,st<0?"The taste is right, just too weak. A shorter shot is stronger.":"The taste is right, just too strong. A longer shot is lighter.")}}
+    else if(st){const nw=Math.round(w*(1+.1*st*sa));x.w=nw;say(`Stop at ${nw} g in the cup instead of ${w} g`,st<0?"The taste is right, just too weak. A shorter shot is stronger.":"The taste is right, just too strong. A longer shot is lighter.")}
+    if(!x.heads.length)say("Keep everything the same","This is your recipe now. Repeat it with the same numbers.")}
   else if(t&&st&&t!==st&&k!=="moka"&&ratio(t<0))x.why=t<0?"It was sour and too strong. More water for the same coffee fixes both.":"It was bitter and too weak. Less water for the same coffee fixes both.";
   else if(t){D.levers.some(l=>!(l==="ratio"&&!pre)&&lever[l]())||((flipT||(t<0&&temp>=96))&&k!=="moka"&&D.levers.length>0&&!D.levers.includes("ratio")&&lever.ratio())||prep();if(st)x.tips.push(k==="moka"&&st>0?"Too strong as well? Thin the cup with a splash of hot water.":"Fix the taste first. If the strength is still off after that, the next tip fixes it.")}
   else if(st&&k==="moka"){if(st>0)say("Add a splash of hot water to the cup","A moka pot works best with a full basket, so keep the coffee the same and thin the cup instead.");
@@ -303,7 +304,7 @@ function saveRate(btn){const R=rateState,f={...R.f,w:inOf(sm,R.f)},s=mset(sm),ba
   let dt=R.dt||0;if(R.plan&&time&&DIAL[sm].sec&&Math.abs(time-R.plan)>=15)dt=between(dt+round(time-R.plan,5),-200,300);
   const data={dose:f.c,yield:f.w,time,temp:f.temp??null,taste:R.taste,strength:R.strength,dt,grind:R.pre?"pre-ground":String(f.grind||"").trim().toUpperCase(),gsize:R.pre&&f.pack||undefined,...(sm==="moka"?{wt:f.wt}:{})};
   let shot=R.edit!=null&&shots.find(x=>x.id==R.edit);
-  if(shot)Object.assign(shot,data);
+  if(shot)Object.assign(shot,data,{_t:Date.now()});
   else{shot={id:Date.now(),at:localAt(),simple:true,style:METHODS[sm].style,bean:s.bean||undefined,grinder:setup.grinder,machine:setup.machine,pre:0,cups,...data};shots.push(shot);R.edit=shot.id}
   save();fillBeans();
   // an older cup can be corrected without changing the recipe you are on now
