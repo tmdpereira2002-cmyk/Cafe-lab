@@ -1,6 +1,7 @@
 // The guided parts of the home app: one espresso page (settings, start button, taste), two questions the first time,
 // care reminders, the journal search and the currency. Loaded after app.js; the texts use X() from brewers.js.
 (function(){
+if(window.cafeLabReady!==true)return; // app.js did not start: rescue.js takes over
 const E=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 const PLAY='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg>',STOP='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/></svg>';
 
@@ -59,7 +60,7 @@ function paintNav(){const esp=page==="recipe"&&sm==="espresso"&&!$("recipe").hid
 const _show=show;show=function(k,how){_show(k,how);paintNav()};
 const _step=recipeStep;recipeStep=function(v){_step(v);paintNav()};
 openEspresso=function(){if(setup.mode!=="pro"){pickMethod("espresso");return}
-  const last=espShots().filter(s=>!s.simple).pop();if(last&&!timer&&after.hidden)fillFrom(last,true);show("log")};
+  show(!timer&&after.hidden&&shots.some(s=>!s.simple&&!s.example)?"dial":"log")};
 {const last=espShots().filter(s=>!s.simple).pop();if(last)fillFrom(last,true)} // your last settings, not made-up ones
 fieldsOpen(!shots.some(s=>!s.example&&!s.simple));stage("plan");noTime();live();
 
