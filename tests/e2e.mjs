@@ -161,6 +161,9 @@ try {
   await B.page.evaluate(() => { shots.push({ id: Date.now(), at: "2026-12-11T09:00", bean: "b1", style: "espresso", dose: 18, yield: 38, time: 28, temp: 93, grind: "12", taste: 0, notes: "MARKER-4242" }); save(); });
   await A.page.waitForFunction(() => JSON.parse(localStorage.getItem("shots") || "[]").length === 2, null, { timeout: 15000 });
   console.log("✔ a shot logged on B appears on A");
+  await B.page.evaluate(() => { show("dial"); renderDial(shots.at(-1).id, { edit: true }); const f = document.getElementById("editForm"); f.querySelector('[data-e="yield"]').value = "41"; f.requestSubmit(); });
+  await A.page.waitForFunction(() => JSON.parse(localStorage.getItem("shots") || "[]").at(-1).yield === 41, null, { timeout: 15000 });
+  console.log("✔ a shot changed on B changes on A");
 
   // 5. "Erase this device" on B removes everything Café Lab keeps there (storage, offline sync copy, sign-in),
   //    and leaves Café Lab Business's data alone (both apps can share one web address)

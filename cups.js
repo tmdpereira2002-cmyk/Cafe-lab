@@ -10,7 +10,7 @@ const spoons=g=>{const n=spoonN(g);return `${n} ${spoonOf().one}${n===1?"":"s"}`
 // the standard recipe in whole and half spoons, so the water fits what really goes in
 const snapC=c=>setup.noScale?spoonG(spoonN(c)):c;
 const coffeeQ=g=>setup.noScale?spoons(g):`${g} g`,waterQ=g=>setup.noScale?`${g} ml`:`${g} g`;
-const amtLine=s=>s.simple&&setup.noScale?`<span>${escH(coffeeQ(+s.dose||0))}</span> : <span>${escH(waterQ(+s.yield||0))}</span>`:`${escH(s.dose)} g : ${escH(s.yield)} g`;
+const amtLine=s=>s.simple&&setup.noScale?`<span>${escH(coffeeQ(+s.dose||0))}</span> : <span>${escH(waterQ(+s.yield||0))}</span>`:`${escH(s.dose??"–")} g : ${escH(s.yield??"–")} g`;
 const coffeeLabel=()=>setup.noScale?`Coffee (${spoonOf().one}s)`:"Coffee (g)";
 const waterLabel=k=>k==="espresso"?(setup.noScale?"In the cup (ml)":"In the cup (g)"):setup.noScale?"Water (ml)":"Water (g)";
 // tips are written in grams: say them in the unit this person uses
