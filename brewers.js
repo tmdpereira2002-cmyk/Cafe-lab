@@ -9,14 +9,16 @@ const X=(en,pt,nl)=>{DIAL_TR.pt[en]=pt;DIAL_TR.nl[en]=nl;return en}; // app.js p
 const usualOf=()=>hasKey(METHODS,setup.usual)?setup.usual:null;
 const hasMachine=()=>!M().noEsp;
 const kOfShot=s=>methodOf(s)||(isBrew(STYLES[s.style])?null:"espresso");
-// the brewer to show first: the one you picked, or the one you used last
-const mainBrewer=()=>{const u=usualOf();if(u)return u;const s=[...shots].reverse().find(x=>!x.example&&kOfShot(x));return s?kOfShot(s):hasMachine()?"espresso":"v60"};
+// Café Lab is an espresso app first: espresso is the starting choice, unless you picked another brewer in setup or have no machine
+// (then it is the brewer you used last)
+const mainBrewer=()=>{const u=usualOf();if(u)return u;if(hasMachine())return "espresso";const s=[...shots].reverse().find(x=>!x.example&&kOfShot(x));return s?kOfShot(s):"v60"};
 const usualOptions=()=>`<optgroup label="${X("Espresso drinks","Bebidas de espresso","Espressodranken")}">${styleOptions()}</optgroup><optgroup label="${X("Other brewers","Outros métodos","Andere zetmethodes")}">${Object.entries(METHODS).filter(([k])=>k!=="espresso").map(([k,m])=>`<option value="m:${k}">${m.name}</option>`).join("")}</optgroup>`;
 const usualValue=()=>{const u=usualOf();return u&&u!=="espresso"?"m:"+u:setup.drink};
 function saveUsual(v){if(String(v).startsWith("m:")&&hasKey(METHODS,v.slice(2)))setup.usual=v.slice(2);else if(hasKey(STYLES,v)&&!isBrew(STYLES[v])){setup.drink=v;setup.usual="espresso"}}
 // a row of brewers to choose from; the attribute says who listens
 const brewerChips=(attr,on,keys=Object.keys(METHODS),first="")=>`<div class="kchips" role="group" aria-label="${X("Brewer","Método","Zetmethode")}">${first}${keys.map(k=>`<button type="button" class="kchip" ${attr}="${k}" aria-pressed="${k===on}">${METHODS[k].name}</button>`).join("")}</div>`;
-const mainFirst=(keys=Object.keys(METHODS))=>{const m=mainBrewer();return keys.includes(m)?[m,...keys.filter(k=>k!==m)]:keys};
+// espresso always comes first, then your own brewer, then the rest
+const mainFirst=(keys=Object.keys(METHODS))=>{const top=["espresso",mainBrewer()];return [...new Set([...top.filter(k=>keys.includes(k)),...keys])]};
 const showChip=box=>{const b=box&&box.querySelector('.kchip[aria-pressed="true"]');if(b)b.parentElement.scrollLeft=Math.max(0,b.offsetLeft-b.parentElement.offsetLeft-16)};
 // true when two cups from the same brewer differ in this field
 const variedBy=f=>{const seen={};return shots.some(s=>{const v=f(s),k=kOfShot(s);if(v==null||v===""||!k)return false;if(k in seen&&seen[k]!==v)return true;seen[k]=v;return false})};
@@ -66,7 +68,7 @@ const MORE_DRINKS=[
  {n:X("Nordic boiled coffee","Café fervido nórdico","Noordse kookkoffie"),sub:X("Coarse coffee steeped in a pot, mild and round.","Café grosso em infusão numa panela, suave e redondo.","Grove koffie getrokken in een pot, mild en rond."),cup:"mug",m:["kok"],L:[["coffee",1,"water"]],
   amt:[X("13 g of coarse coffee and 200 g of water per cup","13 g de café grosso e 200 g de água por chávena","13 g grove koffie en 200 g water per kop")],
   steps:[X("Boil the water, take it off the heat and stir in the coffee.","Ferve a água, tira do lume e junta o café.","Kook het water, haal het van het vuur en roer de koffie erdoor."),X("Steep for about 4–5 minutes, then let the grounds sink.","Deixa em infusão 4–5 minutos e espera que as borras assentem.","Laat 4–5 minuten trekken en laat de drab zakken."),X("Pour gently and leave the last bit in the pot.","Verte com cuidado e deixa o resto na panela.","Schenk voorzichtig en laat het laatste beetje in de pot.")]}];
-const SHELF=["Cappuccino","Filter coffee","Flat white","Café au lait","Latte","Cold brew on ice","Americano","Moka with milk","Iced latte","Vietnamese iced coffee"];
+const SHELF=["Espresso","Cappuccino","Flat white","Latte","Americano","Iced latte","Filter coffee","Café au lait","Cold brew on ice","Moka with milk","Vietnamese iced coffee"];
 let drinkKind="all";
 const isCold=d=>d.L.some(l=>l[2]==="ice")||d.n==="Affogato",noEspresso=d=>(d.m||[]).some(k=>k!=="espresso");
 const DRINK_KINDS=[["all","All",()=>true],["esp",X("With espresso","Com espresso","Met espresso"),d=>!d.m||d.m.includes("espresso")],["no",X("Without an espresso machine","Sem máquina de espresso","Zonder espressomachine"),noEspresso],["cold",X("Cold drinks","Bebidas frias","Koude dranken"),isCold]];
@@ -79,7 +81,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-dk]");if(b
 // under a drink: the brewers that make its coffee. A milk drink on espresso also works with strong moka or AeroPress coffee.
 const PURE=["Espresso","Ristretto","Lungo"];
 function drinkBrew(d){const btn=k=>`<button type="button" class="ghost brewGo" data-brewit="${k}">${window.CLART.brewer(k)}<span>${METHODS[k].name}</span></button>`,row=ks=>`<div class="brewGos">${ks.map(btn).join("")}</div>`;
-  return `<h3>${X("Make the coffee","Fazer o café","Zet de koffie")}</h3>`+(d.m?row(d.m):row(["espresso"])+(PURE.includes(d.n)?"":`<p class="hint">${X("No espresso machine? Use about 40–60 ml of strong coffee instead. It has less crema, but it works.","Não tens máquina de espresso? Usa 40–60 ml de café forte. Tem menos crema, mas resulta.","Geen espressomachine? Gebruik ongeveer 40–60 ml sterke koffie. Minder crema, maar het werkt.")}</p>`+row(["moka","aeropress"])))}
+  return `<h3>${X("Make the coffee","Fazer o café","Zet de koffie")}</h3>`+(d.m?row(d.m.includes("espresso")?["espresso",...d.m.filter(k=>k!=="espresso")]:d.m):row(["espresso"])+(PURE.includes(d.n)?"":`<p class="hint">${X("No espresso machine? Use about 40–60 ml of strong coffee instead. It has less crema, but it works.","Não tens máquina de espresso? Usa 40–60 ml de café forte. Tem menos crema, mas resulta.","Geen espressomachine? Gebruik ongeveer 40–60 ml sterke koffie. Minder crema, maar het werkt.")}</p>`+row(["moka","aeropress"])))}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-brewit]");if(!b)return;const k=b.dataset.brewit;$("sheet").close();if(k==="espresso")openEspresso();else pickMethod(k)});
 
 // ---------- Sour, bitter, weak or strong: the fix for your brewer ----------
@@ -87,7 +89,13 @@ const FIX_T={sour:"Too sour",bitter:"Too bitter",weak:"Too weak",strong:"Too str
 const FIX_WHY={weak:X("Too little coffee for the water, or the water ran through too fast.","Pouco café para a água, ou a água passou depressa demais.","Te weinig koffie voor het water, of het water liep er te snel door."),strong:X("Too much coffee for the water.","Café a mais para a água.","Te veel koffie voor het water.")};
 const FIX_X={weak:{espresso:X("Stop the shot a little earlier, so less water goes through.","Para a extração um pouco mais cedo, para passar menos água.","Stop de shot iets eerder, zodat er minder water doorheen gaat."),moka:X("Fill the basket level to the top. Don't press the coffee down.","Enche o funil até cima, nivelado. Não calques o café.","Vul het filter tot de rand, vlak. Druk de koffie niet aan."),any:X("Use the same coffee with a little less water.","Usa o mesmo café com um pouco menos de água.","Gebruik dezelfde koffie met iets minder water.")},
   strong:{espresso:X("Let the shot run a little longer, or add a splash of hot water.","Deixa correr um pouco mais, ou junta um pouco de água quente.","Laat de shot iets langer lopen, of doe er een scheutje heet water bij."),moka:X("Keep the basket full and add a splash of hot water to the cup.","Mantém o funil cheio e junta um pouco de água quente à chávena.","Houd het filter vol en doe een scheutje heet water in het kopje."),any:X("Use the same coffee with a little more water.","Usa o mesmo café com um pouco mais de água.","Gebruik dezelfde koffie met iets meer water.")}};
+// espresso has its own fixes: the library's page is about pressurised baskets. true = needs a grinder
+const ESP_FIX={sour:[[X("Aim for about twice the coffee in the cup, in 25–30 seconds.","Aponta para cerca do dobro do café na chávena, em 25–30 segundos.","Mik op ongeveer twee keer de koffie in het kopje, in 25–30 seconden.")],[X("Warm up the machine, the portafilter and the cup before you start.","Aquece a máquina, o manípulo e a chávena antes de começar.","Warm de machine, de filterhouder en het kopje eerst op.")],[X("If you can set the temperature, go 1–2 °C hotter.","Se podes regular a temperatura, sobe 1–2 °C.","Kun je de temperatuur instellen, ga dan 1–2 °C heter.")]],
+  bitter:[[X("Stop the shot a few grams earlier.","Para a extração alguns gramas mais cedo.","Stop de shot een paar gram eerder.")],[X("If you can set the temperature, go 1–2 °C cooler.","Se podes regular a temperatura, desce 1–2 °C.","Kun je de temperatuur instellen, ga dan 1–2 °C koeler.")],[X("Clean the basket and the group: old coffee oil tastes bitter.","Limpa o filtro e o grupo: o óleo de café velho sabe a amargo.","Maak het filter en de zetgroep schoon: oude koffieolie smaakt bitter.")]],
+  weak:[[X("Grind a little finer if the shot runs in under 20 seconds.","Mói um pouco mais fino se a extração demora menos de 20 segundos.","Maal iets fijner als de shot in minder dan 20 seconden loopt."),true],[X("Weigh the coffee and fill the basket to the dose it is made for.","Pesa o café e enche o filtro com a dose para que foi feito.","Weeg de koffie en vul het filter met de dosis waarvoor het gemaakt is.")]],
+  strong:[[X("Use 0.5–1 g less coffee and keep the drink the same size.","Usa menos 0,5–1 g de café e mantém o tamanho da bebida.","Gebruik 0,5–1 g minder koffie en houd het drankje even groot.")]]};
 function fixLines(k,kind){const pre=setup.ground==="pre",own=kind==="sour"||kind==="bitter"?tipFor(k,kind==="sour"?-1:1,0,pre).slice(0,1):[FIX_X[kind][k]||FIX_X[kind].any];
+  if(k==="espresso")return {own,more:ESP_FIX[kind].filter(([,grind])=>!(pre&&grind)).map(x=>x[0])};
   return {own,more:window.LIB_FIX?LIB_FIX(libLang(),k,kind,pre):[]}}
 const fixBox=kind=>`<div class="fixBox" data-kind="${kind}"><b>${X("Fix it for your brewer","A solução para o teu método","De oplossing voor jouw zetmethode")}</b>${brewerChips("data-fixk",mainBrewer(),mainFirst())}<ul class="fixList"></ul><button type="button" class="linkBtn" data-fixgo>${X("Open the recipe","Abrir a receita","Recept openen")}</button></div>`;
 function paintFix(box,k){box.dataset.k=k;box.querySelectorAll("[data-fixk]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fixk===k));
@@ -123,7 +131,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tk]");if(b
 
 // ---------- A bag's cups with every brewer ----------
 const okCup=s=>s.simple?!(+s.taste)&&!(+s.strength):advise(s).status==="ok";
-function bagCups(b){const by=new Map();for(const s of shots){const k=s.bean==b.id&&kOfShot(s);if(!k)continue;const o=by.get(k)||{};o.last=s;if(okCup(s))o.best=s;by.delete(k);by.set(k,o)}return [...by].reverse()} // the brewer used last comes first
+function bagCups(b){const by=new Map();for(const s of shots){const k=s.bean==b.id&&kOfShot(s);if(!k)continue;const o=by.get(k)||{};o.last=s;if(okCup(s))o.best=s;by.delete(k);by.set(k,o)}return [...by].reverse().sort((a,b)=>(b[0]==="espresso")-(a[0]==="espresso"))} // espresso, then the brewer used last
 const cupBits=s=>`<span class="num">${amtLine(s)}</span>${grindBits(s)?` · ${grindBits(s)}`:""}${s.temp!=null?` · <span>${fmtT(s.temp)}</span>`:""}`;
 // where to start with this bag on the brewer you use for it
 function bagStart(b,k){if(k==="espresso"){const m=M(),c=bagCups(b).find(x=>x[0]==="espresso"),s=c&&(c[1].best||c[1].last),g=b.ground||G().none?"":`grind ${escH(s&&s.grind&&s.grind!=="pre-ground"?s.grind:G().start)}`,t=m.temp?fmtT(Math.max(m.tmin,Math.min(m.tmax,b.startTemp||92))):"";return [t,g].filter(Boolean).join(", ")||"–"}

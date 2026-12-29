@@ -39,7 +39,14 @@ async function open({ lang = "en", setup = {}, bean = {}, shots = SHOTS } = {}) 
   await p.evaluate(() => show("beans")); await p.evaluate(() => { document.querySelector("#beanList details").open = true; }); assert.equal(await p.locator("[data-bagcup]").count(), 3, "one best cup per brewer");
   await p.click('[data-bagbrew="french"]'); assert.equal(await p.evaluate(() => page + sm + document.getElementById("sBean").value), "recipefrenchmine");
   await p.evaluate(() => openSetup()); await p.selectOption("#suDrink", "m:moka"); await p.evaluate(() => document.getElementById("setupForm").requestSubmit()); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true);
-  assert.equal(await p.evaluate(() => setup.usual + document.querySelector("#methods .mtile").dataset.m), "mokamoka", "the usual brewer is saved and comes first"); await done();
+  assert.equal(await p.evaluate(() => [setup.usual, ...[...document.querySelectorAll("#methods .mtile")].slice(0, 2).map(b => b.dataset.m)].join()), "moka,espresso,moka", "the usual brewer is saved and comes right after espresso"); await done();
+}
+{ // an espresso app first: espresso leads every list and is the starting choice, also when the last cup was another brewer
+  const { page: p, done } = await open({ setup: { machine: "custom", usual: undefined }, shots: [shot(1, "espresso", { simple: undefined, dose: 18, yield: 36, time: 27 }), shot(2, "v60"), shot(3, "moka", { dose: 18, yield: 185, temp: null })] });
+  const r = await p.evaluate(() => { for (const k of ["drinks", "tools", "beans", "journal", "taste", "hist", "learn"]) show(k); document.querySelectorAll("#beanList details").forEach(d => { d.open = true; }); document.querySelector('#fixIt [data-learn="sour"]').click();
+    const first = q => document.querySelector(q).textContent, on = q => document.querySelector(q + '[aria-pressed="true"]').textContent;
+    return [document.querySelector("#methods .mtile b").textContent, first("#drinkShelf .card b, #drinkShelf .card h3"), first("#tcBrewer option"), document.getElementById("tcBrewer").value, on("#troubleK .kchip"), first("#jKinds [data-jk]:not([data-jk=all])"), first(".fixBox .kchip"), on(".fixBox .kchip"), first("[data-bagcup] b"), first("[data-bagbrew]"), document.getElementById("chStyle").value]; });
+  assert.deepEqual([...new Set(r.map(x => x.toLowerCase()))], ["espresso"], r.join()); await done();
 }
 for (const usual of ["constructor", "__proto__", 7, { x: 1 }, `"><img src=x onerror="window.__pwned=1">`]) { // damaged or hostile saved data
   const X = `"><img src=x onerror="window.__pwned=1">`, { page: p, done } = await open({ setup: { usual }, bean: { name: X }, shots: [...SHOTS, shot(5, "constructor"), shot(6, X, { grind: X }), shot(7, "v60", { grind: X, dose: X })] });

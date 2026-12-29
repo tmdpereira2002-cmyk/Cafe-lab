@@ -17,7 +17,7 @@ Café Lab is a public, offline-first PWA, and it is heading for the App Store. T
 - `npm run test:rules`: Firestore rules tests in the emulator.
 - `npm run test:update`: updating from an older version must open without the rescue screen (`start.js`, keep it first on the page).
 - `npm run e2e`: two simulated devices against the Auth + Firestore emulators: accounts, sync, hostile data, deletion, CSP.
-- `npm run test:brewers`: every screen for every brewer. New features must work for all brewers in `METHODS` and all drinks, never espresso only (`brewers.js`).
+- `npm run test:brewers`: every screen for every brewer. New features must work for all brewers in `METHODS` and all drinks, never espresso only (`brewers.js`). Café Lab is still an espresso app first: espresso leads every list and is the starting choice.
 - `npm run test:glitches`: every window frees the page again (back button, Escape, closed by the browser), bag lists keep their place, double taps save once.
 
 ## Legal and content
