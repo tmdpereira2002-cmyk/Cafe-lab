@@ -2244,6 +2244,30 @@ setup.ground=setup.ground||"pre";
 const GF={c:x=>`${x} g`,w:x=>`${x} g`};
 const F_=()=>setup.noScale?{c:x=>`${spoons(x)} (about ${x} g)`,w:x=>`${x} ml`}:GF;
 const kettle=t=>t==null?"":t>=95?"No thermometer? Pour as soon as the kettle has boiled.":t>=92?"No thermometer? Pour about 30 seconds after the kettle boils.":"No thermometer? Pour about 1–2 minutes after the kettle boils.";
+// ---------- messages that were still English in PT and NL (December 2026 check) ----------
+Object.assign(PT,{"Copied as CSV":"Copiado como CSV","Your browser blocked copying":"O teu navegador bloqueou a cópia","Replace what's on this device?":"Substituir o que está neste aparelho?","Replace with backup":"Substituir pela cópia de segurança","example":"exemplo","split not published":"proporção não publicada","Open Café Lab":"Abrir o Café Lab","Installed. Café Lab now works offline.":"Instalado. O Café Lab já funciona sem internet.","Level it and tamp the same way every time":"Nivela e calca sempre da mesma maneira","Level it and tamp lighter than last time":"Nivela e calca com menos força do que da última vez",
+[NOGRIND_WHY+" A grinder lets you fix sour or bitter cups at the source."]:(PT[NOGRIND_WHY]||NOGRIND_WHY)+" Com um moinho corriges cafés ácidos ou amargos na origem."});
+Object.assign(NL,{"Copied as CSV":"Gekopieerd als CSV","Your browser blocked copying":"Je browser blokkeerde het kopiëren","Replace what's on this device?":"Vervangen wat op dit apparaat staat?","Replace with backup":"Vervangen door de back-up","example":"voorbeeld","split not published":"verhouding niet gepubliceerd","Open Café Lab":"Café Lab openen","Installed. Café Lab now works offline.":"Geïnstalleerd. Café Lab werkt nu ook zonder internet.","Level it and tamp the same way every time":"Maak het vlak en tamp elke keer op dezelfde manier","Level it and tamp lighter than last time":"Maak het vlak en tamp lichter dan de vorige keer","Keep at least one bag":"Houd minstens één zak","Keep at least one active bag":"Houd minstens één actieve zak","Roast date cleared":"Branddatum gewist",
+[NOGRIND_WHY+" A grinder lets you fix sour or bitter cups at the source."]:(NL[NOGRIND_WHY]||NOGRIND_WHY)+" Met een molen pak je zure of bittere koffie bij de bron aan."});
+{const n1=(n,a,b)=>+n===1?a:b,like=(t,num,step,ab)=>t.replace(/^a number (\S+)–(\S+) and a letter (.)–(.), like (.+)$/,ab).replace(/^a number from (\S+) to (\S+)(?: in steps of (\S+))?, like (.+)$/,(m,a,b,st,l)=>num(a,b)+(st?step(st):"")+", "+l),
+ PTL=t=>like(t,(a,b)=>`um número de ${a} a ${b}`,x=>` em passos de ${x}`,"um número $1–$2 e uma letra $3–$4, por exemplo $5").replace(/, (?!por exemplo)(\S+)$/,", por exemplo $1"),
+ NLL=t=>like(t,(a,b)=>`een getal van ${a} tot ${b}`,x=>` in stappen van ${x}`,"een getal $1–$2 en een letter $3–$4, bijvoorbeeld $5").replace(/, (?!bijvoorbeeld)(\S+)$/,", bijvoorbeeld $1");
+PT_RX.push([/^(.+): starting at (\S+ °[CF])$/,"$1: começa a $2"],[/^Shot time (\d+) s$/,"Tempo de extração: $1 s"],[/^(.+) added$/,"$1: adicionado"],[/^(.+) archived$/,"$1: arquivado"],[/^(.+) is back$/,"$1 está de volta"],
+ [/^Backup copied: (\d+) shots, (\d+) bags\. Paste it in a note or email to yourself\.$/,(m,a,b)=>`Cópia de segurança copiada: ${a} ${n1(a,"extração","extrações")}, ${b} ${n1(b,"saco","sacos")}. Cola-a numa nota ou num email para ti.`],
+ [/^Set up for (.+) and (.+)$/,"Configurado para $1 e $2"],[/^Use a longer password: at least (\d+) characters\.$/,"Usa uma palavra-passe mais longa: pelo menos $1 caracteres."],[/^At least (\d+) characters\. A short sentence you'll remember works well\.$/,"Pelo menos $1 caracteres. Uma frase curta de que te lembres funciona bem."],
+ [/^Roast date saved: day (\d+)$/,"Data de torra guardada: dia $1"],[/^Also: set (.+)$/,"E também: põe a $1"],[/^set (\S+ °[CF])$/,"põe a $1"],[/^\(from (\S+ °[CF])\)$/,"(antes $1)"],
+ [/^Use about (\d+) g of water next time\.$/,"Usa cerca de $1 g de água da próxima vez."],[/^Stop the shot at about (\d+) g(?: \((\d+) g per cup\))?\.$/,(m,a,c)=>`Para a extração por volta dos ${a} g${c?` (${c} g por chávena)`:""}.`],
+ [/^On the (.+), the grind should be (.+)\.$/,(m,g,h)=>`No ${g}, a moagem deve ser ${PTL(h)}.`],
+ [/^No lesson matches "(.+)"\. Try another word\.$/,'Nenhuma lição corresponde a "$1". Tenta outra palavra.'],[/^No brand or blend matches "(.+)"\. Describe your bag below instead\.$/,'Nenhuma marca ou mistura corresponde a "$1". Descreve antes o teu saco aqui em baixo.'],
+ [/^(\d+)% arabica, (\d+)% robusta$/,"$1% arábica, $2% robusta"],[/^(Hide|Show) archived bags \((\d+)\)$/,(m,h,n)=>`${h==="Hide"?"Esconder":"Mostrar"} sacos arquivados (${n})`]);
+NL_RX.push([/^(.+): starting at (\S+ °[CF])$/,"$1: begint op $2"],[/^Shot time (\d+) s$/,"Doorlooptijd: $1 s"],[/^(.+) added$/,"$1 toegevoegd"],[/^(.+) archived$/,"$1 gearchiveerd"],[/^(.+) is back$/,"$1 is terug"],
+ [/^Backup copied: (\d+) shots, (\d+) bags\. Paste it in a note or email to yourself\.$/,(m,a,b)=>`Back-up gekopieerd: ${a} ${n1(a,"shot","shots")}, ${b} ${n1(b,"zak","zakken")}. Plak hem in een notitie of een e-mail aan jezelf.`],
+ [/^Set up for (.+) and (.+)$/,"Ingesteld voor $1 en $2"],[/^Use a longer password: at least (\d+) characters\.$/,"Gebruik een langer wachtwoord: minstens $1 tekens."],[/^At least (\d+) characters\. A short sentence you'll remember works well\.$/,"Minstens $1 tekens. Een korte zin die je onthoudt werkt goed."],
+ [/^Roast date saved: day (\d+)$/,"Branddatum bewaard: dag $1"],[/^Also: set (.+)$/,"En ook: zet op $1"],[/^set (\S+ °[CF])$/,"zet op $1"],[/^\(from (\S+ °[CF])\)$/,"(was $1)"],
+ [/^Use about (\d+) g of water next time\.$/,"Gebruik de volgende keer ongeveer $1 g water."],[/^Stop the shot at about (\d+) g(?: \((\d+) g per cup\))?\.$/,(m,a,c)=>`Stop de shot bij ongeveer ${a} g${c?` (${c} g per kopje)`:""}.`],
+ [/^On the (.+), the grind should be (.+)\.$/,(m,g,h)=>`Op de ${g} is de maalstand ${NLL(h)}.`],
+ [/^No lesson matches "(.+)"\. Try another word\.$/,'Geen les gevonden voor "$1". Probeer een ander woord.'],[/^No brand or blend matches "(.+)"\. Describe your bag below instead\.$/,'Geen merk of melange gevonden voor "$1". Beschrijf je zak hieronder zelf.'],
+ [/^(\d+)% arabica, (\d+)% robusta$/,"$1% arabica, $2% robusta"],[/^(Hide|Show) archived bags \((\d+)\)$/,(m,h,n)=>`Gearchiveerde zakken ${h==="Hide"?"verbergen":"tonen"} (${n})`])}
 // ---------- advice with a machine's name in it (every machine, not only the ones listed above) ----------
 PT_RX.push(
  [/^The (.+) has no temperature setting\. For a touch (more heat, flush until the heating light comes on, wait about 30 s, then pull|less heat, flush a few seconds of water through the group just before pulling)\.$/,(m,n,w)=>`A ${n} não tem regulação de temperatura. ${w.startsWith("more")?"Para um pouco mais de calor, deixa correr água até acender a luz de aquecimento, espera cerca de 30 s e tira o café":"Para um pouco menos de calor, deixa correr água pelo grupo durante uns segundos mesmo antes de tirar o café"}.`],
@@ -2519,6 +2543,7 @@ let lockY=0;
 function lockPage(){if(document.documentElement.classList.contains("locked"))return;lockY=scrollY;document.documentElement.classList.add("locked");Object.assign(document.body.style,{position:"fixed",top:-lockY+"px",left:"0",right:"0"})}
 function unlockPage(){if(!document.documentElement.classList.contains("locked")||document.querySelector("dialog[open]"))return;document.documentElement.classList.remove("locked");Object.assign(document.body.style,{position:"",top:"",left:"",right:""});scrollTo({top:lockY,behavior:"instant"})}
 if(typeof HTMLDialogElement==="function"&&HTMLDialogElement.prototype.showModal){const _show=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){lockPage();try{return _show.call(this)}catch(e){unlockPage();throw e}}}
+document.addEventListener("pointerdown",()=>unlockPage(),true); // safety net: a tap always frees a page that has no open window
 document.addEventListener("close",()=>setTimeout(unlockPage,0),true); // on the page, not per window: windows made later (the camera) must free the page too
 
 // ---------- Nav ----------
@@ -2685,12 +2710,14 @@ function openWho(){const body=$("whoBody");let moved=false;try{moved=localStorag
     <p class="hint acctErr" id="acctErr" role="alert" hidden></p><button type="button" class="danger" id="acctDel">Delete my account</button></details>
     <p class="hint legalLinks"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>`;
     $("acctWho").textContent=whoName;
-    $("acctSync").onclick=()=>{dirty=true;clearTimeout(syncT);doSync().then(()=>toast("Synced"))};
+    $("acctSync").onclick=()=>{dirty=true;clearTimeout(syncT);doSync().then(()=>toast($("whoBtn").dataset.state==="synced"?"Synced":"Couldn't reach the sync server. Saved on this device; it will sync later."))};
     $("acctDownload").onclick=downloadData;
     $("acctOut").onclick=async()=>{try{await DB?.signOut()}catch{}acctForget();$("whoDlg").close();toast("Signed out. This device keeps a copy.")};
     $("acctDel").onclick=async()=>{const pw=$("acctDelPw").value;if(!pw){acctErr("For your safety, type your password again.");return}
-      const b=$("acctDel");b.disabled=true;try{await ensureDB();await DB.deleteAccount(pw);acctForget();$("whoDlg").close();toast("Account deleted. This device still has its copy.")}
-      catch(e){acctErr(authMsg(e))}finally{b.disabled=false}}}
+      const b=$("acctDel");b.disabled=true;let held=false;
+      // wait for a running sync, then hold new ones: a save in between would put the deleted data back
+      try{await ensureDB();for(let i=0;syncing&&i<200;i++)await new Promise(r=>setTimeout(r,100));held=syncing=true;await DB.deleteAccount(pw);acctForget();$("whoDlg").close();toast("Account deleted. This device still has its copy.")}
+      catch(e){acctErr(authMsg(e))}finally{if(held)syncing=false;b.disabled=false}}}
   else{body.innerHTML=`${moved?`<p class="panel suggest acctNote">Signing in with just a name has ended, because anyone could open anyone's profile. Your shots are still on this device. Create a free account to sync them again.</p>`:""}
     <p>Café Lab works fully on this device without an account. A free account keeps your gear, bags and shots in sync between your phone and computer, and keeps a copy safe online. Only you can see your data.</p>
     <div class="seg acctSeg" role="group" aria-label="Account"><button type="button" id="acctUp" aria-pressed="true">Create account</button><button type="button" id="acctIn" aria-pressed="false">Sign in</button></div>

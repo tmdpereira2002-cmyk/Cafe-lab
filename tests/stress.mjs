@@ -59,4 +59,27 @@ for (const bad of [{ at: 1e300 }, { at: -9e15 }, { at: 12345 }, { at: "yesterday
   await p.evaluate(() => show("log")); await p.fill("#time", "99999999999"); assert.ok(!/too slow/.test(await p.innerText("#advice")));
   await done();
 }
+for (const lang of ["pt", "nl"]) { // messages with a name or number in them are translated too
+  const { p, done } = await open({ lang });
+  assert.deepEqual(await p.evaluate(() => ["My bag: starting at 93 °C", "Shot time 27 s", "My bag added", "My bag archived", "My bag is back", "Copied as CSV", "Your browser blocked copying", "Backup copied: 12 shots, 1 bags. Paste it in a note or email to yourself.",
+    "Set up for Encore and Bambino", "Use a longer password: at least 10 characters.", "At least 10 characters. A short sentence you'll remember works well.", "Roast date saved: day 7", "Also: set 93 °C", "set 199 °F", "(from 92 °C)", NOGRIND_WHY + " A grinder lets you fix sour or bitter cups at the source.",
+    "Use about 250 g of water next time.", "Stop the shot at about 36 g.", "Stop the shot at about 36 g (18 g per cup).", ...["encore", "sette"].map(g => `On the X, the grind should be ${grindHint(GRINDERS[g])}.`), "Level it and tamp the same way every time", "Level it and tamp lighter than last time",
+    "Hide archived bags (2)", "Show archived bags (2)", "Replace what's on this device?", "Replace with backup", "example", "split not published", "Open Café Lab", "Installed. Café Lab now works offline.", "Keep at least one bag", "Keep at least one active bag", "Roast date cleared"]
+    .filter(x => { const y = trText(x); return !y || y === x || /\$\d|undefined|\ba number|like /.test(y); })), [], `still English in ${lang}`);
+  for (const [k, id] of [["learn", "learnSearch"], ["beans", "libSearch"]]) { await p.evaluate(([k, id]) => { show(k); const e = document.getElementById(id); e.value = "zzqq"; e.dispatchEvent(new Event("input", { bubbles: true })); }, [k, id]); await p.waitForTimeout(150); assert.equal(await p.evaluate(() => /matches "zzqq"/.test(document.body.innerText)), false, `empty search in ${lang}`); }
+  await done();
+}
+{ // deleting an account: a change made meanwhile must not put the data back; and "Synced" is only said when it is true
+  const { p, done } = await open({}, { shots: [SHOT] });
+  const r = await p.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), log = []; let fail = true;
+    DB = { offline: () => false, doc: () => ({ get: async () => ({ exists: false, data: () => ({}) }), set: async () => { if (fail) throw { code: "unavailable" }; log.push("write"); }, onSnapshot: () => () => {} }), signOut: async () => {}, user: async () => null,
+      deleteAccount: async () => { log.push("deleting"); save(); await wait(1500); log.push("deleted"); } };
+    ensureDB = async () => DB; who = "u1"; whoName = "a@example.com"; openWho(); $("acctSync").click(); await wait(100);
+    const lied = $("toast").textContent.trim() === "Synced"; fail = false; $("acctSync").click(); await wait(100); const synced = $("toast").textContent.trim() === "Synced";
+    log.length = 0; $("acctDelPw").value = "pw"; $("acctDel").click(); await wait(3200);
+    return { lied, synced, log, who, syncing };
+  });
+  assert.deepEqual(r, { lied: false, synced: true, log: ["deleting", "deleted"], who: null, syncing: false }); await done();
+}
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("stress: all good");
