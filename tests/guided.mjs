@@ -57,7 +57,7 @@ async function open({ setup = SETUP, shots = [] } = {}) {
 }
 { // the journal search, plain words and hostile text; euro signs
   const { p, done } = await open({ shots: Array.from({ length: 9 }, (_, i) => shot(i + 1, i === 4 ? { style: "v60", yield: 250, time: 180, notes: "Peachy café" } : {})) });
-  await p.evaluate(() => show("journal")); assert.match(await p.locator("#journal .jrow").first().innerText(), /18\sg in, 36\sg out · grind\s12/);
+  await p.evaluate(() => show("journal")); assert.match((await p.locator("#journal .jrow").first().innerText()).replace(/\s/g, " "), /18 g in, 36 g out · grind 12/);
   await p.fill("#jSearch", "peachy cafe"); assert.equal(await p.locator("#journal .jrow").count(), 1); await p.fill("#jSearch", "<img src=x>"); assert.equal(await p.locator("#journal .jrow").count(), 0); assert.equal(await p.locator('img[src="x"]').count(), 0);
   await p.evaluate(() => show("tools")); assert.match(await p.innerText("#tcCost"), /^€0\.22 per cup · 55 cups per bag · €12\.96 a month$/); await p.selectOption("#tcCur", "kr"); assert.match(await p.innerText("#tcCost"), /^0\.22 kr per cup/); await done();
   for (const cur of ["constructor", 7, "<b>"]) { const t = await open({ setup: { ...SETUP, cur } }); await t.p.evaluate(() => show("tools")); assert.match(await t.p.innerText("#tcCost"), /^€/); await t.done(); }
