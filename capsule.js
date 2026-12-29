@@ -4,6 +4,7 @@
 // "Stop at" is Café Lab's own starting tip, about a quarter less than the machine gives. Nothing is stored or sent.
 (function(){
 "use strict";
+try{if(!LEARN||!LGROUPS||!ART||!CHEV)return}catch{return} // app.js did not start: the rescue screen takes over, stay quiet
 // group, name, grams in the capsule, ml the machine gives, ml to try
 const CAPS=[
  ["Original","Espresso",5,40,30],
