@@ -6,7 +6,8 @@
 const GRIND_UM={cezve:130,espresso:280,moka:480,phin:480,aeropress:500,iced:500,v60:550,buna:550,drip:650,olla:850,kok:900,french:995,cold:1000};
 // published settings, as [microns, setting]: Baratza's own starting points, makers' ranges, and the middle of the
 // ranges on honestcoffeeguide.com (checked December 2026)
-const GRIND_AT={encore:[[550,15],[995,28]],virtuosoplus:[[550,15],[995,28]],encoreesp:[[280,8],[550,20],[995,32]],encoreesppro:[[280,8],[550,20],[995,32]],
+// Rommelsbacher EKM 500: filter 15, French press 35 (manual, via Coffeeness). Tchibo grinder: filter 6–16, French press 16–26 (Coffeeness).
+const GRIND_AT={rommelsekm500:[[650,15],[995,35]],tchibogrinder:[[650,11],[995,21]],encore:[[550,15],[995,28]],virtuosoplus:[[550,15],[995,28]],encoreesp:[[280,8],[550,20],[995,32]],encoreesppro:[[280,8],[550,20],[995,32]],
   sette30:[[280,9],[550,17]],sette270:[[280,"9E"],[550,"16E"]],sette270wi:[[280,"9E"],[550,"16E"]],varioplus:[[280,"2Q"],[550,"5M"]],forteap:[[280,"2Q"],[550,"5M"]],
   variowplus:[[550,"4M"],[995,"9M"]],fortebg:[[550,"4M"],[995,"9M"]],niche:[[280,18],[550,44]],bsgp:[[280,10],[550,34],[995,60]],sagedcpro:[[280,10],[550,34],[995,60]],
   comandante:[[280,9],[550,21],[995,30]],k6:[[280,42],[550,100],[995,140]],kultra:[[280,41],[550,84]],x1zzp6:[[550,35],[995,70]],
