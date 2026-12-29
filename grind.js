@@ -20,6 +20,9 @@ const ESP_RANGE=/spresso is about ([\d.]+[A-Z]?)(?: \([^)]*\))?–([\d.]+[A-Z]?)
 function grindPoints(g){
   const at=v=>parseGrind(String(v),g),ok=xs=>xs&&xs.every(p=>p[1]!=null)&&xs[0][1]!==xs[1][1]?xs:null;
   const known=hasKey(GRIND_AT,g.id)&&ok(GRIND_AT[g.id].map(([um,v])=>[um,at(v)]));if(known)return {pts:known,rough:false};
+  // blade grinders: the setting is seconds of grinding. Published times: about 5–10 s gives a coarse French press grind
+  // (Tasting Table, 2025); 14–21 s a drip grind (KitchenAid's BCG111 chart, by amount); 10–20 s (Hamilton Beach manual).
+  if(g.fam==="blade"){const pts=[[650,at(15)],[995,at(8)]];return pts.every(p=>p[1]!=null)?{pts,rough:true}:null}
   if(g.id==="hand"||plainCustom(g)||/Made for filter/.test(g.how||""))return null;
   const m=ESP_RANGE.exec(g.how||""),r=m&&ok([[180,Math.min(at(m[1])??NaN,at(m[2])??NaN)],[380,Math.max(at(m[1])??NaN,at(m[2])??NaN)]]);
   if(r&&r.every(p=>p[1]>=0))return {pts:r,rough:r[1][1]-r[0][1]<4};
