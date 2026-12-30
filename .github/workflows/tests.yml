@@ -62,9 +62,9 @@ jobs:
           - name: Coffee finder (Safari engine)
             browser: webkit
             run: |
+              npm run test:update
               npm run test:find-ui
               npm run test:keyboard
-              npm run test:update
           - name: Two devices
             browser: chromium
             emulators: true
