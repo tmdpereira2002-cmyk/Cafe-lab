@@ -51,7 +51,7 @@ const grindGap=(k,p)=>{if(!p)return 0;const at=PACK_ORDER.indexOf(p),f=DIAL[k].f
 // an AeroPress steeps short and closed, so the roast matters more: about 95 °C for light and 86 °C for dark
 const roastTemp=(r,k)=>k==="aeropress"?(/^light/.test(r)?5:/^medium-dark/.test(r)?-2:/^dark/.test(r)?-4:0):/^light/.test(r)?2:/^medium-dark/.test(r)?-1:/^dark/.test(r)?-3:0;
 // a finer grind gives its flavour faster: brew it shorter or cooler, a coarser one longer or hotter. The grams stay the same.
-function formula(k,p,r,rob){const D=DIAL[k],d=k==="espresso"?0:grindGap(k,p);let temp=METHODS[k].temp,dt=0;
+function formula(k,p,r,rob){const D=DIAL[k],d=k==="espresso"?0:grindGap(k,p);let temp=baseTemp(k),dt=0;
   if(D.sec)dt=d*D.sec;else if(temp!=null)temp+=2*d;
   if(temp!=null)temp=between(temp+roastTemp(r,k)+robTemp(rob),80,96);
   return {temp,dt,hrs:COLD_H+3*d}}
@@ -84,7 +84,7 @@ function brewSteps(k){const {c,w}=amounts(k),cap=k==="aeropress"?Math.min(w,pres
   return steps}
 const timed=steps=>steps.reduce((a,s)=>a+(s[2]||0),0);
 function takes(k){if(k==="espresso")return METHODS[k].time;if(k==="cold")return `About ${hrsOf(k)} hours`;if(k==="moka")return `About ${Math.round(mokaSecs(cups,wtOf())/60)+1} min`;
-  const std=METHODS[k].steps(1,1).reduce((a,s)=>a+(s[2]||0),0),base=k==="drip"?300:{v60:180,french:580,aeropress:175,phin:330,iced:165}[k]||60*parseInt(METHODS[k].time.replace(/\D+/,""),10);
+  const std=METHODS[k].steps(1,1).reduce((a,s)=>a+(s[2]||0),0),base=k==="drip"?300:{v60:pourNow().base,french:580,aeropress:175,phin:330,iced:165}[k]||60*parseInt(METHODS[k].time.replace(/\D+/,""),10);
   const m=Math.max(1,Math.round((base+timed(brewSteps(k))-std)/30)/2);return `About ${m%1?`${Math.floor(m)}½`:m} min`}
 // what the formula did with your grind, roast and grams, in plain words
 const NO_GO={moka:{xfine:"Too fine for a moka pot: it can block the filter and build up pressure. Use a fine or medium grind instead.",coarse:"Too coarse for a moka pot: the water rushes through and the cup is weak. Use a fine grind."},
@@ -100,7 +100,7 @@ function grindNote(k){const p=packOf(k);if(!isPre())return null;if(!p)return {t:
   const how=D.sec||k==="cold"?(d<0?"brew it shorter":"brew it longer"):(d<0?"use cooler water":"use hotter water");
   return {t:`${d<0?"Finer":"Coarser"} than usual here, so ${how}. The grams stay the same.`}}
 function planNotes(k){const {c,w}=amounts(k),r=roastTemp(bagRoast(mset(k).bean)),out=[];
-  if(METHODS[k].temp!=null&&r)out.push(r>0?"Light roast, so the water is hotter.":"Dark roast, so the water is cooler.");
+  if(METHODS[k].temp!=null&&r&&!(r>0&&baseTemp(k)>=96))out.push(r>0?"Light roast, so the water is hotter.":"Dark roast, so the water is cooler.");
   {const rob=bagRob(mset(k).bean);if(rob==="some"||rob>0)out.push(METHODS[k].temp!=null&&robTemp(rob)?"This blend is high in robusta, so the water is 1 °C cooler. A little bitterness and more body are normal.":"This blend has some robusta: a little bitterness and more body are normal.")}
   if(k==="moka"){const p=(MOKA_POT[cups]||[0])[0];if(p&&c>p*1.2)out.push(`More than a ${cups}-cup basket usually holds (about ${p} g). Check the pot size above, and never press the coffee in.`);
     else if(p&&c<p*.75)out.push(`Less than a ${cups}-cup basket usually holds (about ${p} g). A half-full basket brews weak, so fill it level.`)}
@@ -113,9 +113,9 @@ function planNotes(k){const {c,w}=amounts(k),r=roastTemp(bagRoast(mset(k).bean))
   if(sizeF(k)>1.08)out.push("A bigger brew takes longer, so the times are longer too.");
   return out.map(inUnits)}
 // the brews that belong together: same brewer, same coffee, same kind of grind (and for a moka pot the same size)
-function dialSeries(k){const bean=String(mset(k).bean||"");return shots.filter(s=>!s.example&&s.simple&&s.style===METHODS[k].style&&String(s.bean??"")===bean&&(s.grind==="pre-ground")===isPre()&&(isPre()||(s.grinder||setup.grinder)===setup.grinder)&&(!METHODS[k].sizes||(s.cups||3)===cups)&&(!isPre()||!s.gsize||!packOf(k)||s.gsize===packOf(k)))}
+function dialSeries(k){const bean=String(mset(k).bean||"");return shots.filter(s=>!s.example&&s.simple&&s.style===METHODS[k].style&&sameBrewer(k,s)&&String(s.bean??"")===bean&&(s.grind==="pre-ground")===isPre()&&(isPre()||(s.grinder||setup.grinder)===setup.grinder)&&(!METHODS[k].sizes||(s.cups||3)===cups)&&(!isPre()||!s.gsize||!packOf(k)||s.gsize===packOf(k)))}
 // the cup before this one, brewed the same way: if one was sour and the other bitter, the best is in between
-function cupBefore(k,s){const i=shots.findIndex(x=>x.id===s.id);if(i<0||s.id==null)return null;const same=x=>!x.example&&x.simple&&x.style===s.style&&String(x.bean??"")===String(s.bean??"")&&(x.grind==="pre-ground")===(s.grind==="pre-ground")&&(x.gsize||"")===(s.gsize||"")&&(!METHODS[k].sizes||x.cups===s.cups);return shots.slice(0,i).filter(same).pop()||null}
+function cupBefore(k,s){const i=shots.findIndex(x=>x.id===s.id);if(i<0||s.id==null)return null;const same=x=>!x.example&&x.simple&&x.style===s.style&&String(x.bean??"")===String(s.bean??"")&&(x.grind==="pre-ground")===(s.grind==="pre-ground")&&(x.gsize||"")===(s.gsize||"")&&(k!=="v60"||pourId(x)===pourId(s))&&(!METHODS[k].sizes||x.cups===s.cups);return shots.slice(0,i).filter(same).pop()||null}
 
 // the latest earlier cup on the other side of good: the best cup is somewhere between that one and this one
 function cupAcross(k,s,key){const v=Math.sign(+s[key]||0),i=shots.findIndex(x=>x.id===s.id);if(!v||i<0||s.id==null)return null;
@@ -126,7 +126,7 @@ function cupAcross(k,s,key){const v=Math.sign(+s[key]||0),i=shots.findIndex(x=>x
 // Weak or strong = the ratio: your grams stay, the water changes. Sour and strong, or bitter and weak, are both
 // fixed by the ratio alone. Two cups on either side of good: go in between.
 function dialNext(k,s){const D=DIAL[k],pre=s.grind==="pre-ground",t=Math.sign(+s.taste||0),st=Math.sign(+s.strength||0),ta=Math.min(1,Math.abs(+s.taste||0)),sa=Math.min(1,Math.abs(+s.strength||0)),g=G(s.grinder||setup.grinder);
-  const c=+s.dose,w=+s.yield,temp=s.temp??METHODS[k].temp,dt=okNum(s.dt,-200,300)?s.dt:0,hrs=k==="cold"&&s.time>=3600?Math.round(s.time/3600):COLD_H;
+  const c=+s.dose,w=+s.yield,temp=s.temp??baseTemp(k),dt=okNum(s.dt,-200,300)?s.dt:0,hrs=k==="cold"&&s.time>=3600?Math.round(s.time/3600):COLD_H;
   const x={c,w,temp,dt,hrs,wt:s.wt==="cold"?"cold":"hot",grind:pre?"":String(s.grind||""),heads:[],why:"",tips:[]};
   const say=(h,why)=>{x.heads.push(h);x.why=why;return true};
   const base=t<0?"It tasted sour, so too little came out of the coffee.":"It tasted bitter, so too much came out of the coffee.";
@@ -162,7 +162,7 @@ function dialNext(k,s){const D=DIAL[k],pre=s.grind==="pre-ground",t=Math.sign(+s
     else if(st){const nw=Math.round(w*(1+.1*st*sa));x.w=nw;say(`Stop at ${nw} g in the cup instead of ${w} g`,st<0?"The taste is right, just too weak. A shorter shot is stronger.":"The taste is right, just too strong. A longer shot is lighter.")}
     if(!x.heads.length)say("Keep everything the same","This is your recipe now. Repeat it with the same numbers.")}
   else if(t&&st&&t!==st&&k!=="moka"&&ratio(t<0))x.why=t<0?"It was sour and too strong. More water for the same coffee fixes both.":"It was bitter and too weak. Less water for the same coffee fixes both.";
-  else if(t){D.levers.some(l=>!(l==="ratio"&&!pre)&&lever[l]())||((flipT||(t<0&&temp>=96))&&k!=="moka"&&D.levers.length>0&&!D.levers.includes("ratio")&&lever.ratio())||prep();if(st)x.tips.push(k==="moka"&&st>0?"Too strong as well? Thin the cup with a splash of hot water.":"Fix the taste first. If the strength is still off after that, the next tip fixes it.")}
+  else if(t){const pc=k==="v60"?pourClock(s,t):null;if(pc&&!(pre&&!pc.temp))x.tips.push(pc.tip);(pc?.temp?["temp","grind"]:D.levers).some(l=>!(l==="ratio"&&!pre)&&lever[l]())||((flipT||(t<0&&temp>=96))&&k!=="moka"&&D.levers.length>0&&!D.levers.includes("ratio")&&lever.ratio())||prep();if(st)x.tips.push(k==="moka"&&st>0?"Too strong as well? Thin the cup with a splash of hot water.":"Fix the taste first. If the strength is still off after that, the next tip fixes it.")}
   else if(st&&k==="moka"){if(st>0)say("Add a splash of hot water to the cup","A moka pot works best with a full basket, so keep the coffee the same and thin the cup instead.");
     else if(grind())x.why="The taste is right, just too weak. The basket is already full, so a finer grind makes it stronger.";
     else say("Fill the basket level to the top","A full, level basket on low heat gives the strongest cup. Don't press the coffee down.")}
@@ -183,7 +183,7 @@ function applyNext(k,s,grams){const x=dialNext(k,s),q=mset(k);q.lrn=0;const size
 // it ended up from the standard formula; the average of that, pulled towards the standard while there are few cups,
 // is where the next coffee starts. Everything stays on the phone and needs no internet.
 function learned(k){const roast=bagRoast(mset(k).bean),sum={temp:0,dt:0,hrs:0,ratio:0},wt={same:1,ratio:1},seen=new Set();let n=0;
-  for(const s of [...shots].reverse()){if(s.example||!s.simple)continue;const m=methodOf(s);if(!m||METHODS[m].sizes)continue;const ta=Math.abs(+s.taste||0),st=Math.abs(+s.strength||0);if(ta>.5||st>.5||!(s.dose>0&&s.yield>0))continue;
+  for(const s of [...shots].reverse()){if(s.example||!s.simple)continue;const m=methodOf(s);if(!m||METHODS[m].sizes||!sameBrewer(m,s))continue;const ta=Math.abs(+s.taste||0),st=Math.abs(+s.strength||0);if(ta>.5||st>.5||!(s.dose>0&&s.yield>0))continue;
     const key=[m,s.bean??"",s.grind==="pre-ground",s.gsize||""].join("|");if(seen.has(key))continue;seen.add(key); // the latest good cup of each coffee
     const r=bagRoast(s.bean),F=formula(m,s.grind==="pre-ground"&&hasKey(PACKS,s.gsize)?s.gsize:null,r,bagRob(s.bean)),M_=METHODS[m],good=(ta?.5:1)*(st?.5:1),near=good*(roastTemp(r)===roastTemp(roast)?1:.5);
     // how strong someone likes it holds for every brewer, but says most about the same one
@@ -305,10 +305,10 @@ function saveRate(btn){const R=rateState,f={...R.f,w:inOf(sm,R.f)},s=mset(sm),ba
   const data={dose:f.c,yield:f.w,time,temp:f.temp??null,taste:R.taste,strength:R.strength,dt,grind:R.pre?"pre-ground":String(f.grind||"").trim().toUpperCase(),gsize:R.pre&&f.pack||undefined,...(sm==="moka"?{wt:f.wt}:{})};
   let shot=R.edit!=null&&shots.find(x=>x.id==R.edit);
   if(shot)Object.assign(shot,data,{_t:Date.now()});
-  else{shot={id:Date.now(),at:localAt(),simple:true,style:METHODS[sm].style,bean:s.bean||undefined,grinder:setup.grinder,machine:setup.machine,pre:0,cups,...data};shots.push(shot);R.edit=shot.id}
+  else{shot={id:Date.now(),at:localAt(),simple:true,style:METHODS[sm].style,bean:s.bean||undefined,grinder:setup.grinder,machine:setup.machine,pre:0,cups,...(sm==="v60"?{model:pourNow().id}:{}),...data};shots.push(shot);R.edit=shot.id}
   save();fillBeans();
   // an older cup can be corrected without changing the recipe you are on now
-  const same=shots.filter(x=>x.simple&&!x.example&&x.style===shot.style&&String(x.bean??"")===String(s.bean||"")&&(!METHODS[sm].sizes||x.cups===shot.cups)),x=same[same.length-1]===shot?applyNext(sm,shot):dialNext(sm,shot);saveSetup();
+  const same=shots.filter(x=>x.simple&&!x.example&&x.style===shot.style&&(sm!=="v60"||pourId(x)===pourId(shot))&&String(x.bean??"")===String(s.bean||"")&&(!METHODS[sm].sizes||x.cups===shot.cups)),x=same[same.length-1]===shot&&sameBrewer(sm,shot)?applyNext(sm,shot):dialNext(sm,shot);saveSetup();
   $("tip").innerHTML=`<div class="tipCard fresh">${verdict(sm,shot)}<h3>Next time</h3>${x.heads.map(h=>`<p><b>${escH(h)}</b></p>`).join("")}<p>${escH(x.why)}</p>${x.tips.map(t=>`<p class="hint">${escH(t)}</p>`).join("")}<div class="row"><button type="button" id="again">Brew again</button><button type="button" class="ghost" data-share="${escH(shot.id)}">${SHARE_ICO}Share</button><button type="button" class="ghost" data-goto="journal">See journal</button></div></div>`;
   if(R.pre===isPre())guideFixes(sm,R.taste,R.strength);
   btn.disabled=true;btn.textContent="Saved";renderRecipe();toast("Saved to your journal");$("tip").scrollIntoView({behavior:calm()?"auto":"smooth",block:"nearest"})}

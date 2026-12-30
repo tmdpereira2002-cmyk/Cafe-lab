@@ -19,6 +19,7 @@ Café Lab is a public, offline-first PWA, and it is heading for the App Store. T
 - `npm run e2e`: two simulated devices against the Auth + Firestore emulators: accounts, sync, hostile data, deletion, CSP.
 - `npm run test:brewers`: every screen for every brewer. New features must work for all brewers in `METHODS` and all drinks, never espresso only (`brewers.js`). Café Lab is still an espresso app first: espresso leads every list and is the starting choice.
 - `npm run test:glitches`: every window frees the page again (back button, Escape, closed by the browser), bag lists keep their place, double taps save once.
+- `npm run test:setups`: several setups that switch by themselves (`setups.js`: opening a brewer must always end on the right grinder), the V60 and ESPRO Bloom recipes and their dial-in (`pourover.js`).
 - `npm run test:stress`: thousands of made-up cups through the advice, damaged saved shots, impossible numbers. An edited shot must get `_t:Date.now()`, or other devices never see the change.
 - `npm run test:guided`: the espresso shot in steps, the two first questions, care reminders (they count days, never cups), journal search, euro signs (`guided.js`).
 - `npm run test:learn`: every lesson has a short and a deep version in all three languages with sources; Learn puts lessons before tools; search, progress and hostile saved data (`school.js`, `lib/plant.js`, `lib/craft.js`, `lib/short.js`, `lib/origins.js`). New lessons need three short points first, then the full story, and only sources somebody has read.
