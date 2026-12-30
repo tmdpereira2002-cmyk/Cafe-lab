@@ -402,6 +402,9 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 #timerBtn.gsStart.again:not(.run) .ico{width:18px;height:18px}
 .gsSum>span>span{font-size:14px;color:var(--muted)}
 #s-brew.asking>:not(#ask2){display:none}
+.guestFacts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.guestSync>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.guestSync[open]{display:flex;flex-direction:column;gap:12px}
 
 /* ---------- lessons (school.js) ---------- */
 .schHero{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-radius:var(--r-xl);padding:20px 18px 18px;min-height:256px;box-sizing:border-box;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#3454E6 0%,#2340C8 45%,#14247A 100%);box-shadow:0 22px 40px -22px rgba(35,64,200,.8)}

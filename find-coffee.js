@@ -33,7 +33,8 @@ function poolIn(xs){for(const x of Array.isArray(xs)?xs:[]){if(!isObj(x)||typeof
   const b=x.gone===true?null:toItem(x);if(b&&b.source&&b.roaster&&b.name){b.id="s"+x.id;b.sure=b.shared=true;delete b.share;pool.list[x.id]={raw:x,b}}else delete pool.list[x.id]}}
 function poolLoad(){try{const p=scrub(JSON.parse(localStorage.getItem("fcShared")||"{}"));if(isObj(p)&&Array.isArray(p.list)){pool={got:timeOk(p.got)?p.got:0,at:timeOk(p.at)?p.at:0,list:{}};poolIn(p.list)}}catch{/* damaged: it comes back by itself */}}
 let asking=false;
-async function poolGet(){if(asking||!canAsk()||!online()||Math.abs(Date.now()-pool.got)<864e5)return;asking=true;
+// Only for people with an account: a guest's device contacts no server of ours, so nobody even sees its internet address.
+async function poolGet(){if(!who||asking||!canAsk()||!online()||Math.abs(Date.now()-pool.got)<864e5)return;asking=true;
   try{const j=await post({list:pool.at},null,AbortSignal.timeout?AbortSignal.timeout(20000):undefined),x=scrub(j.result);if(!isObj(x)||!Array.isArray(x.coffees)||!timeOk(x.at))return;poolIn(x.coffees);pool.at=x.at;pool.got=Date.now();
     localStorage.setItem("fcShared",JSON.stringify({got:pool.got,at:pool.at,list:Object.values(pool.list).map(e=>e.raw)}))}
   catch{/* next time */}finally{asking=false}}
@@ -301,7 +302,7 @@ out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)
   if(a==="more"){sendPhoto();return}
   if(a==="ok"){setup.aiOk=new Date().toISOString().slice(0,10);saveSetup();const go=again;again=null;if(go)go();return}
   if(a==="no"||a==="stop"){stop();again=null;typed();return}
-  if(a==="sign"){openWho();return}
+  if(a==="sign"){openWho(true);return}
   if(a==="mail"){t.disabled=true;try{await window.cafeSync.sendConfirmation();toast("Link sent. Check your inbox.")}catch{t.disabled=false;toast("Not sent. Try again later.",0,1)}return}
   if(a==="self"){const p=$("addBag");p.hidden=false;p.open=true;if(box.value.trim())$("nbName").value=box.value.trim();goTo($("nbName"));$("nbName").focus({preventScroll:true})}});
 box.addEventListener("input",()=>{if(code&&code.known)code=null;typed()});
