@@ -191,4 +191,33 @@ const look = p => p.evaluate(async () => { const v = $("camVideo"), c = document
   await p.setInputFiles("#fcFile", await bag(p, ODD)); await readIt(p); await p.fill("[data-f=roaster]", "Brumelaar"); await p.fill("[data-f=name]", "Sunday"); await p.click("[data-fc=have]"); const b = await bean(p); assert.equal(b.reads.length, 1);
   await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(() => show("beans")); await p.setInputFiles("#fcFile", await bag(p, ODD)); await readIt(p); assert.match(await p.innerText("#fcOut [data-i='0']"), /Brumelaar Sunday/); await t.done();
 }
+// ---------- A photo where you choose the coffee for a brew ----------
+const camOff = p => p.evaluate(() => { MediaDevices.prototype.getUserMedia = undefined; Object.defineProperty(navigator, "mediaDevices", { value: undefined, configurable: true }); }); // no camera: the button opens the phone's own photo picker
+const shoot = async (p, tap, file) => { const [c] = await Promise.all([p.waitForEvent("filechooser"), tap()]); await c.setFiles(file); };
+const chosen = p => p.evaluate(() => ({ page, sm, sel: $("sBean") && $("sBean").value, ground: setup.ground, n: beans.length, open: !!document.querySelector("dialog[open]"), last: beans.at(-1).id }));
+const freeAgain = async p => { await p.waitForFunction(() => !document.documentElement.classList.contains("locked"), null, { timeout: 3000 }).catch(() => assert.fail("page stuck")); };
+{ // a guest: a known bag is chosen for the brew without a question, added once, and "Not this one?" takes it back
+  const t = await open({ signedIn: false }), p = t.page; await camOff(p); const n = await p.evaluate(() => beans.length);
+  for (const k of await p.evaluate(() => Object.keys(METHODS))) { await p.evaluate(k => pickMethod(k), k); assert.equal(await p.locator("#recipe [data-bagphoto]").count(), 1, `photo button for ${k}`); }
+  await p.evaluate(() => { setup.ground = "whole"; pickMethod("moka"); }); await p.locator("[data-bagphoto=sBean]").scrollIntoViewIfNeeded(); await t.snap("20-button");
+  const D = await bag(p, DELTA), want = { page: "recipe", sm: "moka", sel: "g-delta-universal", ground: "pre", n: n + 1, open: false, last: "g-delta-universal" };
+  await shoot(p, () => p.click("[data-bagphoto=sBean]"), D); await p.waitForFunction(() => $("sBean").value === "g-delta-universal" && !$("bagDlg").open, null, { timeout: 60000 }).catch(async () => assert.fail("not chosen: " + await p.innerText("#fcOut")));
+  assert.deepEqual(await chosen(p), want); await freeAgain(p); await p.waitForTimeout(900); assert.ok(await p.evaluate(() => { const r = document.querySelector("[data-notthis]").getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }), "the choice is on the screen"); await t.snap("21-chosen");
+  // another brewer, through the list itself: the same bag, not a second one
+  await p.evaluate(() => pickMethod("v60")); await p.click("#sBean + .pkBtn"); await t.snap("22-list"); await shoot(p, () => p.click(".pkPhoto"), D); await p.waitForFunction(() => $("sBean").value === "g-delta-universal"); assert.deepEqual(await chosen(p), { ...want, sm: "v60" });
+  await p.click("[data-notthis]"); await p.waitForSelector("#bagDlg [data-fc=have]"); let c = await chosen(p); assert.deepEqual([c.sel, c.n, c.open], ["", n + 1, true], "the bag was already there, so it stays"); await t.snap("23-not-this");
+  assert.equal(await p.locator("#bagDlg [data-fc=past]").count(), 0); await p.click("#bagDlg [data-fc=have] >> nth=1"); c = await chosen(p); assert.deepEqual([c.sm, c.sel, c.n, c.open], ["v60", c.last, n + 2, false], "what was read, with one tap"); await freeAgain(p);
+  await p.click("[data-notthis]"); await p.click("#bagClose"); await freeAgain(p); c = await chosen(p); assert.deepEqual([c.sel, c.n], ["", n + 1], "taken back: the added bag is gone"); assert.equal(await p.locator("[data-notthis]").count(), 0);
+  assert.equal(await p.evaluate(() => $("fcOut").parentNode.id), "findBox"); assert.equal(await p.innerText("#fcOut"), "");
+  // nothing readable, then typed in by hand: back in the brew with it
+  await shoot(p, () => p.click("[data-bagphoto=sBean]"), await photo(p)); await p.waitForSelector("#bagDlg [data-fc=self]"); await p.waitForSelector("#bagDlg [role=alert]"); await p.click("#bagDlg [data-fc=self]"); await p.fill("#nbName", "Typed Bag"); await p.click("#addBean"); await p.waitForFunction(() => page === "recipe"); c = await chosen(p); assert.deepEqual([c.sm, c.sel], ["v60", c.last]);
+  // the list with all espresso details
+  await p.evaluate(() => { setup.mode = "pro"; show("log"); $("gsFields").hidden = false; }); await p.locator("[data-bagphoto=bean]").scrollIntoViewIfNeeded(); await t.snap("24-log"); await shoot(p, () => p.click("[data-bagphoto=bean]"), D); await p.waitForFunction(() => $("bean").value === "g-delta-universal"); assert.equal(await p.evaluate(() => page), "log"); assert.equal(await p.isVisible("#shotForm [data-notthis]"), true);
+  assert.equal(t.sent.length, 0); await t.done();
+}
+{ // with an account, a coffee nobody here knows: found online, one tap, straight into the brew; the same coffee written a bit differently stays one bag
+  const t = await open({ lang: "nl" }), p = t.page; await camOff(p); await p.evaluate(() => { setup.aiOk = "x"; pickMethod("french"); beans.push({ id: "own1", roaster: "Example", name: "Morning", roast: "light", ground: false }); save(); }); const n = await p.evaluate(() => beans.length); t.reply({ result: { coffees: [A] } });
+  await shoot(p, () => p.click("[data-bagphoto=sBean]"), await photo(p)); await p.waitForSelector("#bagDlg [data-fc=have]"); assert.equal(await p.locator("#bagDlg [data-fc=have]").innerText(), "Hiermee zetten"); assert.doesNotMatch(await p.innerText("#bagDlg"), /\b(your|the|with)\b/i); await t.snap("25-online-nl");
+  await p.click("#bagDlg [data-fc=have]"); const c = await chosen(p); assert.deepEqual([c.sm, c.sel, c.n, c.ground], ["french", "own1", n, "whole"]); assert.doesNotMatch(await p.innerText("#recipe .sBeanCol"), /\b(your|the|this)\b/i); await freeAgain(p); await t.done();
+}
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("find-ui: all good");
