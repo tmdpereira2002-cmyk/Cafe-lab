@@ -6,15 +6,19 @@ const CACHE="bica-"+VERSION;
 // The photo reader (13 MB) is fetched only when it is wanted (read-bag.js) and stays when the app is updated. New files in reader/ need a new number here and there.
 const READER="bica-reader-1",SCAN="bica-scan-1"; // SCAN: the barcode files (scan.js), kept the same way
 const SHELL=["./index.html","./update.js","./rescue.js","./art.js","./dialin.js","./grind.js","./cups.js","./chart.js","./brewers.js","./pourover.js","./more-brewers.js","./beep.js","./app.js","./capsule.js","./guided.js","./setups.js","./read-bag.js","./scan.js","./find-coffee.js","./effects.js","./globe.js","./school.js","./listen.js","./native.js","./pwa.js","./compat.js","./keyboard.js","./chips.js","./dots.js","./icons.js","./ground.js","./knowledge.js","./library.js","./lib/trad.js","./lib/methods.js","./lib/history.js","./lib/decaf.js","./lib/preground.js","./lib/learn.js","./lib/words.js","./lib/plant.js","./lib/craft.js","./lib/short.js","./lib/origins.js","./lib/pics.js","./lib/world.js","./milk.js","./ui-kit.js","./config.js","./fb.js","./fonts.css","./theme.css","./logo.svg","./manifest.webmanifest","./icon-v6-192.png","./icon-v6-512.png","./icon-v6-maskable-512.png","./apple-touch-icon-v6.png","./favicon-v6-48.png","./fonts/bricolage-grotesque-latin-ext-wdth-normal.woff2","./fonts/bricolage-grotesque-latin-wdth-normal.woff2","./fonts/bricolage-grotesque-vietnamese-wdth-normal.woff2","./fonts/geist-mono-latin-ext-wght-normal.woff2","./fonts/geist-mono-latin-wght-normal.woff2","./fonts/instrument-sans-latin-ext-wght-normal.woff2","./fonts/instrument-sans-latin-wght-normal.woff2","./privacy.html","./terms.html","./contact.html","./licenses.html"];
-self.addEventListener("install",e=>{e.waitUntil(fill())});
+self.addEventListener("install",e=>{e.waitUntil(install())});
 // Get the whole version first, then save it. The ?v= makes the web server hand out this version, not a copy it kept of an older one.
 // One missing file fails the install, and the phone simply stays on the version it has.
 // a request that gets no answer is asked once more: Safari can leave one hanging, and the download would never end
 async function get(u){for(const ms of [10000,90000]){const a=new AbortController(),t=setTimeout(()=>a.abort(),ms);
   try{return await fetch(new Request(u,{cache:"reload",signal:a.signal}))}catch(e){if(!a.signal.aborted||ms>10000)throw e}finally{clearTimeout(t)}}}
+async function install(){
+  const had=await (await caches.open(CACHE)).match("./index.html"); // the same version once more: keep what is there
+  try{await fill()}catch(x){if(!had)await caches.delete(CACHE);throw x}}
 async function fill(){
+  const c=await caches.open(CACHE); // first, so update.js can see that the download has begun
   const got=await Promise.all(SHELL.map(async u=>{const r=await get(u+"?v="+VERSION);if(!r.ok)throw new Error(u+" "+r.status);return [u,u==="./index.html"?await stamp(r):r]}));
-  const c=await caches.open(CACHE);await Promise.all(got.map(([u,r])=>c.put(u,r)))}
+  await Promise.all(got.slice(1).map(([u,r])=>c.put(u,r)));await c.put(...got[0])} // the page itself last: when it is there, everything is
 // The page carries its version, so update.js knows that all its files belong together. Scripts and styles get it in their address too:
 // Safari can otherwise take an older one with the same name from its own memory, without asking here.
 const stamp=async r=>new Response((await r.text()).replace("<html",`<html data-release="${VERSION}"`).replace(/(<script\b[^>]*? src="|<link rel="stylesheet" href=")([\w.\/-]+\.(?:js|css))"/g,`$1$2?v=${VERSION}"`),{headers:{"content-type":"text/html; charset=utf-8"}});
