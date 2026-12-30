@@ -402,3 +402,6 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 #timerBtn.gsStart.again:not(.run) .ico{width:18px;height:18px}
 .gsSum>span>span{font-size:14px;color:var(--muted)}
 #s-brew.asking>:not(#ask2){display:none}
+.guestFacts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.guestSync>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.guestSync[open]{display:flex;flex-direction:column;gap:12px}

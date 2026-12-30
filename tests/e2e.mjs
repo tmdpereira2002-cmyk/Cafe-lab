@@ -128,6 +128,7 @@ try {
 
   // 2. Create an account on device A
   await A.page.evaluate(() => show("you")); await A.page.click("#whoBtn");
+  assert.equal(await A.page.isVisible("#acctEmail"), false, "a guest is not asked for anything"); await A.page.click("#guestSync summary");
   await A.page.fill("#acctEmail", "barista@example.com");
   await A.page.fill("#acctPw", "short");
   await A.page.click("#acctGo");
@@ -143,7 +144,7 @@ try {
   // 3. Device B signs in and receives A's data
   const B = await device("B", { setup });
   await B.page.evaluate(() => show("you")); await B.page.click("#whoBtn");
-  await B.page.click("#acctIn");
+  await B.page.click("#guestSync summary"); await B.page.click("#acctIn");
   await B.page.fill("#acctEmail", "barista@example.com");
   await B.page.fill("#acctPw", "wrong password!!");
   await B.page.click("#acctGo");
@@ -237,7 +238,7 @@ try {
   assert.equal(put.status, 200);
   const E = await device("E", { setup });
   await E.page.evaluate(() => show("you")); await E.page.click("#whoBtn");
-  await E.page.click("#acctIn");
+  await E.page.click("#guestSync summary"); await E.page.click("#acctIn");
   await E.page.fill("#acctEmail", "damaged@example.com");
   await E.page.fill("#acctPw", "a long enough password");
   await E.page.click("#acctGo");

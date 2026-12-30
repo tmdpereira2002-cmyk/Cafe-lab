@@ -45,6 +45,7 @@ jobs:
           npm run test:glitches
           npm run test:stress
           npm run test:guided
+          npm run test:guest
       - name: Bag photos in the Safari engine (reading on the device)
         run: npm run test:find-ui
         env:
