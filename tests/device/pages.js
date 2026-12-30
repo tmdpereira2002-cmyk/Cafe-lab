@@ -1,6 +1,6 @@
 // Runs inside the page: opens every screen and window of either app where something can be typed (used by all keyboard tests).
 // Nothing here reaches the live apps: it runs on made-up data from tests/device/server.mjs.
-window.__ev = []; for (const k of ["resize", "scroll"]) visualViewport.addEventListener(k, () => { __ev.push(k[0] + Math.round(visualViewport.height) + "@" + Math.round(performance.now())); __ev.splice(0, __ev.length - 12); });
+window.__ev = []; for (const k of ["resize", "scroll"]) visualViewport.addEventListener(k, () => { __ev.push(k[0] + Math.round(visualViewport.height) + "y" + Math.round(scrollY) + "@" + Math.round(performance.now())); __ev.splice(0, __ev.length - 12); });
 window.KB = (() => {
   const biz = !document.getElementById("fcQ") && typeof MENUS === "object", $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
   const closeAll = () => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); document.querySelectorAll(".pkWrap").forEach(d => d.remove()); };
