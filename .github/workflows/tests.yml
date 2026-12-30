@@ -45,6 +45,7 @@ jobs:
               npm run test:glitches
               npm run test:stress
               npm run test:guided
+              npm run test:guest
               npm run test:setups
               npm run test:learn
           - name: Coffee finder
