@@ -61,6 +61,8 @@ jobs:
         run: |
           npm i -g appium@4.2.0
           appium driver install --source=npm appium-xcuitest-driver@13.17.4
+          appium driver run xcuitest download-wda -- --outdir="$PWD/wda" --kind=sim --platform=ios || true # ready-made helper; without it Appium builds one
+          ls wda || true
       - name: iPhone
         run: bash tests/device/ios.sh iPhone
       - name: iPad
