@@ -1,4 +1,4 @@
-// Every brewer, everywhere: what the pages outside the recipe need so that they work for all 13 brewers and not only for
+// Every brewer, everywhere: what the pages outside the recipe need so that they work for every brewer and not only for
 // espresso. Drinks without an espresso machine, problems and fixes per brewer, your usual brewer, cups per bag.
 // Loaded after cups.js and before app.js: everything from app.js (METHODS, STYLES, shots…) is used at call time.
 // Each text is written once as X(English, Portuguese, Dutch); app.js picks the translations up through DIAL_TR.

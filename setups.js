@@ -42,7 +42,7 @@ const _fill=fillFrom;fillFrom=function(s,quiet){if(s&&s.grinder&&s.grind!=="pre-
 const _re=rerender;rerender=function(x){_re(x);if(page==="recipe"&&sm){forBrewer(sm,false);if(!$("recipe").hidden)renderRecipe()}else if(isShots(page)&&page!=="hist")forBrewer("espresso",false)};
 
 // ---------- On the pages ----------
-const nameOf=k=>k.name?escH(k.name):escH(METHODS[k.m].name),modelOf=k=>{const B=BREWERS[k.m],x=B&&k.model&&B.models.find(x=>x.id===k.model);return x&&x.id!=="other"?`${x.brand} ${x.name}`:""};
+const nameOf=k=>k.name?escH(k.name):escH(METHODS[k.m].name),modelOf=k=>{const B=BREWERS[k.m],x=B&&k.model&&B.models.find(x=>x.id===k.model);return x&&x.id!=="other"?`${x.brand} ${x.name}`.trim():""};
 // "C40" alone says little: put the brand in front
 const full=g=>g.brand&&!/^(Other|No) |^Your/.test(g.brand)&&!g.short.toLowerCase().startsWith(g.brand.toLowerCase())?`${g.brand} ${g.short}`:g.short;
 const grinderOf=k=>k.ground==="pre"&&k.m!=="espresso"?X("Already ground","Já moído","Al gemalen"):full(G(k.grinder));

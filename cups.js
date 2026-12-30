@@ -42,7 +42,7 @@ function cupTable(k,cols){const pre=s=>s.grind==="pre-ground",time=s=>!s.time?""
   return `<table class="cmp"><thead><tr><td></td>${cols.map(([h])=>`<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(([l,f])=>{const v=cols.map(([,s])=>String(f(s)??""));if(v.every(x=>!x))return "";
     return `<tr><th scope="row">${l}</th>${v.map((x,i)=>`<td${i&&x&&v[i-1]&&!same(l,x,v[i-1],cols[i][1],cols[i-1][1])?' class="chg"':""}>${x?escH(x):"–"}</td>`).join("")}</tr>`}).join("")}</tbody></table>`}
 // what the recipe above will make, as a cup
-function planCup(k){const {c,w}=amounts(k);return {goal:true,dose:c,yield:w,temp:tempOf(k),time:k==="cold"?hrsOf(k)*3600:timed(brewSteps(k)),grind:isPre()?"pre-ground":grindNow(k),gsize:packOf(k),wt:k==="moka"?wtOf():undefined}}
+function planCup(k){const {c,w}=amounts(k);return {goal:true,dose:c,yield:w,temp:tempOf(k),time:k==="cold"||k==="kyoto"?hrsOf(k)*3600:timed(brewSteps(k)),grind:isPre()?"pre-ground":grindNow(k),gsize:packOf(k),wt:k==="moka"?wtOf():undefined}}
 // on the recipe page: the cup before, the last cup and the next one. It follows every change you make above.
 function paintCmp(k){const el=$("cmpBox");if(!el)return;const xs=dialSeries(k).slice(-2),last=xs[xs.length-1];if(!last)return;
   const cup=s=>forCups(k,s,cups),h=(xs[1]?verdict(k,last):"")+cupTable(k,[...(xs[1]?[["Before",cup(xs[0])]]:[]),["Last cup",cup(last)],["Next cup",planCup(k)]]);
