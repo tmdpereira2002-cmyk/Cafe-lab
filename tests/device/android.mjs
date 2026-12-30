@@ -11,5 +11,7 @@ const d = { name, px, guess: 80 * px, open: u => page.goto(u), eval: js => page.
   shot: async n => writeFileSync(`${out}/${name}-${n}.png`, adb("exec-out", "screencap", "-p")),
   keyboardTop: async () => { const m = [...sh("dumpsys", "window").matchAll(/type=ime[^\n]*?frame=\[(-?\d+),(-?\d+)\]\[(\d+),(\d+)\][^\n]*?visible=true/g)].find(m => +m[4] > +m[2]); return m ? +m[2] : null; },
   turn: async side => { const now = +(/rotation=(\d)/.exec(sh("dumpsys", "window", "displays")) || [0, 0])[1]; d.home ??= now; sh("settings", "put", "system", "user_rotation", String(side ? (d.home + 1) % 4 : d.home)); await sleep(500); } };
+// Chrome's own first-time questions lie over the page: answer them
+for (let n = 0; n < 6; n++) { await sleep(1500); let x = ""; try { x = sh("uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml"); } catch (e) { continue; } const m = /text="(No thanks|No, thanks|Not now|Got it)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(x); if (m) { console.log("answered:", m[1]); sh("input", "tap", String((+m[2] + +m[4]) / 2 | 0), String((+m[3] + +m[5]) / 2 | 0)); } else if (n > 2) break; }
 const r = await run(d, { base: "http://127.0.0.1:8099" }); writeFileSync(`${out}/${name}.json`, JSON.stringify(r, null, 1)); await ctx.close().catch(() => {});
 if (!r.keyboards) { console.log("no keyboard ever appeared: this run proves nothing"); process.exit(1); } process.exit(r.bad.length ? 1 : 0);

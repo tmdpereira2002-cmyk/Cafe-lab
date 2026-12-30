@@ -17,20 +17,20 @@ html.kbOpen dialog.pkWrap[open]{top:var(--kbT,0px)!important;height:var(--kbV,10
 html.kbOpen .pkWrap .pk{height:100%;max-height:100%;padding-bottom:0}
 html.kbOpen .pkWrap .pkList{flex:1;min-height:0}
 html.kbOpen #loginGate{padding-bottom:calc(var(--kbH,0px) + 24px)!important}
-html.kbTight header{position:static!important}
+html.kbLow header{position:static!important}
 html.kbTight .pkWrap .pkHead{display:none}html.kbTight .pkSearch{margin-top:8px}`;
  const st=document.createElement("style");st.id="kbCss";st.textContent=CSS;document.head.appendChild(st);
  const NOKEYS=/^(button|checkbox|radio|range|file|color|submit|reset|image|hidden|date|time|month|week|datetime-local)$/;
  const field=()=>{const e=document.activeElement;return e&&(e.isContentEditable||(e.tagName==="TEXTAREA"||e.tagName==="INPUT"&&!NOKEYS.test(e.type))&&!e.readOnly&&!e.disabled)?e:null};
  const touch=()=>navigator.maxTouchPoints>0||matchMedia("(any-pointer:coarse)").matches; // a mouse-only computer has no on-screen keyboard
- let full=0,width=0,isOpen=false,raf=0,late=0;
+ let full=0,width=0,isOpen=false,raf=0;
  const px=n=>Math.round(n)+"px";
  function measure(){
   const now=vv.height*vv.scale,w=root.clientWidth,typing=field();
   if(w!==width||!typing&&!isOpen){width=w;full=0} // turned, or no keyboard: this is the full height
   full=Math.max(full,now,root.clientHeight);
   const was=isOpen;isOpen=touch()&&full-now>120&&(was||!!typing); // 120: more than a browser's own bars
-  root.classList.toggle("kbOpen",isOpen);root.classList.toggle("kbTight",isOpen&&vv.height<260);
+  root.classList.toggle("kbOpen",isOpen);root.classList.toggle("kbLow",isOpen&&vv.height<420);root.classList.toggle("kbTight",isOpen&&vv.height<260);
   if(isOpen){const s=root.style,H=root.clientHeight;s.setProperty("--kbT",px(vv.offsetTop));s.setProperty("--kbV",px(vv.height));s.setProperty("--kbH",px(Math.max(0,H-vv.height)));s.setProperty("--kbB",px(Math.max(0,H-vv.offsetTop-vv.height)))}
   return isOpen&&!was}
  // the part of the screen a field can be seen in: above the keyboard, and below a header that stays in place
@@ -44,13 +44,18 @@ html.kbTight .pkWrap .pkHead{display:none}html.kbTight .pkSearch{margin-top:8px}
    if(n.tagName==="DIALOG")return}
   const d=off();if(Math.abs(d)>=1)window.scrollTo({top:window.scrollY+d,behavior:"instant"})}
  const soon=f=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(f)};
- vv.addEventListener("resize",()=>soon(()=>{const opened=measure();reveal(opened);if(opened)again(true)}));
+ // Phones don't always say when the keyboard has opened, and many scroll the page themselves a moment later. So while
+ // someone types, look a few times a second; for the first moment put the field back in its place, unless a finger moved it.
+ let timer=0,settle=0,size=0;
+ function look(){const opened=measure(),h=Math.round(vv.height),grew=h!==size;size=h;
+  if(opened)settle=Date.now()+1500;
+  if(Date.now()<settle)reveal(true);else if(grew)reveal(false);
+  if(!isOpen&&!field()){clearInterval(timer);timer=0}}
+ vv.addEventListener("resize",()=>soon(look));
  vv.addEventListener("scroll",()=>{if(isOpen)measure()}); // the phone moved the visible part: windows move along
- // once more when the phone has finished its own scrolling
- const again=first=>{clearTimeout(late);late=setTimeout(()=>{measure();reveal(first)},350)};
- document.addEventListener("focusin",()=>{if(!field())return;if(isOpen)soon(()=>reveal(true));again(true)});
- // not at once: a tap on a result must still land on it before anything moves
- document.addEventListener("focusout",()=>{clearTimeout(late);late=setTimeout(measure,400)});
- document.addEventListener("input",()=>{if(isOpen)soon(()=>reveal(false))}); // new results can push the field away
+ document.addEventListener("focusin",()=>{if(!field())return;settle=Date.now()+1500;if(!timer)timer=setInterval(look,200);if(isOpen)soon(look)});
+ // a finger, or typing, is in charge from here: from now on only keep the field from hiding
+ const hands=()=>{settle=0};for(const k of ["touchmove","wheel"])document.addEventListener(k,hands,{passive:true,capture:true});
+ document.addEventListener("input",()=>{hands();if(isOpen)soon(()=>reveal(field()?.type==="search"))}); // new results can push the field away; a search box goes back above them
  measure();
 })();

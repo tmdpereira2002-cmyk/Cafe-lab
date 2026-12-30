@@ -31,6 +31,7 @@ window.KB = (() => {
     S1["window: hygiene"] = boss(() => openHyg()); S1["window: allergens"] = boss(() => editAlg()); S1["lists to pick from"] = async () => { S.role = "boss"; S.section = "setup"; go(); await wait(200); document.querySelector("#view .pkBtn").click(); };
     S1["coffee words"] = async () => { S.role = "boss"; S.section = "know"; kTab = "lib"; kSec = "words"; go(); await wait(600); };
   }
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("a[href]")) e.preventDefault(); }, true); // a tap beside the field must not leave the app
   let left = false;
   const visible = e => { const r = e.getBoundingClientRect(); return e.checkVisibility() && r.width > 0 && r.height > 0; };
   return {
@@ -49,7 +50,7 @@ window.KB = (() => {
     watch() { window.__tap = null; addEventListener("pointerdown", e => { window.__tap = { y: e.clientY - visualViewport.offsetTop, i: e.target.dataset ? e.target.dataset.kbt : null }; }, { once: true, capture: true }); },
     // where is the field now?
     see(i) { const e = document.querySelector(`[data-kbt="${i}"]`), v = visualViewport; if (!e) return { gone: true }; const r = e.getBoundingClientRect(), x = Math.max(1, Math.min(innerWidth - 2, r.left + Math.min(r.width / 2, 60))), hit = document.elementFromPoint(x, r.top + Math.min(r.height / 2, 20));
-      return { focus: document.activeElement === e, top: Math.round(r.top - v.offsetTop), bottom: Math.round(Math.min(r.bottom, r.top + 60) - v.offsetTop), left: Math.round(r.left - v.offsetLeft), room: Math.round(v.height), scale: +v.scale.toFixed(2), kbOpen: document.documentElement.classList.contains("kbOpen"), free: !!hit && (hit === e || e.contains(hit) || !!(hit.closest("label") && hit.closest("label").contains(e))), over: hit ? hit.id || hit.className || hit.tagName : null }; },
-    ok: s => s.gone || s.top >= -1 && s.bottom <= s.room + 1 && s.free && s.scale < 1.02,
+      return { focus: document.activeElement === e, top: Math.round(r.top - v.offsetTop), bottom: Math.round(Math.min(r.bottom, r.top + 60) - v.offsetTop), search: e.type === "search", left: Math.round(r.left - v.offsetLeft), room: Math.round(v.height), scale: +v.scale.toFixed(2), kbOpen: document.documentElement.classList.contains("kbOpen"), free: !!hit && (hit === e || e.contains(hit) || !!(hit.closest("label") && hit.closest("label").contains(e))), over: hit ? hit.id || hit.className || hit.tagName : null }; },
+    ok: s => s.gone || s.top >= -1 && s.bottom <= s.room + 1 && s.free && s.scale < 1.02 && (!s.search || s.top < s.room * 0.45),
   };
 })();

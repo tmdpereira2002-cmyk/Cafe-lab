@@ -9,20 +9,20 @@ on:
     paths: [keyboard.js, "tests/device/**", .github/workflows/keyboard.yml]
 permissions:
   contents: read
-concurrency:
-  group: keyboard-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   android:
     name: Android ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env: { APP: "${{ matrix.app }}" }
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: phone, profile: pixel_7 }
-          - { name: tablet, profile: pixel_tablet }
+          - { name: phone home, app: home, profile: pixel_7 }
+          - { name: phone business, app: business, profile: pixel_7 }
+          - { name: tablet home, app: home, profile: pixel_tablet }
+          - { name: tablet business, app: business, profile: pixel_tablet }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -43,10 +43,10 @@ jobs:
           profile: ${{ matrix.profile }}
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tests/device/android.sh ${{ matrix.name }}
+          script: bash tests/device/android.sh ${{ matrix.profile }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "keyboard-android-${{ matrix.name }}", path: out, retention-days: 14 }
+        with: { name: "keyboard-${{ matrix.profile }}-${{ matrix.app }}", path: out, retention-days: 14 }
   ios:
     name: ${{ matrix.name }}
     runs-on: xcode-27

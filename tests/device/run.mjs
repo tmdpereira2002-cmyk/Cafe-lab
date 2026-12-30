@@ -2,7 +2,7 @@
 // looks whether it is still visible above the real on-screen keyboard. Used by android.mjs and ios.mjs.
 // d: { name, eval(js), tapAt(deviceX, deviceY), type(text), shot(name), keyboardTop() in device pixels or null, turn(sideways), px: device pixels per page pixel }
 const LIMIT = 6, sleep = ms => new Promise(r => setTimeout(r, ms));
-export async function run(d, { base, apps = ["/", "/biz/"] }) {
+export async function run(d, { base, apps = process.env.APP === "business" ? ["/biz/"] : process.env.APP === "home" ? ["/"] : ["/", "/biz/"] }) {
   const bad = [], seen = []; let shots = 0, off = null, keyboards = 0;
   const E = (f, ...a) => d.eval(`return (${f})(${a.map(x => JSON.stringify(x)).join(",")})`);
   const tap = async i => { // finger on field i; the browser's own bars move, so learn from each tap where the page starts
@@ -18,16 +18,16 @@ export async function run(d, { base, apps = ["/", "/biz/"] }) {
     // the keyboard itself, as the phone reports it: the field's lower edge must be above its top
     const top = await d.keyboardTop(), low = s.gone ? 0 : s.bottom * d.px + off, real = top == null || s.gone || low <= top + 3 * d.px; if (top != null) keyboards++;
     seen.push({ what, ...s, keyboardTop: top, fieldBottom: Math.round(low) });
-    if (!s.gone && !(s.ok && real)) { bad.push({ what, ...s, keyboardTop: top, fieldBottom: Math.round(low) }); console.log("HIDDEN", JSON.stringify(bad.at(-1))); if (shots++ < 12) await d.shot("hidden-" + what.replace(/\W+/g, "-").slice(0, 60)); }
+    if (!s.gone && !(s.ok && real)) { bad.push({ what, ...s, keyboardTop: top, fieldBottom: Math.round(low) }); console.log("HIDDEN", JSON.stringify(bad.at(-1)), JSON.stringify(await about())); if (shots++ < 12) await d.shot("hidden-" + what.replace(/\W+/g, "-").slice(0, 60)); }
     if (seen.length < 3 || !s.kbOpen && seen.length < 12) console.log("ABOUT", what, JSON.stringify(await about())); return top; };
   for (const app of apps) {
     const label = app === "/" ? "home" : "business"; await d.open(base + app); for (let n = 0; n < 60 && !(await E(() => !!window.KB)); n++) await sleep(500);
     const screens = await E(() => KB.screens), rest = screens.filter(s => !/^(recipe|after the brew) (?!v60|moka)/.test(s));
     for (const s of rest) { let fields; try { fields = await d.evalAsync(`KB.go(${JSON.stringify(s)})`); } catch (e) { console.log("could not open", label, s, String(e.message).slice(0, 200)); bad.push({ what: `${label}: ${s}`, error: "not opened" }); continue; }
       const step = Math.max(1, Math.ceil(fields.length / LIMIT)), pick = [...new Set([...Array(fields.length).keys()].filter(i => i % step === 0).concat(fields.length ? [fields.length - 1] : []))];
-      for (const i of pick) { const what = `${label}: ${s}: ${fields[i]}`; if (!(await tap(i))) { const gone = await E(i => !document.querySelector(`[data-kbt="${i}"]`), i); if (!gone) { bad.push({ what, error: "could not tap it" }); console.log("NOT TAPPED", what); await d.shot("untapped-" + what.replace(/\W+/g, "-").slice(0, 60)); } continue; }
+      for (const i of pick) try { const what = `${label}: ${s}: ${fields[i]}`; if (!(await tap(i))) { const gone = await E(i => !document.querySelector(`[data-kbt="${i}"]`), i); if (!gone) { bad.push({ what, error: "could not tap it" }); console.log("NOT TAPPED", what); await d.shot("untapped-" + what.replace(/\W+/g, "-").slice(0, 60)); } continue; }
         await check(what, i); if (i === pick[0] && /beans|list|sign in|prices|moka|account|dial$|log/.test(s)) await d.shot(`${label}-${s.replace(/\W+/g, "-")}`);
-        await E(() => { document.activeElement && document.activeElement.blur(); return 1; }); await sleep(450); } }
+        await E(() => { document.activeElement && document.activeElement.blur(); return 1; }); await sleep(450); } catch (e) { console.log("Error", label, s, String(e.message).slice(0, 300)); bad.push({ what: label + ": " + s, error: "stopped" }); await d.open(base + app); await sleep(2500); break; } }
     if (label === "home") { // typing for real, and turning the device while the keyboard is open
       await d.evalAsync(`KB.go("beans")`); if (await tap(0)) { await d.type("lavazza"); await sleep(1200); await check("typing: lavazza", 0); await d.shot("typing"); const list = await E(() => { const e = document.querySelector("#fcOut .fcCard b"); if (!e) return false; const r = e.getBoundingClientRect(), v = visualViewport; return r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height; }); if (!list) bad.push({ what: "the coffees found are hidden" });
         if (d.turn) for (const side of [true, false]) { await d.turn(side); await sleep(2500); const s = await E(() => ({ ...KB.see(0), ok: KB.ok(KB.see(0)) })); await d.shot(side ? "turned-sideways" : "turned-back"); console.log("turned", side, JSON.stringify(s)); if (!s.ok) bad.push({ what: "after turning " + (side ? "sideways" : "back"), ...s }); } } }
