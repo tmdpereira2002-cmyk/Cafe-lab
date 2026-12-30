@@ -64,6 +64,28 @@ async function open({ setup = SETUP, shots = [] } = {}) {
   await p.evaluate(() => show("tools")); assert.match(await txt(p, "#tcCost"), /^€0\.22 per cup · 55 cups per bag · €12\.96 a month$/); await p.selectOption("#tcCur", "kr"); assert.match(await txt(p, "#tcCost"), /^0\.22 kr per cup/); await done();
   for (const cur of ["constructor", 7, "<b>"]) { const t = await open({ setup: { ...SETUP, cur } }); await t.p.evaluate(() => show("tools")); assert.match(await txt(t.p, "#tcCost"), /^€/); await t.done(); }
 }
+{ // beeps when the time is up, and a button to silence them
+  const { p, done } = await open({ shots: [shot(1)] });
+  await p.evaluate(() => { window.__b = []; const s = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (t) { __b.push(t); return s.call(this, t); }; });
+  const beeps = () => p.evaluate(() => __b.splice(0).length), back = s => p.evaluate(s => { run.stepT0 -= s * 1000; }, s), wait = () => p.waitForTimeout(700);
+  // every brewer with a timed step: the end of the last wait gives the three beeps twice, once
+  for (const m of await p.evaluate(() => Object.keys(METHODS).filter(m => METHODS[m].steps(20, 300).some(s => s[2])))) {
+    await p.evaluate(m => { stopRun(); pickMethod(m); }, m); await p.click("#startBrew"); await p.waitForFunction(() => !!run);
+    const sec = await p.evaluate(() => { const i = run.steps.reduce((a, s, i) => s[2] ? i : a, -1); goStep(i); return run.steps[i][2]; });
+    await wait(); assert.equal(await beeps(), 0, m + ": not before the time"); await back(sec - .3); await wait(); assert.equal(await beeps(), 6, m); await wait(); assert.equal(await beeps(), 0, m + ": only once");
+  }
+  // a short step in between gives one beep; going on by hand gives none; long after the time, none
+  const v60 = async i => { await p.evaluate(() => { stopRun(); pickMethod("v60"); }); await p.click("#startBrew"); await p.waitForFunction(() => !!run); return p.evaluate(() => { const i = run.steps.findIndex(s => s[2]); goStep(i); return run.steps[i][2]; }); };
+  let s = await v60(); await back(s - .2); await wait(); assert.equal(await beeps(), 1); await p.click("#gNext"); await wait(); assert.equal(await beeps(), 0);
+  s = await v60(); await back(s + 8); await wait(); assert.equal(await beeps(), 0, "seen on the screen already");
+  // silenced, also after a reload; switching it on again lets you hear it
+  s = await v60(); await p.click("#guide [data-beep]"); assert.match(await txt(p, "#guide [data-beep]"), /off$/); await back(s - .2); await wait(); assert.equal(await beeps(), 0);
+  await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); assert.equal(await p.evaluate(() => BEEP.on()), false);
+  await p.evaluate(() => { window.__b = []; const s = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (t) { __b.push(t); return s.call(this, t); }; stopRun(); show("log"); });
+  await p.click("#gsGo [data-beep]"); await p.waitForTimeout(300); assert.match(await txt(p, "#gsGo [data-beep]"), /on$/); assert.equal(await beeps(), 1);
+  // the shot stopwatch
+  await p.click("#timerBtn"); await p.waitForTimeout(300); assert.equal(await beeps(), 0); await p.evaluate(() => { timer.t0 -= 27400; }); await wait(); assert.equal(await beeps(), 6, "espresso: the middle of its target"); await p.click("#timerBtn"); await done();
+}
 for (const lang of ["pt", "nl"]) { // nothing new stays in English
   const EN = /\b(your settings|make it|start|tap start|already made|all details|remind|care|every|search|browse|type in|grind|in the cup|of coffee|currency|days ago|not ticked)\b/i;
   const snap = async (p, n) => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${lang}-${n}.png`, fullPage: false }); };

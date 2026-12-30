@@ -379,6 +379,8 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 @keyframes linked{from{background-color:var(--crema-soft);box-shadow:0 0 0 2px var(--crema)}}.linked{animation:linked 1s ease-out}
 @media (prefers-reduced-motion:reduce){.linked{animation:none}}
 
+/* beep.js: the button that silences the timer */
+.beepBtn{display:inline-flex;align-items:center;gap:7px;text-align:left}.beepBtn .ico{width:20px;height:20px;flex:none}
 /* guided.js: the espresso shot in steps, first questions, care reminders */
 .gsFields,.gsGo,.gsAfter,#ask2,#careDue{display:flex;flex-direction:column;gap:14px}
 .gsFields[hidden],.gsAfter[hidden],#ask2[hidden],#careDue[hidden]{display:none}
