@@ -1,5 +1,6 @@
 // Runs inside the page: opens every screen and window of either app where something can be typed (used by all keyboard tests).
 // Nothing here reaches the live apps: it runs on made-up data from tests/device/server.mjs.
+window.__ev = []; for (const k of ["resize", "scroll"]) visualViewport.addEventListener(k, () => { __ev.push(k[0] + Math.round(visualViewport.height) + "@" + Math.round(performance.now())); __ev.splice(0, __ev.length - 12); });
 window.KB = (() => {
   const biz = !document.getElementById("fcQ") && typeof MENUS === "object", $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
   const closeAll = () => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); document.querySelectorAll(".pkWrap").forEach(d => d.remove()); };
@@ -27,7 +28,7 @@ window.KB = (() => {
     for (const role of ["boss", "trainee"]) for (const [s] of MENUS[role]) S1[role + " " + s] = () => { S.role = role; S.section = s; go(); open("#view"); };
     const boss = f => () => { S.role = "boss"; S.section = "recipes"; go(); f(); open("#dlg"); };
     S1["window: a drink"] = boss(() => editDrink(S.menu[0])); S1["window: prices"] = boss(() => editPrices()); S1["window: milk and extras"] = boss(() => editOpts());
-    S1["window: hygiene"] = boss(() => openHyg()); S1["window: allergens"] = boss(() => editAlg()); S1["lists to pick from"] = () => { S.role = "boss"; S.section = "setup"; go(); document.querySelector("#view .pkBtn").click(); };
+    S1["window: hygiene"] = boss(() => openHyg()); S1["window: allergens"] = boss(() => editAlg()); S1["lists to pick from"] = async () => { S.role = "boss"; S.section = "setup"; go(); await wait(200); document.querySelector("#view .pkBtn").click(); };
     S1["coffee words"] = async () => { S.role = "boss"; S.section = "know"; kTab = "lib"; kSec = "words"; go(); await wait(600); };
   }
   let left = false;

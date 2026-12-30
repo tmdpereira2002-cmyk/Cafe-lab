@@ -10,14 +10,16 @@ export async function run(d, { base, apps = ["/", "/biz/"] }) {
       const p = await E(i => KB.place(i), i); if (!p) return false; await sleep(150); await E(() => { KB.watch(); return 1; });
       const x = p.x * d.px, y = (p.y - p.vt) * d.px + (off ?? d.guess); await d.tapAt(x, y); await sleep(350);
       const t = await E(() => window.__tap); if (t) off = y - t.y * d.px; else off = (off ?? d.guess) + (n % 2 ? -40 : 25) * d.px / 2;
+      if (n === 3 && !(t && +t.i === i)) console.log("tap", JSON.stringify({ p, x, y, t, off, px: d.px }));
       if (t && +t.i === i) return true; await E(() => { document.activeElement && document.activeElement.blur(); return 1; }); await sleep(300); }
     return false; };
+  const about = () => E(() => { const v = visualViewport; return { js: !!document.getElementById("kbCss"), touch: navigator.maxTouchPoints, coarse: matchMedia("(any-pointer:coarse)").matches, inner: innerHeight, client: document.documentElement.clientHeight, w: document.documentElement.clientWidth, vv: v.height, vt: v.offsetTop, scale: v.scale, y: scrollY, cls: document.documentElement.className, ev: window.__ev, ua: navigator.userAgent }; });
   const check = async (what, i) => { let s; for (let n = 0; n < 8; n++) { await sleep(250); s = await E(i => ({ ...KB.see(i), ok: KB.ok(KB.see(i)) }), i); if (s.ok && s.kbOpen) break; }
     // the keyboard itself, as the phone reports it: the field's lower edge must be above its top
     const top = await d.keyboardTop(), low = s.gone ? 0 : s.bottom * d.px + off, real = top == null || s.gone || low <= top + 3 * d.px; if (top != null) keyboards++;
     seen.push({ what, ...s, keyboardTop: top, fieldBottom: Math.round(low) });
     if (!s.gone && !(s.ok && real)) { bad.push({ what, ...s, keyboardTop: top, fieldBottom: Math.round(low) }); console.log("HIDDEN", JSON.stringify(bad.at(-1))); if (shots++ < 12) await d.shot("hidden-" + what.replace(/\W+/g, "-").slice(0, 60)); }
-    return top; };
+    if (seen.length < 3 || !s.kbOpen && seen.length < 12) console.log("ABOUT", what, JSON.stringify(await about())); return top; };
   for (const app of apps) {
     const label = app === "/" ? "home" : "business"; await d.open(base + app); for (let n = 0; n < 60 && !(await E(() => !!window.KB)); n++) await sleep(500);
     const screens = await E(() => KB.screens), rest = screens.filter(s => !/^(recipe|after the brew) (?!v60|moka)/.test(s));
@@ -27,7 +29,7 @@ export async function run(d, { base, apps = ["/", "/biz/"] }) {
         await check(what, i); if (i === pick[0] && /beans|list|sign in|prices|moka|account|dial$|log/.test(s)) await d.shot(`${label}-${s.replace(/\W+/g, "-")}`);
         await E(() => { document.activeElement && document.activeElement.blur(); return 1; }); await sleep(450); } }
     if (label === "home") { // typing for real, and turning the device while the keyboard is open
-      await d.evalAsync(`KB.go("beans")`); if (await tap(0)) { await d.type("lavazza"); await sleep(1200); await check("typing: lavazza", 0); await d.shot("typing"); const list = await E(() => { const r = document.querySelector("#fcOut .fcCard b").getBoundingClientRect(), v = visualViewport; return r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height; }); if (!list) bad.push({ what: "the coffees found are hidden" });
+      await d.evalAsync(`KB.go("beans")`); if (await tap(0)) { await d.type("lavazza"); await sleep(1200); await check("typing: lavazza", 0); await d.shot("typing"); const list = await E(() => { const e = document.querySelector("#fcOut .fcCard b"); if (!e) return false; const r = e.getBoundingClientRect(), v = visualViewport; return r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height; }); if (!list) bad.push({ what: "the coffees found are hidden" });
         if (d.turn) for (const side of [true, false]) { await d.turn(side); await sleep(2500); const s = await E(() => ({ ...KB.see(0), ok: KB.ok(KB.see(0)) })); await d.shot(side ? "turned-sideways" : "turned-back"); console.log("turned", side, JSON.stringify(s)); if (!s.ok) bad.push({ what: "after turning " + (side ? "sideways" : "back"), ...s }); } } }
   }
   console.log(`${d.name}: ${seen.length} fields tapped, keyboard seen ${keyboards} times, ${bad.length} problems`);

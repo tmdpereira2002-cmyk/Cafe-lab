@@ -13,4 +13,4 @@ print(best[1])")
 xcrun simctl list devices available | grep "$UDID"; defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null; sleep 5
 node tests/device/ios.mjs "$1" "$UDID" out 2>&1 | tee "out/$1.txt"; code=${PIPESTATUS[0]}
-kill %1 %2; exit $code
+kill %1 %2; bash tests/device/pictures.sh; exit $code
