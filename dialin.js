@@ -36,7 +36,12 @@ function setOwn(k,n,c,w){const q=mset(k),f=METHODS[k].sizes?1:n;if(!isObj(q.own)
 const roastRatio=(k,r)=>k!=="espresso"?1:/^light/.test(r)?1.15:/^dark/.test(r)?.9:1;
 function stdAmounts(k,n){const M_=METHODS[k];if(k==="moka"&&MOKA_POT[n])return {c:snapC(MOKA_POT[n][0]),w:MOKA_POT[n][1]};const m=okNum(mset(k).mult,.5,2)?mset(k).mult:1,c0=Math.round(M_.c*n*m*10)/10,w0=Math.round(M_.w*n*roastRatio(k,bagRoast(mset(k).bean))),c=snapC(c0);
   return {c,w:c===c0?w0:round(w0*c/c0,w0<=80?1:5)}}
-function amounts(k,n=cups){const x=ownOf(k,n),f=METHODS[k].sizes?1:n;return x?{c:Math.round(x.c*f*10)/10,w:Math.round(x.w*f)}:stdAmounts(k,n)}
+// your own grams are kept exactly as you set them; with spoons they are only shown as the nearest half spoon
+function amounts(k,n=cups){const x=ownOf(k,n),s=METHODS[k].sizes,f=s?1:n;if(!x)return stdAmounts(k,n);const c0=Math.round(x.c*f*10)/10,c=snapC(c0);
+  return {c,w:Math.round(x.w*f*(s||c===c0?1:c/(x.c*f)))}}
+// the exact grams behind what is shown, for changes that are not about the coffee
+const gramsOf=k=>{const x=ownOf(k,cups),m=METHODS[k];if(x)return x.c*(m.sizes?1:cups);if(!setup.noScale)return amounts(k).c;setup.noScale=false;try{return amounts(k).c}finally{setup.noScale=true}};
+const setWater=(k,w)=>{const c=gramsOf(k);setOwn(k,cups,c,METHODS[k].sizes?w:w*c/amounts(k).c)};
 const isPre=()=>setup.ground==="pre";
 const packOf=k=>hasKey(PACKS,mset(k).pack)?mset(k).pack:null;
 const bagPack=id=>{const b=beans.find(x=>x.id==id)||groundById(id);return !b?null:hasKey(PACKS,b.gsize)?b.gsize:hasKey(PACK_OF,b.grind)?PACK_OF[b.grind]:null};
@@ -194,7 +199,7 @@ function learned(k){const roast=bagRoast(mset(k).bean),sum={temp:0,dt:0,hrs:0,ra
   return {...o,n:o.temp||o.dt||o.hrs||o.ratio!==1?Math.max(1,n):0}}
 const q0=(k,L)=>{const q=mset(k);q.off={temp:METHODS[k].temp==null?0:L.temp,dt:DIAL[k].sec?L.dt:0,hrs:k==="cold"?L.hrs:0};q.lrn=L.n};
 // another bag or grind: pick up where you left off with it, or start its formula fresh. Your grams stay.
-function refit(k){const last=dialSeries(k).pop(),own=ownOf(k,cups),c=amounts(k).c;
+function refit(k){const last=dialSeries(k).pop(),own=ownOf(k,cups),c=gramsOf(k);
   if(last){applyNext(k,last,own?c:0);return}
   const M_=METHODS[k];const L=learned(k),std=stdAmounts(k,cups);q0(k,L);if(!M_.sizes&&(own||L.ratio!==1))setOwn(k,cups,c,c*std.w/std.c*L.ratio)}
 function dialBag(k){const q=mset(k);if(isPre()&&q.bean)q.pack=bagPack(q.bean);refit(k)}
@@ -224,15 +229,15 @@ function paintAmts(){const el=$("amtC");if(!el||!sm)return;const {c,w}=amounts(s
   const n=planNotes(sm);$("planNotes").hidden=!n.length;$("planNotes").innerHTML=n.map(x=>`<li>${escH(x)}</li>`).join("");
   paintCmp(sm);set("cupN",String(cups));set("cupU",unitOf(sm));const b=$("recipe").querySelectorAll("[data-cups]");b[0].disabled=cups<=1;b[1].disabled=cups>=maxCups(sm)}
 // while typing: keep up straight away, so nothing jumps under the finger when Start is tapped next
-document.getElementById("recipe").addEventListener("input",e=>{const isC=e.target.id==="amtC";if(!isC&&e.target.id!=="amtW")return;const v=+e.target.value,{c}=amounts(sm);
-  if(okNum(v,isC?.5:5,isC?500:5000)){if(isC)setCoffee(sm,v);else setOwn(sm,cups,c,v);paintAmts()}});
+document.getElementById("recipe").addEventListener("input",e=>{const isC=e.target.id==="amtC";if(!isC&&e.target.id!=="amtW")return;const v=+e.target.value;
+  if(okNum(v,isC?.5:5,isC?500:5000)){if(isC)setCoffee(sm,v);else setWater(sm,v);paintAmts()}});
 document.getElementById("recipe").addEventListener("change",e=>{if(e.target.id!=="amtC"&&e.target.id!=="amtW")return;const v=+e.target.value,isC=e.target.id==="amtC";
   if(!okNum(v,isC?.5:5,isC?500:5000))toast("Check that number");e.target.blur();saveSetup();paintAmts()});
 document.getElementById("recipe").addEventListener("click",e=>{const b=e.target.closest("[data-amt],[data-pack],[data-wt],[data-dlog],[data-best],[data-msr],#amtResetBtn,#logBrew");if(!b)return;const d=b.dataset;
   if(d.amt){const {c,w}=amounts(sm),up=+d.dir;
     if(d.amt==="t"){if(okNum(tempOf(sm)+up,75,100))offs(sm).temp+=up}
     else if(d.amt==="c")setCoffee(sm,setup.noScale?spoonG(Math.max(.5,spoonN(c)+up*.5)):Math.max(.5,round(c+up*.5,.5)));
-    else setOwn(sm,cups,c,Math.max(5,w+up*(w<=80?1:5)));
+    else setWater(sm,Math.max(5,w+up*(w<=80?1:5)));
     saveSetup();paintAmts();return}
   if(d.msr){setMeasure(d.msr);return}
   if(d.wt){mset(sm).wt=d.wt;saveSetup();renderRecipe();return}
