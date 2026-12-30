@@ -6,7 +6,8 @@
 const GRIND_UM={cezve:130,espresso:280,moka:480,phin:480,aeropress:500,iced:500,v60:550,buna:550,drip:650,olla:850,kok:900,french:995,cold:1000};
 // published settings, as [microns, setting]: Baratza's own starting points, makers' ranges, and the middle of the
 // ranges on honestcoffeeguide.com (checked December 2026)
-const GRIND_AT={encore:[[550,15],[995,28]],virtuosoplus:[[550,15],[995,28]],encoreesp:[[280,8],[550,20],[995,32]],encoreesppro:[[280,8],[550,20],[995,32]],
+// Rommelsbacher EKM 500: filter 15, French press 35 (manual, via Coffeeness). Tchibo grinder: filter 6–16, French press 16–26 (Coffeeness).
+const GRIND_AT={rommelsekm500:[[650,15],[995,35]],tchibogrinder:[[650,11],[995,21]],encore:[[550,15],[995,28]],virtuosoplus:[[550,15],[995,28]],encoreesp:[[280,8],[550,20],[995,32]],encoreesppro:[[280,8],[550,20],[995,32]],
   sette30:[[280,9],[550,17]],sette270:[[280,"9E"],[550,"16E"]],sette270wi:[[280,"9E"],[550,"16E"]],varioplus:[[280,"2Q"],[550,"5M"]],forteap:[[280,"2Q"],[550,"5M"]],
   variowplus:[[550,"4M"],[995,"9M"]],fortebg:[[550,"4M"],[995,"9M"]],niche:[[280,18],[550,44]],bsgp:[[280,10],[550,34],[995,60]],sagedcpro:[[280,10],[550,34],[995,60]],
   comandante:[[280,9],[550,21],[995,30]],k6:[[280,42],[550,100],[995,140]],kultra:[[280,41],[550,84]],x1zzp6:[[550,35],[995,70]],
@@ -20,6 +21,9 @@ const ESP_RANGE=/spresso is about ([\d.]+[A-Z]?)(?: \([^)]*\))?–([\d.]+[A-Z]?)
 function grindPoints(g){
   const at=v=>parseGrind(String(v),g),ok=xs=>xs&&xs.every(p=>p[1]!=null)&&xs[0][1]!==xs[1][1]?xs:null;
   const known=hasKey(GRIND_AT,g.id)&&ok(GRIND_AT[g.id].map(([um,v])=>[um,at(v)]));if(known)return {pts:known,rough:false};
+  // blade grinders: the setting is seconds of grinding. Published times: about 5–10 s gives a coarse French press grind
+  // (Tasting Table, 2025); 14–21 s a drip grind (KitchenAid's BCG111 chart, by amount); 10–20 s (Hamilton Beach manual).
+  if(g.fam==="blade"){const pts=[[650,at(15)],[995,at(8)]];return pts.every(p=>p[1]!=null)?{pts,rough:true}:null}
   if(g.id==="hand"||plainCustom(g)||/Made for filter/.test(g.how||""))return null;
   const m=ESP_RANGE.exec(g.how||""),r=m&&ok([[180,Math.min(at(m[1])??NaN,at(m[2])??NaN)],[380,Math.max(at(m[1])??NaN,at(m[2])??NaN)]]);
   if(r&&r.every(p=>p[1]>=0))return {pts:r,rough:r[1][1]-r[0][1]<4};
@@ -27,15 +31,15 @@ function grindPoints(g){
 function stepAt(pts,um){let i=0;while(i<pts.length-2&&um>pts[i+1][0])i++;const [a,b]=[pts[i],pts[i+1]];return a[1]+(um-a[0])*(b[1]-a[1])/(b[0]-a[0])}
 const goodCup=s=>!s.example&&!(+s.taste)&&!(+s.strength)&&s.grind!=="pre-ground";
 // {v: the setting, from: known | rough | yours | over | under}, or {v:"",from:"none"|"ask"} when there is no number to give
-function startGrind(k,g=G()){const max=maxIdx(g),um=GRIND_UM[k]+(k==="espresso"?0:({2:-30,"-1":15,"-3":30}[roastTemp(bagRoast(mset(k).bean))]||0));
+function startGrind(k,g=G()){const max=maxIdx(g),um=GRIND_UM[k]+pourUm(k)+(k==="espresso"?0:({2:-30,"-1":15,"-3":30}[roastTemp(bagRoast(mset(k).bean))]||0));
   if(g.none)return {v:"",from:"ask"};
   const mine=[...shots].reverse().filter(s=>goodCup(s)&&(s.grinder||setup.grinder)===g.id&&parseGrind(s.grind,g)!=null),kOf=s=>s.simple?methodOf(s):espShot(s)?"espresso":null;
-  const same=mine.find(s=>kOf(s)===k);if(same)return {v:fmtGrind(parseGrind(same.grind,g),g),from:"yours"};
+  const same=mine.find(s=>kOf(s)===k&&sameBrewer(k,s));if(same)return {v:fmtGrind(parseGrind(same.grind,g),g),from:"yours"};
   const P=grindPoints(g);if(!P)return {v:"",from:plainCustom(g)||g.id==="hand"?"ask":"none"};
   if(k==="espresso"&&/doesn't grind fine enough/.test(g.how||""))return {v:fmtGrind(0,g),from:"under"};
   let i=k==="espresso"&&parseGrind(g.start,g)!=null?parseGrind(g.start,g):stepAt(P.pts,um),from=P.rough&&k!=="espresso"?"rough":"known";
   // a cup you liked with another brewer shows how far your grinder is off the usual numbers
-  const other=mine.find(s=>GRIND_UM[kOf(s)]);if(other){i+=between(parseGrind(other.grind,g)-stepAt(P.pts,GRIND_UM[kOf(other)]),-max*.2,max*.2);from="yours"}
+  const other=mine.find(s=>GRIND_UM[kOf(s)]);if(other){i+=between(parseGrind(other.grind,g)-stepAt(P.pts,GRIND_UM[kOf(other)]+pourUm(kOf(other),other)),-max*.2,max*.2);from="yours"}
   if(i>max*1.08+.5)return {v:fmtGrind(max,g),from:"over"};if(i<(k==="cezve"?max*.06:-.5-max*.02))return {v:fmtGrind(0,g),from:"under"};
   return {v:fmtGrind(Math.round(i),g),from}}
 // your own setting counts only for the grinder it was made with

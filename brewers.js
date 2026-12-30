@@ -7,6 +7,7 @@ const X=(en,pt,nl)=>{DIAL_TR.pt[en]=pt;DIAL_TR.nl[en]=nl;return en}; // app.js p
 // ---------- Your usual brewer ----------
 // setup.usual = a key of METHODS. setup.drink stays the usual espresso drink, so older copies of the app keep working.
 const usualOf=()=>hasKey(METHODS,setup.usual)?setup.usual:null;
+X("Pour-over (V60)","Filtro (V60)","Filterkoffie (V60)");
 const hasMachine=()=>!M().noEsp;
 const kOfShot=s=>methodOf(s)||(isBrew(STYLES[s.style])?null:"espresso");
 // Café Lab is an espresso app first: espresso is the starting choice, unless you picked another brewer in setup or have no machine
