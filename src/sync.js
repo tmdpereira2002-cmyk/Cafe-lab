@@ -52,6 +52,15 @@ window.cafeSync = {
     return toUser(c.user);
   },
   async signIn(email, password) { await need(); return toUser((await signInWithEmailAndPassword(auth, email, password)).user); },
+  // proof of who is signed in, for the coffee finder; asks again after the email was confirmed on another device
+  async token() {
+    await need();
+    const u = auth.currentUser;
+    if (!u || u.isAnonymous) return null;
+    if (!u.emailVerified) { try { await u.reload(); } catch { /* offline: use what we have */ } return u.getIdToken(auth.currentUser.emailVerified); }
+    return u.getIdToken();
+  },
+  async sendConfirmation() { await need(); if (auth.currentUser) await sendEmailVerification(auth.currentUser); },
   async resetPassword(email) { await need(); await sendPasswordResetEmail(auth, email); },
   async signOut() { if (auth) await signOut(auth); },
   // "Erase this device": sign out, stop Firestore and delete its offline copy (this app's only).

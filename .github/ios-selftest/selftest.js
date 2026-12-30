@@ -79,7 +79,7 @@
 
   // backup: opens the share sheet and leaves it open for the screenshot
   try {
-    show("hist"); await wait(300);
+    show("you"); await wait(300);
     const handled = window.cafeNative && window.cafeNative.saveFile("cafe-lab-selftest.json", JSON.stringify({ app: "bica-lab", v: 1, shots: [] }));
     (handled ? log : fail)("share sheet requested", !!handled);
   } catch (e) { fail("share", e.message); }

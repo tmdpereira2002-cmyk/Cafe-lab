@@ -19,26 +19,26 @@ const say=m=>{try{toast(m)}catch{}};
 const ARTICLE=["phone","Keep your log safe","Where your shots are saved, and how to keep a copy.",[
   "Café Lab works without internet. Your shots, bags and settings are saved on this device.",
   "If you delete the app, the data on this device goes with it.",
-  "To keep a copy, tap Download backup on the History tab, then choose Save to Files.",
+  "To keep a copy, tap Download backup under You, then choose Save to Files.",
   "A free account also keeps your log in sync between your devices. Only you can see it."]];
 try{
   Object.assign(PT,{
-    "Done. You can restore it from this file in History.":"Feito. Podes restaurar a partir deste ficheiro no Histórico.",
+    "Done. You can restore it from this file under You.":"Feito. Podes restaurar a partir deste ficheiro em Tu.",
     "Couldn't open the share sheet. Use Copy backup instead.":"Não foi possível abrir a partilha. Usa antes Copiar cópia de segurança.",
     "Keep your log safe":"Guarda o teu registo em segurança",
     "Where your shots are saved, and how to keep a copy.":"Onde ficam as tuas extrações e como guardar uma cópia.",
     "Café Lab works without internet. Your shots, bags and settings are saved on this device.":"O Café Lab funciona sem internet. As tuas extrações, sacos e definições ficam guardados neste aparelho.",
     "If you delete the app, the data on this device goes with it.":"Se apagares a app, os dados deste aparelho vão com ela.",
-    "To keep a copy, tap Download backup on the History tab, then choose Save to Files.":"Para guardar uma cópia, toca em Descarregar cópia no separador Histórico e escolhe Guardar em Ficheiros.",
+    "To keep a copy, tap Download backup under You, then choose Save to Files.":"Para guardar uma cópia, toca em Descarregar cópia em Tu e escolhe Guardar em Ficheiros.",
     "A free account also keeps your log in sync between your devices. Only you can see it.":"Uma conta gratuita também mantém o teu registo sincronizado entre os teus aparelhos. Só tu o vês."});
   Object.assign(NL,{
-    "Done. You can restore it from this file in History.":"Klaar. Je kunt het vanuit dit bestand terugzetten bij Geschiedenis.",
+    "Done. You can restore it from this file under You.":"Klaar. Je kunt het vanuit dit bestand terugzetten onder Jij.",
     "Couldn't open the share sheet. Use Copy backup instead.":"Het deelmenu kon niet openen. Gebruik in plaats daarvan Back-up kopiëren.",
     "Keep your log safe":"Bewaar je logboek veilig",
     "Where your shots are saved, and how to keep a copy.":"Waar je shots worden bewaard en hoe je een kopie maakt.",
     "Café Lab works without internet. Your shots, bags and settings are saved on this device.":"Café Lab werkt zonder internet. Je shots, zakken en instellingen worden op dit apparaat bewaard.",
     "If you delete the app, the data on this device goes with it.":"Als je de app verwijdert, verdwijnen de gegevens op dit apparaat ook.",
-    "To keep a copy, tap Download backup on the History tab, then choose Save to Files.":"Tik voor een kopie op Back-up downloaden in het tabblad Geschiedenis en kies Bewaar in Bestanden.",
+    "To keep a copy, tap Download backup under You, then choose Save to Files.":"Tik voor een kopie op Back-up downloaden onder Jij en kies Bewaar in Bestanden.",
     "A free account also keeps your log in sync between your devices. Only you can see it.":"Een gratis account houdt je logboek ook gelijk tussen je apparaten. Alleen jij kunt het zien."});
 }catch{}
 
@@ -82,7 +82,7 @@ async function shareFile(name,text){
   try{
     const {uri}=await call("Filesystem","writeFile",{path:name,data:text,directory:"CACHE",encoding:"utf8"});written=true;
     await call("Share","share",{title:name,files:[uri]});
-    say("Done. You can restore it from this file in History.");
+    say("Done. You can restore it from this file under You.");
   }catch(e){
     if(!/cancel/i.test(String(e&&e.message||e)))say("Couldn't open the share sheet. Use Copy backup instead.");
   }finally{
