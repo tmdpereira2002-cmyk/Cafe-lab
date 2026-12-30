@@ -7,7 +7,8 @@ export async function run(d, { base, apps = process.env.APP === "business" ? ["/
   const E = (f, ...a) => d.eval(`return (${f})(${a.map(x => JSON.stringify(x)).join(",")})`);
   const tap = async i => { // finger on field i; the browser's own bars move, so learn from each tap where the page starts
     for (let n = 0; n < 4; n++) {
-      const p = await E(i => KB.place(i), i); if (!p) return false; await sleep(150); await E(() => { KB.watch(); return 1; });
+      let p = await E(i => KB.place(i), i); for (let m = 0; m < 6; m++) { if (!p) return false; await sleep(250); const q = await E(i => KB.place(i), i); const still = q && Math.abs(q.y - p.y) < 1 && q.vt === p.vt; p = q; if (still) break; } // wait until the keyboard of the last field is gone
+      if (!p) return false; await E(() => { KB.watch(); return 1; });
       const x = p.x * d.px, y = Math.max(d.top || 0, (p.y - p.vt) * d.px + (off ?? d.guess)); // never on the browser's own buttons
       await d.tapAt(x, y); await sleep(350);
       const t = await E(() => window.__tap); if (t) off = y - t.y * d.px; else off = (off ?? d.guess) + (n % 2 ? -40 : 25) * d.px / 2;
@@ -15,10 +16,12 @@ export async function run(d, { base, apps = process.env.APP === "business" ? ["/
       if (t && +t.i === i) return true; await E(() => { document.activeElement && document.activeElement.blur(); return 1; }); await sleep(300); }
     return false; };
   const about = () => E(() => { const v = visualViewport; return { js: !!document.getElementById("kbCss"), touch: navigator.maxTouchPoints, coarse: matchMedia("(any-pointer:coarse)").matches, inner: innerHeight, client: document.documentElement.clientHeight, w: document.documentElement.clientWidth, vv: v.height, vt: v.offsetTop, scale: v.scale, y: scrollY, cls: document.documentElement.className, ev: window.__ev, ua: navigator.userAgent }; });
-  const check = async (what, i) => { let s; for (let n = 0; n < 8; n++) { await sleep(250); s = await E(i => ({ ...KB.see(i), ok: KB.ok(KB.see(i)) }), i); if (s.ok && s.kbOpen && n) break; }
+  const check = async (what, i) => { let s, top, low, real; for (let n = 0; n < 8; n++) { await sleep(250); s = await E(i => ({ ...KB.see(i), ok: KB.ok(KB.see(i)) }), i); 
+      top = await d.keyboardTop(); low = s.gone ? 0 : s.bottom * d.px + off; real = top == null || s.gone || low <= top + 3 * d.px;
+      if (s.ok && s.kbOpen && real && n) break; }
     if (s.gone) { gone.push(what); console.log("GONE", what); }
     // the keyboard itself, as the phone reports it: the field's lower edge must be above its top
-    const top = await d.keyboardTop(), low = s.gone ? 0 : s.bottom * d.px + off, real = top == null || s.gone || low <= top + 3 * d.px; if (top != null) keyboards++;
+    if (top != null) keyboards++;
     seen.push({ what, ...s, keyboardTop: top, fieldBottom: Math.round(low) });
     if (!s.gone && !(s.ok && real)) { bad.push({ what, ...s, keyboardTop: top, fieldBottom: Math.round(low) }); console.log("HIDDEN", JSON.stringify(bad.at(-1)), JSON.stringify(await about())); if (shots++ < 12) await d.shot("hidden-" + what.replace(/\W+/g, "-").slice(0, 60)); }
     if (seen.length < 3 || !s.kbOpen && seen.length < 12) console.log("ABOUT", what, JSON.stringify(await about())); return top; };
@@ -27,7 +30,7 @@ export async function run(d, { base, apps = process.env.APP === "business" ? ["/
     const screens = await E(() => KB.screens), rest = screens.filter(s => !/^(recipe|after the brew) (?!v60|moka)/.test(s));
     for (const s of rest) { let fields; try { fields = await d.evalAsync(`KB.go(${JSON.stringify(s)})`); } catch (e) { console.log("could not open", label, s, String(e.message).slice(0, 200)); bad.push({ what: `${label}: ${s}`, error: "not opened" }); continue; }
       const step = Math.max(1, Math.ceil(fields.length / LIMIT)), pick = [...new Set([...Array(fields.length).keys()].filter(i => i % step === 0).concat(fields.length ? [fields.length - 1] : []))];
-      for (const i of pick) try { const what = `${label}: ${s}: ${fields[i]}`; if (!(await tap(i))) { const gone = await E(i => !document.querySelector(`[data-kbt="${i}"]`), i); if (!gone) { bad.push({ what, error: "could not tap it" }); console.log("NOT TAPPED", what); await d.shot("untapped-" + what.replace(/\W+/g, "-").slice(0, 60)); } continue; }
+      for (const i of pick) try { const what = `${label}: ${s}: ${fields[i]}`; if (!(await tap(i))) { const away = await E(i => !KB.place(i), i); if (away) { gone.push(what); console.log("GONE", what); } else { bad.push({ what, error: "could not tap it" }); console.log("NOT TAPPED", what); await d.shot("untapped-" + what.replace(/\W+/g, "-").slice(0, 60)); } continue; }
         await check(what, i); if (i === pick[0] && /beans|list|sign in|prices|moka|account|dial$|log/.test(s)) { await sleep(1200); await d.shot(`${label}-${s.replace(/\W+/g, "-")}`); }
         await E(() => { document.activeElement && document.activeElement.blur(); return 1; }); await sleep(450); } catch (e) { console.log("Error", label, s, String(e.message).slice(0, 300)); bad.push({ what: label + ": " + s, error: "stopped" }); await d.open(base + app); await sleep(2500); break; } }
     if (label === "home") { // typing for real, and turning the device while the keyboard is open

@@ -43,10 +43,11 @@ window.KB = (() => {
       top.querySelectorAll("input,textarea,[contenteditable]").forEach(e => { if (!/^(button|checkbox|radio|range|file|color|date|hidden|submit)$/.test(e.type) && !e.readOnly && !e.disabled && visible(e)) e.dataset.kbt = n++; });
       return [...document.querySelectorAll("[data-kbt]")].map(e => e.id || Object.entries(e.dataset).filter(([k]) => k !== "kbt").map(([k, v]) => k + "=" + String(v).slice(0, 14)).join() || e.name || e.type); },
     // before the tap: the field as low on the screen as it goes, the worst place for a keyboard
-    place(i) { const e = document.querySelector(`[data-kbt="${i}"]`); if (!e) return null; e.scrollIntoView({ block: "end", behavior: "instant" });
+    place(i) { const e = document.querySelector(`[data-kbt="${i}"]`); if (!e) return null; for (let n = e.parentElement; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true; // an earlier tap may have folded it
+      e.scrollIntoView({ block: "end", behavior: "instant" });
       const nav = document.querySelector("body>nav"), r0 = e.getBoundingClientRect(), v = visualViewport, low = nav && !e.closest("dialog") ? nav.getBoundingClientRect().top : v.offsetTop + v.height;
       if (r0.bottom > low - 4 && !e.closest("dialog")) scrollBy({ top: r0.bottom - low + 8, behavior: "instant" });
-      const r = e.getBoundingClientRect(); return { x: r.left + Math.min(r.width / 2, 60), y: r.top + Math.min(r.height / 2, 24), vt: v.offsetTop }; },
+      const r = e.getBoundingClientRect(); if (!r.width) return null; return { x: r.left + Math.min(r.width / 2, 60), y: r.top + Math.min(r.height / 2, 24), vt: v.offsetTop }; },
     watch() { window.__tap = null; addEventListener("pointerdown", e => { window.__tap = { y: e.clientY - visualViewport.offsetTop, i: e.target.dataset ? e.target.dataset.kbt : null }; }, { once: true, capture: true }); },
     // where is the field now?
     see(i) { const e = document.querySelector(`[data-kbt="${i}"]`), v = visualViewport; if (!e) return { gone: true }; const r = e.getBoundingClientRect(), x = Math.max(1, Math.min(innerWidth - 2, r.left + Math.min(r.width / 2, 60))), hit = document.elementFromPoint(x, r.top + Math.min(r.height / 2, 20));

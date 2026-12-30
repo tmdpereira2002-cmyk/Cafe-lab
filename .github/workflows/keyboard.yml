@@ -47,14 +47,10 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "keyboard-${{ matrix.profile }}-${{ matrix.app }}", path: out, retention-days: 14 }
-  ios:
-    name: ${{ matrix.name }}
-    runs-on: xcode-27
-    timeout-minutes: 75
-    strategy:
-      fail-fast: false
-      matrix:
-        name: [iPhone, iPad]
+  apple:
+    name: iPhone and iPad
+    runs-on: macos-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -64,11 +60,13 @@ jobs:
         with: { node-version: 24 }
       - name: Appium
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | sort -V | tail -n 1)"
           npm i -g appium@4.2.0
           appium driver install --source=npm appium-xcuitest-driver@13.17.4
-      - name: Tap every field
-        run: bash tests/device/ios.sh ${{ matrix.name }}
+      - name: iPhone
+        run: bash tests/device/ios.sh iPhone
+      - name: iPad
+        if: always()
+        run: bash tests/device/ios.sh iPad
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "keyboard-${{ matrix.name }}", path: out, retention-days: 14 }
+        with: { name: keyboard-apple, path: out, retention-days: 14 }
