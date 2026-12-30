@@ -60,4 +60,14 @@ for (const lang of ["pt", "nl"]) { // every new text has a translation, also the
   await p.evaluate(() => { show("learn"); document.querySelector('#fixIt [data-fix="weak"]').click(); }); await p.waitForTimeout(100);
   assert.doesNotMatch(await p.innerText("#sheet"), /\b(your|the|with)\b/i); await done();
 }
+for (const lang of ["en", "pt", "nl"]) { // the capsule guide opens from Brew and Learn, every capsule gives sensible numbers, all texts are translated
+  const { page: p, done } = await open({ lang });
+  await p.evaluate(() => show("brew")); if (lang !== "en") assert.doesNotMatch(await p.innerText("#capLink"), /better|know when/i); await p.click("#capLink");
+  const n = await p.locator("[data-cap]").count(); assert.equal(n, 7);
+  for (let i = 0; i < n; i++) { await p.click(`[data-cap="${i}"]`); assert.equal(await p.locator('[data-cap][aria-pressed="true"]').count(), 1);
+    if (i < n - 1) { const [g, full, stop] = (await p.locator(".capOut dd").allTextContents()).map(t => parseFloat(t.replace(",", "."))); assert.ok(g >= 5 && g <= 13 && stop < full && stop / full >= .7 && stop / full <= .8, `${g} ${full} ${stop}`); }
+    if (lang !== "en") { await p.waitForTimeout(60); assert.doesNotMatch(await p.innerText("#sheet"), /\b(the|your|with|coffee|stop at)\b/i); } }
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && $("sheet").scrollWidth <= $("sheet").clientWidth), "no sideways scrolling");
+  await p.click("#closeSheet"); await p.evaluate(() => show("learn")); await p.fill("#learnSearch", "nespresso"); assert.ok(await p.locator("#learnCards .lrow").count() >= 1, "found in Learn"); await done();
+}
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("brewers: all good");
