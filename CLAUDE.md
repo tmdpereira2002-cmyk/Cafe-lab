@@ -14,6 +14,7 @@ Café Lab is a public, offline-first PWA, and it is heading for the App Store. T
 - Never commit secrets, personal data, real users' data or `.env` files. The Firebase web config in `config.js` is public by design.
 
 ## Tests (Node 24+, Java for the emulators, `npm i -g firebase-tools`)
+- **GitHub runs the tests by itself** (`.github/workflows/tests.yml`): on a pull request in groups side by side, about 3 minutes, one result called `test`; the two-device test in the Safari engine runs only after the merge to `main`. A branch without a pull request isn't tested. Locally, run only the tests your change touches. After a merge, check the `tests` run on `main` and fix what fails there first. A new test script must be added to a group in that file.
 - `npm run test:rules`: Firestore rules tests in the emulator.
 - `npm run test:update`: updating from an older version must open without the rescue screen (`start.js`, keep it first on the page).
 - `npm run e2e`: two simulated devices against the Auth + Firestore emulators: accounts, sync, hostile data, deletion, CSP.
