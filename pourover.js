@@ -10,7 +10,7 @@ const POUR={label:X("Your pour-over brewer","O teu suporte de filtro","Je filter
  {id:"other",brand:X("Other brewers","Outros métodos","Andere zetmethodes"),name:X("Another dripper","Outro suporte","Een andere filterhouder"),max:3,um:0,temp:93,box:[135,225],base:180,tips:[]}]};
 const pourModel=id=>POUR.models.find(x=>x.id===id)||POUR.models[0],pourNow=()=>pourModel(mset("v60").model);
 // cups made with another pour-over brewer follow another recipe, so they are not compared. Older cups were all made as "v60".
-const pourId=s=>pourModel(s.model).id,sameBrewer=(k,s)=>k!=="v60"||pourId(s)===pourNow().id;
+const pourId=s=>pourModel(s.model).id,sameBrewer=(k,s)=>wayOf(k,s)===wayOf(k,mset(k)); // wayOf: more-brewers.js
 const baseTemp=k=>k==="v60"?pourNow().temp:METHODS[k].temp;
 const pourUm=(k,s)=>k==="v60"?(s?pourModel(s.model):pourNow()).um:0;
 X("Stir gently","Mexer com cuidado","Voorzichtig roeren");

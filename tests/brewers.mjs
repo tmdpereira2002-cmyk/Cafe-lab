@@ -63,11 +63,51 @@ for (const lang of ["pt", "nl"]) { // every new text has a translation, also the
 for (const lang of ["en", "pt", "nl"]) { // the capsule guide opens from Brew and Learn, every capsule gives sensible numbers, all texts are translated
   const { page: p, done } = await open({ lang });
   await p.evaluate(() => show("brew")); if (lang !== "en") assert.doesNotMatch(await p.innerText("#capLink"), /better|know when/i); await p.click("#capLink");
-  const n = await p.locator("[data-cap]").count(); assert.equal(n, 7);
+  const n = await p.locator("[data-cap]").count(); assert.equal(n, 8);
   for (let i = 0; i < n; i++) { await p.click(`[data-cap="${i}"]`); assert.equal(await p.locator('[data-cap][aria-pressed="true"]').count(), 1);
-    if (i < n - 1) { const [g, full, stop] = (await p.locator(".capOut dd").allTextContents()).map(t => parseFloat(t.replace(",", "."))); assert.ok(g >= 5 && g <= 13 && stop < full && stop / full >= .7 && stop / full <= .8, `${g} ${full} ${stop}`); }
+    if (i < n - 2) { const [g, full, stop] = (await p.locator(".capOut dd").allTextContents()).map(t => parseFloat(t.replace(",", "."))); assert.ok(g >= 5 && g <= 13 && stop < full && stop / full >= .7 && stop / full <= .8, `${g} ${full} ${stop}`); }
     if (lang !== "en") { await p.waitForTimeout(60); assert.doesNotMatch(await p.innerText("#sheet"), /\b(the|your|with|coffee|stop at)\b/i); } }
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && $("sheet").scrollWidth <= $("sheet").clientWidth), "no sideways scrolling");
   await p.click("#closeSheet"); await p.evaluate(() => show("learn")); await p.fill("#learnSearch", "nespresso"); assert.ok(await p.locator("#learnCards .lrow").count() >= 1, "found in Learn"); await done();
+}
+{ // the Brew page: espresso, moka and filter first, the usual brewer right after espresso, the rarer ones one tap away in two groups
+  const { page: p, done } = await open({ setup: { usual: "nel" } });
+  const names = () => p.locator("#methods [data-m]").evaluateAll(b => b.map(x => x.dataset.m));
+  assert.equal(await p.evaluate(() => Object.keys(METHODS).join()), await p.evaluate(() => METHOD_ORDER.join()), "one order for every list");
+  await p.evaluate(() => { setup.usual = "espresso"; show("brew"); renderMethods(); }); assert.deepEqual(await names(), ["espresso", "moka", "drip", "v60", "french", "cold", "aeropress"]);
+  await p.evaluate(() => { setup.usual = "nel"; renderMethods(); }); assert.deepEqual((await names()).slice(0, 3), ["espresso", "nel", "moka"], "a rare brewer that is your usual one stays on top");
+  await p.click("#moreWorld"); const all = await names(); assert.equal(new Set(all).size, all.length); assert.equal(all.length, await p.evaluate(() => Object.keys(METHODS).length), "every brewer is there");
+  assert.deepEqual(await p.locator("#methods h3").allTextContents(), ["More brewers", "Around the world"]); assert.ok(await p.evaluate(() => [...document.querySelectorAll("#methods [data-m] svg")].every(s => s.children.length) && document.querySelectorAll("#methods [data-m] svg").length === Object.keys(METHODS).length), "every brewer has a picture"); await done();
+}
+await Promise.all(["en", "pt", "nl"].map(async lang => { // every recipe, at its smallest and largest size: safe numbers, whole texts, all translated
+  const { page: p, done } = await open({ lang });
+  const bad = await p.evaluate(async lang => { const out = [], wait = () => new Promise(r => setTimeout(r, 25));
+    for (const k of Object.keys(METHODS).filter(k => k !== "espresso")) for (const model of k === "switch" ? ["half", "full"] : [null]) { if (model) { setup.simple.switch = { ...mset("switch"), model }; } 
+      for (const cups of [1, METHODS[k].max || 1]) { setup.simple[k] = { ...mset(k), cups }; pickMethod(k); document.querySelectorAll("#recipe details").forEach(d => { d.open = true; }); await wait(); const t = document.getElementById("recipe").innerText;
+        if (t.length < 200) out.push(`${k}: empty`); if (/undefined|NaN|\[object|\{\}/.test(t)) out.push(`${k} ${cups}: ${t.match(/.{0,30}(undefined|NaN|\[object|\{\}).{0,20}/)[0]}`);
+        if (lang !== "en") for (const l of t.split("\n")) if (/\b(the|your|with|about|water and|hours|then|until|pour)\b/i.test(l)) out.push(`${k}: ${l.slice(0, 90)}`); } }
+    // every step in grams and in spoons, and the advice after every kind of cup
+    const lines = new Set(), box = document.createElement("div"); document.getElementById("recipe").after(box);
+    for (const k of Object.keys(METHODS).filter(k => k !== "espresso")) { pickMethod(k);
+      for (const model of k === "switch" ? ["half", "full"] : [null]) { if (model) setup.simple.switch = { ...mset("switch"), model };
+        for (const u of ["scale", "tbsp", "tsp"]) { setMeasure(u); for (const s of brewSteps(k)) { if (!s[0] || !s[1]) out.push(`${k}: empty step`); lines.add(s[0]); lines.add(s[1]); } } setMeasure("scale"); }
+      const { c, w } = amounts(k); for (const taste of [-1, -.5, 0, .5, 1]) for (const strength of [-1, 0, 1]) for (const grind of ["15", "pre-ground"]) {
+        const x = dialNext(k, { id: 1, simple: true, style: METHODS[k].style, grinder: "encore", dose: c, yield: w, time: 180, temp: tempOf(k), taste, strength, grind, gsize: "medium", cups: 1 }); for (const t of [...x.heads, x.why, ...x.tips]) if (t) lines.add(t); } }
+    box.innerHTML = [...lines].map(t => `<p>${escH(t)}</p>`).join(""); await new Promise(r => setTimeout(r, 300));
+    for (const [i, e] of [...box.children].entries()) { const t = e.textContent; if (/undefined|NaN|\{\}/.test(t)) out.push(t); if (lang !== "en" && ((t === [...lines][i] && t !== "Bloom") || /\b(the|your|with|about|then|until|pour|use|it)\b/i.test(t))) out.push(`${[...lines][i]} | ${t}`); } box.remove();
+    return [...new Set(out)]; }, lang);
+  assert.deepEqual(bad, [], lang); await done();
+}));
+{ // rate a cup of every newer brewer by hand: it is saved, it can be opened again, and the next cup changes
+  const { page: p, done } = await open({ shots: [] });
+  for (const k of ["chemex", "percolator", "switch", "kalita", "siphon", "cowboy", "napoletana", "nel", "kyoto"]) {
+    await p.evaluate(k => { pickMethod(k); document.getElementById("logBrew").click(); }, k);
+    if (k === "kyoto") assert.equal(await p.inputValue('[data-rf="hrs"]'), "5");
+    await p.click('#rate [data-q="taste"] [data-v="1"]'); await p.click('#rate [data-q="strength"] [data-v="0"]'); await p.click("#saveRate");
+    assert.ok((await p.textContent("#tip")).length > 60, `${k}: a tip after rating`);
+    const s = await p.evaluate(() => shots.at(-1)); assert.equal(s.style, await p.evaluate(k => METHODS[k].style, k)); if (k === "kyoto") assert.equal(s.time, 18000);
+  }
+  const n = await p.evaluate(() => { saveSetup(); return shots.length; }); assert.equal(n, 9); await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); assert.equal(await p.evaluate(() => shots.length), n, "kept after a reload");
+  await p.evaluate(() => show("journal")); const j = await p.innerText("#journal"); for (const w of ["Chemex", "Percolator", "Siphon", "Cowboy"]) assert.ok(j.includes(w), `${w} is in the journal`); assert.doesNotMatch(j, /undefined|NaN/); await done();
 }
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("brewers: all good");

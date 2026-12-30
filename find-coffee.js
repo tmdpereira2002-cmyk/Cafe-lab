@@ -331,7 +331,7 @@ function keep(b,past){let id=b.id;
 // open a brewer with this bag chosen; the dial-in does the rest
 function brewWith(k,id){const b=beans.find(x=>x.id===id);if(!b||!hasKey(METHODS,k))return;back=null;box.value="";items=[];draw("");
   pickMethod(k);if(run&&run.m===k)return;setup.ground=b.ground?"pre":"whole";mset(k).bean=id;dialBag(k);saveSetup();renderRecipe()}
-const brewers=id=>`<b>How do you brew it?</b><div class="packs">${Object.entries(METHODS).filter(([k,m])=>!m.world||k==="iced").map(([k,m])=>`<button type="button" class="kchip" data-brew="${k}" data-bag="${escH(id)}">${m.name}</button>`).join("")}</div>`;
+const brewers=id=>`<b>How do you brew it?</b><div class="packs">${Object.entries(METHODS).filter(([k])=>isCommon(k)||k===mainBrewer()).map(([k,m])=>`<button type="button" class="kchip" data-brew="${k}" data-bag="${escH(id)}">${m.name}</button>`).join("")}</div>`;
 
 out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const el=t.closest("[data-i]"),b=el&&items[+el.dataset.i],a=t.dataset.fc;
   if(t.dataset.brew){brewWith(t.dataset.brew,t.dataset.bag);return}
