@@ -1642,12 +1642,12 @@ function lrow(i,c){return `<button type="button" class="lrow" data-open="learn:$
 function renderLearn(){const all=allLearn(),q=($("learnSearch")?.value||"").trim().toLowerCase(),has=(...x)=>x.join(" ").toLowerCase().includes(q);
   const tile=(attr,art,t,sub)=>`<button type="button" class="card" ${attr}><span class="art">${ART[art]}</span><span class="txt"><h3>${t}</h3><p>${sub}</p></span></button>`;
   const topic=t=>{const g=LGROUPS.find(x=>x[0]===t);return tile(`data-topic="${g[0]}"`,g[2],g[0],`${g[1].length} lessons`)};
-  $("learnTopics").innerHTML=topic("Start here")+tile('data-show="taste"',"wheel","Taste and fix","Sour, bitter, crema")+tile('data-learn="milk"',"milk","Milk","Silky foam, step by step")+["Extraction","Beans","Gear","Water & care"].map(topic).join("")+tile('data-show="know"',"world","Coffee library","History, countries, words");
+  $("learnTopics").innerHTML=topic("Start here")+tile('data-show="taste"',"wheel","Taste and fix","Sour, bitter, crema")+tile('data-learn="milk"',"milk","Milk","Silky foam, step by step")+["Extraction","Beans","Gear","Water & care"].map(topic).join("");
   $("fixIt").innerHTML=[["sour","Too sour",-1],["bitter","Too bitter",1],["weak","Too weak",-.5],["strong","Too strong",.5],["","Something else",null]].map(([l,t,f])=>`<button type="button" class="rbtn" ${!l?'data-show="taste"':f%1?`data-fix="${l}"`:`data-learn="${l}"`}>${f==null?`<svg class="face" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="var(--line)"/><path d="M17 18a5 5 0 1 1 7.400 4.400c-1.700 1-2.400 1.900-2.400 3.600M22 31h.01" fill="none" stroke="var(--ink)" stroke-width="2.600" stroke-linecap="round"/></svg>`:`<svg class="face" viewBox="0 0 44 44">${faceSVG(f)}</svg>`}${t}</button>`).join("");
   $("learnHome").hidden=!!q;$("learnCards").hidden=!q;if(!q){$("learnCards").innerHTML="";return}
   const ls=all.map((c,i)=>i).filter(i=>has(all[i][1],all[i][2],...all[i][3])),ds=DRINKS.map((d,i)=>i).filter(i=>has(DRINKS[i].n,DRINKS[i].sub));
-  $("learnCards").innerHTML=(ls.length?`<section class="lgroup"><h3>Lessons</h3>${ls.map(i=>lrow(i,all[i])).join("")}</section>`:"")+(ds.length?`<section class="lgroup"><h3>Drinks</h3>${ds.map(i=>`<button type="button" class="lrow" data-open="drink:${i}"><span class="lthumb">${cupSVG(DRINKS[i])}</span><span class="ltxt"><b>${DRINKS[i].n}</b><span>${DRINKS[i].sub}</span></span>${CHEV}</button>`).join("")}</section>`:"")||`<p class="hint">No lesson matches "${escH(q)}". Try another word.</p>`}
-function renderTopic(){const all=allLearn(),g=LGROUPS.find(x=>x[0]===learnTopic)||LGROUPS[0];$("topicCards").innerHTML=g[1].map(id=>all.findIndex(l=>l[0]===id)).filter(i=>i>=0).map(i=>lrow(i,all[i])).join("")}
+  $("learnCards").innerHTML=(ls.length?`<section class="lgroup"><h3>Lessons</h3>${ls.map(i=>lrow(i,all[i])).join("")}</section>`:"")+(ds.length?`<section class="lgroup"><h3>Drinks</h3>${ds.map(i=>`<button type="button" class="lrow" data-open="drink:${i}"><span class="lthumb">${cupSVG(DRINKS[i])}</span><span class="ltxt"><b>${DRINKS[i].n}</b><span>${DRINKS[i].sub}</span></span>${CHEV}</button>`).join("")}</section>`:"")||(window.SCHOOL?"":`<p class="hint">No lesson matches "${escH(q)}". Try another word.</p>`);if(window.SCHOOL)SCHOOL.find(q,$("learnCards"),ls.length+ds.length)}
+function renderTopic(){if(window.SCHOOL&&SCHOOL.chapter(learnTopic,$("topicCards")))return;const all=allLearn(),g=LGROUPS.find(x=>x[0]===learnTopic)||LGROUPS[0];$("topicCards").innerHTML=g[1].map(id=>all.findIndex(l=>l[0]===id)).filter(i=>i>=0).map(i=>lrow(i,all[i])).join("")}
 document.addEventListener("input",e=>{if(e.target.id==="learnSearch")renderLearn()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-show]");if(b)show(b.dataset.show)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-topic]");if(b){learnTopic=b.dataset.topic;show("topic")}});
@@ -2331,7 +2331,7 @@ $("langMenu").addEventListener("keydown",e=>{const items=[...$("langMenu").query
 document.querySelector(".langWrap").addEventListener("focusout",e=>{if(!e.relatedTarget||!e.currentTarget.contains(e.relatedTarget))setTimeout(()=>{if(!document.querySelector(".langWrap").contains(document.activeElement))closeLangMenu()},0)});
 document.addEventListener("click",e=>{if(!$("langMenu").hidden&&!e.target.closest(".langWrap"))closeLangMenu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("langMenu").hidden){closeLangMenu();$("langBtn").focus()}});
-function applyLang(){const L=LANGS[setup.lang];document.documentElement.lang=L?L.html:"en";untranslate();if(L)trTree(document.body);updateLangBtn();knowRender()}
+function applyLang(){const L=LANGS[setup.lang];document.documentElement.lang=L?L.html:"en";untranslate();if(L)trTree(document.body);updateLangBtn();knowRender();window.SCHOOL&&SCHOOL.refresh()}
 const libLang=()=>LANGS[setup.lang]?setup.lang:"en";
 function libOpen(h){openSheet("beans",h);$("sheetArt").hidden=true;$("sheet").classList.add("noArt");$("sheet").scrollTop=0;$("sheetBody").scrollTop=0}
 // the library's "brew it" button: jump to the step-by-step guide for that brewer
@@ -2685,7 +2685,7 @@ const PAGES={brew:["","brew"],recipe:["","brew"],log:["Espresso","brew"],dial:["
 const isTab=k=>PAGES[k][1]===k,isShots=k=>k==="log"||k==="dial",scrolls={};
 var page=null;
 const greeting=()=>{const h=new Date().getHours();return h>=5&&h<12?"Good morning":h>=12&&h<18?"Good afternoon":"Good evening"};
-const pageTitle=k=>k==="brew"?greeting():k==="recipe"&&sm?METHODS[sm].name:k==="topic"?learnTopic:PAGES[k][0];
+const pageTitle=k=>k==="brew"?greeting():k==="recipe"&&sm?METHODS[sm].name:k==="topic"?(window.SCHOOL&&SCHOOL.title(learnTopic))||learnTopic:PAGES[k][0];
 function buildNav(){$("nav").innerHTML=TABS.map(([g,l,d])=>`<button type="button" data-g="${g}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[d]||""}</svg>${l}</button>`).join("");if(LANGS[setup.lang])trTree($("nav"))}
 // a tap on the open tab goes back to its first page, or to the top
 $("nav").onclick=e=>{const b=e.target.closest("button[data-g]");if(b)show(b.dataset.g)};
@@ -2697,7 +2697,7 @@ $("backBtn").onclick=()=>{if(history.state&&history.state.from)history.back();el
 try{history.scrollRestoration="manual"}catch{}
 addEventListener("popstate",e=>{const s=e.state,open=[...document.querySelectorAll("dialog[open]")].pop();if(!s||!Object.keys(PAGES).includes(s.k))return;
   if(open){open.close();try{history.pushState({k:page,m:sm,t:learnTopic,from:s.k},"")}catch{}return}
-  if(LGROUPS.some(g=>g[0]===s.t))learnTopic=s.t;if(s.k==="recipe"&&Object.keys(METHODS).includes(s.m)&&sm!==s.m){sm=s.m;cups=mset(sm).cups||1;recipeStep("recipe")}show(s.k,"back")});
+  if(LGROUPS.some(g=>g[0]===s.t)||window.SCHOOL&&SCHOOL.title(s.t))learnTopic=s.t;if(s.k==="recipe"&&Object.keys(METHODS).includes(s.m)&&sm!==s.m){sm=s.m;cups=mset(sm).cups||1;recipeStep("recipe")}show(s.k,"back")});
 $("subnav").innerHTML=[["log","Log a shot"],["dial","Next shot"]].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="false">${l}</button>`).join("");
 $("subnav").onclick=e=>{const b=e.target.closest("button[data-k]");if(b&&b.getAttribute("aria-pressed")!=="true")show(b.dataset.k)};
 // fill in one page from the saved data

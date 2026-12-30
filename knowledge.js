@@ -1,4 +1,4 @@
-// Café Lab coffee knowledge, shared text in English and Dutch (Portuguese falls back to English).
+// Café Lab coffee knowledge, shared text in English and Dutch (Portuguese for the fun facts; the topics' Portuguese falls back to English).
 (function(){
 const B=(en,nl)=>({en,nl});
 // Topics: [title, short line, paragraphs[], counter line ("say it like an expert")]
@@ -106,14 +106,14 @@ const KWORLD=[
  ["Cafezinho","🇧🇷",B("Brazil","Brazilië"),B("A small, strong, sweet cup offered as a welcome in homes and shops.","Een klein, sterk, zoet kopje dat als welkom wordt aangeboden in huizen en winkels.")]
 ];
 const KFACTS=[
- B("Coffee is the world's most traded tropical agricultural product; around 2 to 3 billion cups are drunk every day.","Koffie is het meest verhandelde tropische landbouwproduct; er worden elke dag zo'n 2 tot 3 miljard koppen gedronken."),
- B("Coffee cherries are mostly picked by hand; one tree gives roughly 0.5–1 kg of roasted coffee a year.","Koffiebessen worden meestal met de hand geplukt; één boom geeft ongeveer 0,5–1 kg gebrande koffie per jaar."),
- B("The word 'coffee' comes via Dutch 'koffie' from Turkish 'kahve' and Arabic 'qahwa'.","Het woord 'coffee' komt via het Nederlandse 'koffie' van het Turkse 'kahve' en het Arabische 'qahwa'."),
- B("Crema is made of oils and CO₂ bubbles. Robusta and fresh coffee give more of it, but more crema does not mean better taste.","Crema bestaat uit oliën en CO₂-belletjes. Robusta en verse koffie geven er meer van, maar meer crema betekent niet meer smaak."),
- B("Cascara is the dried skin of the coffee cherry, brewed like a fruity tea.","Cascara is de gedroogde schil van de koffiebes, gezet als fruitige thee."),
- B("Cold water extracts less bitterness, which is why cold brew tastes so smooth.","Koud water haalt minder bitterheid uit de koffie, daarom smaakt cold brew zo zacht."),
- B("Espresso means 'pressed out' in Italian, not 'fast'.","Espresso betekent 'uitgeperst' in het Italiaans, niet 'snel'."),
- B("Coffee is about 98 % water in the cup, so water quality matters a lot.","Koffie in het kopje is ongeveer 98 % water, dus waterkwaliteit is heel belangrijk.")
+ {en:"Coffee is the world's most traded tropical agricultural product; around 2 to 3 billion cups are drunk every day.",pt:"O café é o produto agrícola tropical mais negociado do mundo; bebem-se cerca de 2 a 3 mil milhões de chávenas por dia.",nl:"Koffie is het meest verhandelde tropische landbouwproduct; er worden elke dag zo'n 2 tot 3 miljard koppen gedronken."},
+ {en:"Coffee cherries are mostly picked by hand; one tree gives roughly 0.5–1 kg of roasted coffee a year.",pt:"As cerejas do café são quase sempre colhidas à mão; uma árvore dá cerca de 0,5 a 1 kg de café torrado por ano.",nl:"Koffiebessen worden meestal met de hand geplukt; één boom geeft ongeveer 0,5–1 kg gebrande koffie per jaar."},
+ {en:"The word 'coffee' comes via Dutch 'koffie' from Turkish 'kahve' and Arabic 'qahwa'.",pt:"A palavra inglesa «coffee» vem do neerlandês «koffie», do turco «kahve» e do árabe «qahwa».",nl:"Het woord 'coffee' komt via het Nederlandse 'koffie' van het Turkse 'kahve' en het Arabische 'qahwa'."},
+ {en:"Crema is made of oils and CO₂ bubbles. Fresh coffee gives more of it, but more crema does not mean better taste.",pt:"O creme é feito de óleos e bolhas de CO₂. O café fresco dá mais, mas mais creme não quer dizer melhor sabor.",nl:"Crema bestaat uit oliën en CO₂-belletjes. Verse koffie geeft er meer van, maar meer crema betekent niet meer smaak."},
+ {en:"Cascara is the dried skin of the coffee cherry, brewed like a fruity tea.",pt:"A cáscara é a casca seca da cereja do café, preparada como um chá frutado.",nl:"Cascara is de gedroogde schil van de koffiebes, gezet als fruitige thee."},
+ {en:"Cold water extracts less bitterness, which is why cold brew tastes so smooth.",pt:"A água fria tira menos amargor, por isso o cold brew sabe tão suave.",nl:"Koud water haalt minder bitterheid uit de koffie, daarom smaakt cold brew zo zacht."},
+ {en:"Espresso means 'pressed out' in Italian, not 'fast'.",pt:"Espresso quer dizer «espremido» em italiano, não «rápido».",nl:"Espresso betekent 'uitgeperst' in het Italiaans, niet 'snel'."},
+ {en:"Coffee is about 98 % water in the cup, so water quality matters a lot.",pt:"O café na chávena é cerca de 98 % água, por isso a qualidade da água conta muito.",nl:"Koffie in het kopje is ongeveer 98 % water, dus waterkwaliteit is heel belangrijk."}
 ];
 
 

@@ -575,12 +575,16 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
     <div class="lfind"><input id="learnSearch" type="search" placeholder="Search, e.g. crema, milk" autocomplete="off" aria-label="Search lessons"></div>
     <div id="learnCards" hidden></div>
     <div id="learnHome">
+      <div id="schHero"></div>
+      <div id="schChapters"></div>
+      <div id="schLib"></div>
+      <div class="secHead"><h2 id="schMake"></h2></div>
+      <div class="topics" id="learnTopics"></div>
       <div class="panel fixIt"><h2>Something off with your coffee?</h2><p class="hint">Tap what you taste. You get the cause and the fix.</p><div class="rq" id="fixIt"></div></div>
       <details class="panel fold" id="pathPanel"><summary><h2>Learning path</h2><span class="num hint" id="pathCount"></span></summary>
         <div class="pbar"><i id="pathBar"></i></div>
         <p class="hint">Seven steps from your first weighed cup to silky milk, with any brewer. Steps tick themselves as you log your coffee, or tick them yourself.</p>
         <ol class="path" id="path"></ol></details>
-      <div class="topics" id="learnTopics"></div>
     </div>
   </section>
   <section id="s-topic" data-stab hidden><div class="lgroup" id="topicCards"></div></section>
@@ -598,6 +602,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
     <div class="secHead"><h2>What are you making?</h2></div>
     <p class="hint askHint" id="askHint" hidden>Tap it: you get the amounts, a timer, and one tip for next time.</p>
     <div class="methods" id="methods"></div>
+    <button type="button" class="schBrew" id="schBrew" data-show="learn"></button>
     <div class="secHead"><h2>Drinks</h2><button type="button" class="linkBtn" data-show="drinks">See all</button></div>
     <div class="shelf" id="drinkShelf"></div>
     <div class="secHead"><h2>Calculators</h2></div>
@@ -766,6 +771,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <script src="scan.js"></script>
 <script src="find-coffee.js"></script>
 <script src="effects.js"></script>
+<script src="school.js"></script>
 <script src="native.js"></script>
 
 <script src="pwa.js"></script>
