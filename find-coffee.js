@@ -120,9 +120,11 @@ async function share(b){if(!b.share||told(b)!==b.was||!canAsk()||!online())retur
 async function post(data,tok,signal){const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"application/json",...(tok?{Authorization:`Bearer ${tok}`}:{})},body:JSON.stringify({data}),signal,referrerPolicy:"no-referrer"}),j=await r.json();
   if(!isObj(j))throw new Error("no-answer");if(isObj(j.error)){const x=new Error(j.error.message),w=isObj(j.error.details)?j.error.details.why:"";x.why=typeof w==="string"&&/^[a-z0-9-]{1,30}$/.test(w)?w:`server-${r.status}`;throw x}return j}
 // only clean, known fields; anything unknown stays empty so the dial-in makes no change for it
+// A source must be an https address the browser can read: an odd one (such as https://[x) would stop the whole list from showing.
+const srcLink=u=>{u=safeUrl(u);try{return u&&new URL(u).hostname?u:""}catch{return ""}};
 function toItem(c){if(!isObj(c))return null;const s=(v,n)=>typeof v==="string"?v.slice(0,n):"",form=c.form==="whole"||c.form==="ground"?c.form:null;
   const b={ai:true,roaster:s(c.roaster,60),name:s(c.name,90),roast:ROASTS.includes(c.roast)?c.roast:"",robusta:typeof c.robusta==="number"&&c.robusta>=0&&c.robusta<=100?c.robusta:null,
-    withRobusta:c.withRobusta===true,decaf:c.decaf===true,form,ground:form==="ground",notes:[s(c.origin,120),s(c.notes,200)].filter(Boolean).join(". "),source:safeUrl(c.source),sure:c.sure===true};
+    withRobusta:c.withRobusta===true,decaf:c.decaf===true,form,ground:form==="ground",notes:[s(c.origin,120),s(c.notes,200)].filter(Boolean).join(". "),source:srcLink(c.source),sure:c.sure===true};
   if(typeof c.share==="string"&&idOk(c.share))b.share=c.share;if(b.ground&&hasKey(PACKS,c.grind))b.gsize=c.grind;b.was=told(b);return b.name||b.roaster?b:null}
 // internet, the one-time agreement and an account come first, so nobody takes a photo for nothing
 function allowed(go,photo=false){if(!online()){problem(SAY.offline);return false}if(!setup.aiOk){consent(go,photo);return false}
