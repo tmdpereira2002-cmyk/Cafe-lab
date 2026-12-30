@@ -22,6 +22,10 @@ for (const [ref, it] of lessons) {
   for (const q of it.quiz) { deepThree(q, ref + " quiz"); assert.ok(q.a[q.ok], `${ref}: the quiz has a right answer`); }
 }
 for (const o of LIB.origins.items) { for (const k of ["title", "kind", "sub", "story", "look"]) three(o[k], o.id + " " + k); assert.ok((o.hv || []).flat().every(m => m >= 1 && m <= 12), o.id + " harvest months"); }
+// ---------- pins on the globe
+for (const f of ["trad", "world"]) (0, eval)(readFileSync(join(root, "lib", f + ".js"), "utf8"));
+assert.deepEqual(LIB.origins.items.map(o => o.id).filter(id => !LIB.world.c[id]), [], "every growing country has a shape");
+
 for (const [ref, it] of [...lessons, ...LIB.origins.items.map(o => ["origins:" + o.id, o])]) { assert.ok(it.src?.length, ref + ": sources"); for (const [n, u] of it.src) assert.ok(n && /^https:\/\//.test(u), `${ref}: source ${u}`); }
 
 // ---------- the app
@@ -29,9 +33,10 @@ const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const server = createServer((q, s) => { const f = join(root, new URL(q.url, "http://x").pathname.replace(/\/$/, "/index.html")); if (!existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": TYPE[extname(f)] || "text/plain" }); s.end(readFileSync(f)); });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const URL0 = `http://127.0.0.1:${server.address().port}/index.html`, browser = await pw[process.env.E2E_BROWSER || "chromium"].launch(), problems = [];
-async function open(lang, path, width = 390) {
+async function open(lang, path, width = 390, extra) {
   const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce" }), page = await ctx.newPage();
   page.on("pageerror", e => problems.push(e.message));
+  if (extra) await page.addInitScript(...extra);
   await page.addInitScript(([lang, path]) => { window.__csp = []; document.addEventListener("securitypolicyviolation", e => __csp.push(e.blockedURI)); if (localStorage.getItem("setup")) return;
     localStorage.setItem("tourDone", "2"); if (path) localStorage.setItem("path", path); localStorage.setItem("setup", JSON.stringify({ grinder: "encore", machine: "bambino", drink: "espresso", dose: 18, done: true, mode: "simple", units: "C", lang, langSet: true, ground: "whole" })); }, [lang, path]);
   await page.goto(URL0); await page.waitForFunction(() => window.cafeLabReady === true);
@@ -71,4 +76,34 @@ for (const lang of ["pt", "nl"]) { // no English left on the new pages, also aft
 { // damaged or hostile saved progress never breaks Learn or counts as read
   const { page: p, done } = await open("en", JSON.stringify({ "l:cherry": "<img src=x onerror=window.hacked=1>", "l:nope": true, "l:crema": true, 0: true })); await p.evaluate(() => show("learn"));
   assert.match(await p.textContent("#schHero"), /1\/55/); assert.match(await p.textContent("#pathCount"), /^1/); assert.equal(await p.evaluate(() => window.hacked), undefined); await done(); }
+{ // every lesson has a drawing whose words fit, in three languages, on a small phone
+  for (const lang of ["en", "pt", "nl"]) { const { page: p, done } = await open(lang, null, 320);
+    const bad = await p.evaluate(async () => { const out = [], seen = {}; for (const r of SCHOOL.all) { await SCHOOL.open(r); const f = [...document.querySelectorAll("#sheetBody .schFig")]; if (!f.length) out.push(r + ": no drawing"); (seen[r] = f.map(x => x.textContent).join("|"));
+      if (/undefined|NaN/.test(f.map(x => x.outerHTML).join(""))) out.push(r + ": broken drawing");
+      for (const s of f.flatMap(x => [...x.querySelectorAll("svg")])) { const b = s.getBoundingClientRect(); for (const t of s.querySelectorAll("text")) { const q = t.getBoundingClientRect(); if (q.left < b.left - 1 || q.right > b.right + 1) out.push(r + ": " + t.textContent); } } if ($("sheetBody").scrollWidth > $("sheetBody").clientWidth) out.push(r + ": too wide"); } return out; });
+    assert.deepEqual(bad, [], lang); await done(); } }
+{ // the globe: tap, list, year, traditions, and the page still scrolls
+  const { page: p, done } = await open("en"); await p.evaluate(() => show("learn")); await p.click('[data-topic="ch:world"]'); assert.equal(await p.textContent("#pageTitle"), "Coffee around the world"); await p.waitForSelector(".gl[data-ready]");
+  assert.deepEqual(await p.evaluate(() => Object.entries({ grow: "origins", drink: "trad" }).flatMap(([k, f]) => { const a = Object.keys(GLOBE.pins[k]), b = LIB[f].items.map(x => x.id); return [...a.filter(x => !b.includes(x)), ...b.filter(x => !a.includes(x))]; })), [], "a pin for every country and tradition");
+  const tap = async id => { const [x, y] = await p.evaluate(id => GLOBE.where(id), id), b = await p.locator(".glBox canvas").boundingBox(); await p.mouse.click(b.x + x, b.y + y); };
+  await tap("brazil"); assert.equal(await p.evaluate(() => GLOBE.state().sel), "brazil"); assert.match(await p.textContent(".glCard"), /Brazil[^]*Harvest: May to September/);
+  const b = await p.locator(".glBox canvas").boundingBox(), was = await p.evaluate(() => GLOBE.state().lon); await p.mouse.move(b.x + 200, b.y + 150); await p.mouse.down(); await p.mouse.move(b.x + 100, b.y + 150, { steps: 5 }); await p.mouse.up(); assert.ok(await p.evaluate(() => GLOBE.state().lon) > was + 10, "dragging turns it");
+  for (const id of ["kenya", "hawaii", "vietnam"]) { await p.click(`[data-gl-id="${id}"]`); assert.equal(await p.evaluate(() => GLOBE.state().sel), id); assert.ok((await p.evaluate(id => GLOBE.where(id), id))[2] > .9, id + " in view"); }
+  await p.fill("[data-gl-month]", "6"); assert.match(await p.textContent(".glM"), /June: picked in \d+ countries/); await p.click(".glCard [data-libart]"); await p.waitForSelector("#sheet[open] .glMini"); await p.keyboard.press("Escape");
+  await p.click('[data-gl-kind="drink"]'); await p.click('[data-gl-id="portugal-bica"]'); assert.match(await p.textContent(".glCard"), /Portugal/); await p.click(".glCard [data-libart]"); await p.waitForSelector("#sheet[open] .lbArt"); await p.keyboard.press("Escape");
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector(".glBox canvas")).touchAction), "pan-y pinch-zoom", "a swipe up still scrolls the page"); await p.goBack(); assert.equal(await p.evaluate(() => page), "learn"); await done(); }
+for (const lang of ["pt", "nl"]) { const { page: p, done } = await open(lang, null, 320); await p.evaluate(() => show("learn")); await p.click('[data-topic="ch:world"]'); await p.waitForSelector(".gl[data-ready]"); await p.click('[data-gl-id="colombia"]');
+  assert.doesNotMatch(await p.innerText("#topicCards"), /\b(Harvest|Read more|Next country|picked|Turn the|Where it|Bigger|All countries)\b/); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0); await done(); }
+{ // audio: only voices on the device, whole chapters, pause goes on where it stopped, finished lessons get a tick
+  const fake = local => { window.__said = []; window.__hold = false; const mk = (name, lang, localService) => ({ name, lang, localService, voiceURI: name, default: false }); class Ut { constructor(t) { this.text = t; } } let cur = null;
+    const S = { getVoices: () => [mk("Cloud", "en-GB", false), ...(local ? [mk('Kate <img src=x onerror="window.hacked=1">', "en-GB", true), mk("Joana", "pt_PT", true), mk("Xander", "nl-NL", true)] : [])], speak(u) { __said.push([u.voice.name, u.text]); cur = u; if (!window.__hold) setTimeout(() => cur === u && u.onend({}), 0); }, cancel() { cur = null; }, addEventListener() {}, removeEventListener() {} };
+    Object.defineProperty(window, "speechSynthesis", { value: S }); Object.defineProperty(window, "SpeechSynthesisUtterance", { value: Ut }); };
+  { const { page: p, done } = await open("en", null, 390, [fake, true]); await p.evaluate(() => { __hold = true; return SCHOOL.open("craft:crema"); }); await p.click('[data-ls="go"]'); let s = await p.evaluate(() => [LISTEN.state(), __said, document.querySelectorAll(".isSaid").length]);
+    assert.equal(s[0].on, true); assert.equal(s[1].length, 1); assert.match(s[1][0][0], /^Kate/); assert.match(s[1][0][1], /^Crema/); assert.equal(s[2], 1, "the words being read are marked"); assert.equal(await p.evaluate(() => window.hacked), undefined);
+    await p.click('[data-ls="go"]'); assert.equal(await p.evaluate(() => LISTEN.state().on), false); await p.click('[data-ls="go"]'); assert.equal(await p.evaluate(() => LISTEN.state().at), 0); await p.keyboard.press("Escape"); assert.ok(await p.isVisible(".lsBar"), "it goes on when you leave the lesson");
+    await p.evaluate(() => { __hold = false; }); await p.click('.lsBar [data-ls="bar"]'); await p.click('.lsBar [data-ls="bar"]'); await p.waitForFunction(() => !LISTEN.state()); assert.equal(await p.isVisible(".lsBar"), false); assert.equal(await p.evaluate(() => pathDone["l:crema"]), true);
+    const said = (await p.evaluate(() => __said)).map(x => x[1]).join(" "); assert.doesNotMatch(said, /Go deeper|Sources|Got it/); assert.match(said, /Stir before you drink/);
+    await p.evaluate(() => { __said = []; learnTopic = "ch:milk"; show("topic"); }); await p.click("[data-listen-ch]"); await p.waitForFunction(() => pathDone["l:milk-science"] && pathDone["l:latte-art-patterns"] && !LISTEN.state()); await done(); }
+  { const { page: p, done } = await open("pt", null, 390, [fake, true]); await p.evaluate(() => { __hold = true; return SCHOOL.open("plant:cherry"); }); await p.click('[data-ls="whole"]'); await p.click('[data-ls="go"]'); assert.equal((await p.evaluate(() => __said))[0][0], "Joana"); assert.ok(await p.isVisible(".schDeep")); assert.doesNotMatch(await p.innerText(".lsBox"), /Listen|Pause|Whole/); await done(); }
+  { const { page: p, done } = await open("en", null, 390, [fake, false]); await p.evaluate(() => SCHOOL.open("craft:crema")); await p.click('[data-ls="go"]'); await p.waitForSelector(".lsNo"); assert.equal((await p.evaluate(() => __said)).length, 0, "never a voice from the internet"); await done(); } }
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log(`learn: ok (${lessons.length} lessons, ${LIB.origins.items.length} countries)`);

@@ -22,7 +22,7 @@ const CH=[
  ["brew",()=>T[5],["Brewing science","A ciência da preparação","De wetenschap van zetten"],["Extraction, grind, water, pouring","Extração, moagem, água, técnica","Extractie, maling, water, schenken"],["craft:extraction-science","learn:grind-distribution","learn:water-chemistry","learn:brewing-chart","craft:immersion-percolation","craft:pour-technique","learn:cold-brew-science","learn:pre-ground","learn:travel-brewing"]],
  ["milk",()=>window.CLART.lessons.milk,["Milk","Leite","Melk"],["Foam and latte art","Espuma e latte art","Schuim en latte art"],["learn:milk-science","learn:latte-art-patterns"]],
  ["body",()=>T[6],["Coffee and your body","O café e o teu corpo","Koffie en je lichaam"],["Caffeine, sleep, health","Cafeína, sono, saúde","Cafeïne, slaap, gezondheid"],["craft:coffee-body","learn:caffeine-health","learn:coffee-cholesterol-acrylamide"]]];
-const ALL=CH.flatMap(c=>c[4]),FILES=["plant","craft","short","learn"];
+const ALL=CH.flatMap(c=>c[4]),FILES=["plant","craft","short","learn","pics"];
 const nm=a=>escH(U(a[0],a[1],a[2]));
 const chOf=ref=>CH.find(c=>c[4].includes(ref));
 const chBy=k=>CH.find(c=>"ch:"+c[0]===k);
@@ -53,9 +53,12 @@ const PIC={
  const pics=[`<ellipse cx="30" cy="72" rx="11" ry="7" fill="url(#scBean2)"/><path d="M21 72C27 69 33 75 39 72" stroke="#6E7B4A" stroke-width="1.6" fill="none"/>`,`<path d="M30 78V52" stroke="#7E9A4E" stroke-width="3" stroke-linecap="round"/>${leaf(30,54,-24,.7)}${leaf(30,54,204,.7)}`,tree(38,.75),tree(56,.95,"f"),tree(56,.95,"c")];
  return `<figure class="schFig schSteps"><svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="scLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FB069"/><stop offset="1" stop-color="#3F7A45"/></linearGradient><linearGradient id="scBean2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CBD3A0"/><stop offset="1" stop-color="#8F9D66"/></linearGradient></defs></svg><ol>${st.map((s,i)=>`<li><svg viewBox="0 0 60 88" aria-hidden="true"><ellipse cx="30" cy="80" rx="20" ry="4" fill="#8A5A34" opacity=".35"/>${pics[i]}</svg><b>${nm(s)}</b><small>${Array.isArray(s[3])?nm(s[3]):escH(U("Start","Início","Begin"))}</small></li>`).join("")}</ol></figure>`}};
 
+// all the others are in lib/pics.js
+const pic=ref=>{const P=window.LIB?.pics;return PIC[ref]?PIC[ref]():P&&Object.prototype.hasOwnProperty.call(P,ref)?P[ref](U,escH):""};
+
 // ---------- one lesson
 function lessonHTML(ref){const it=item(ref),c=chOf(ref),i=c[4].indexOf(ref),nx=c[4].slice(i+1).find(r=>!read(r)),pts=short(ref);
- return `<div class="lb lbArt sch" data-lesson-ref="${escH(ref)}"><p class="lbMeta">${nm(c[2])} · ${i+1}/${c[4].length}</p><h2 id="sheetTitle" class="lbTitle">${t(it.title)}</h2><p class="lbLead">${t(it.sub)}</p>${PIC[ref]?PIC[ref]():""}
+ return `<div class="lb lbArt sch" data-lesson-ref="${escH(ref)}"><p class="lbMeta">${nm(c[2])} · ${i+1}/${c[4].length}</p><h2 id="sheetTitle" class="lbTitle">${t(it.title)}</h2><p class="lbLead">${t(it.sub)}</p>${pic(ref)}
  <div class="schShort"><h3>${escH(U("In short","Em resumo","In het kort"))}</h3><ul>${pts.map(p=>`<li>${t(p)}</li>`).join("")}</ul></div>
  <button type="button" class="schDeepBtn" data-deep aria-expanded="false" aria-controls="schDeep">${escH(U("Go deeper","Saber mais","Meer weten"))}<small>${escH(U("The whole story, a try-it and a quick quiz","A história toda, uma experiência e um mini teste","Het hele verhaal, een proefje en een korte quiz"))}</small></button>
  <div id="schDeep" class="schDeep" hidden tabindex="-1">${LIB_REST(lang(),it)}</div>
@@ -69,9 +72,10 @@ function today(){const left=ALL.filter(r=>!read(r));return left.length?left[day(
 function hero(){const el=$("schHero");if(!el)return;const n=nRead(ALL),ref=today(),it=ready&&ref?item(ref):null,pct=Math.round(n/ALL.length*100);
  el.innerHTML=`<div class="schHero">${ref?`<span class="kick">${escH(U("Today's lesson","A lição de hoje","De les van vandaag"))}</span><b class="schT">${it?t(it.title):nm(chOf(ref)[2])}</b><p>${it?t(it.sub):""}</p><button type="button" data-lesson-open="${escH(ref)}">${escH(U("Read it","Ler","Lezen"))}</button>`:`<span class="kick">${escH(U("All lessons read","Todas as lições lidas","Alle lessen gelezen"))}</span><b class="schT">${escH(U("You know your coffee.","Tu percebes de café.","Jij kent je koffie."))}</b><p>${escH(U("Open any chapter to read a lesson again.","Abre um capítulo para reler uma lição.","Open een hoofdstuk om een les nog eens te lezen."))}</p>`}
  <div class="schProg"><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${ALL.length}" aria-valuenow="${n}" aria-label="${escH(U("Lessons read","Lições lidas","Gelezen lessen"))}"><i style="width:${pct}%"></i></div><span class="num">${n}/${ALL.length}</span></div></div>`}
+const GLB=()=>`<svg viewBox="0 0 96 96" aria-hidden="true"><defs><clipPath id="scGl"><circle cx="48" cy="48" r="42"/></clipPath></defs><circle cx="48" cy="48" r="42" fill="#5E8FE0"/><g clip-path="url(#scGl)"><path d="M0 34h96v28H0Z" fill="#FFECBE" opacity=".28"/><path d="M20 12C34 6 44 14 42 22C38 28 30 28 30 34C34 40 44 38 48 46C52 56 42 62 40 74C36 84 30 78 30 68C30 58 22 54 22 46C18 38 10 34 12 24Z" fill="#F3EBDD"/><path d="M34 42C44 38 50 46 49 52C46 60 40 64 34 56Z" fill="#C98B48"/><path d="M64 26C76 20 88 26 94 34V70C84 74 80 68 78 60C68 58 60 50 62 40Z" fill="#F3EBDD"/><path d="M80 44C88 42 92 48 90 56C84 58 78 52 80 44Z" fill="#C98B48"/></g><circle cx="48" cy="48" r="42" fill="url(#clBall)"/><g stroke="#fff" stroke-width="2.4"><circle cx="42" cy="51" r="6" fill="#D93A2B"/><circle cx="85" cy="50" r="4.4" fill="#D93A2B"/><circle cx="25" cy="36" r="4" fill="#7A4520"/></g></svg>`;
 const ofN=(a,b)=>a?U(`${a} of ${b} read`,`${a} de ${b} lidas`,`${a} van ${b} gelezen`):U(`${b} lessons`,`${b} lições`,`${b} lessen`);
 function home(){const el=$("schChapters");if(!el)return;hero();
- el.innerHTML=`<div class="secHead"><h2>${escH(U("From plant to cup","Da planta à chávena","Van plant tot kopje"))}</h2></div><div class="topics">${CH.map(c=>{const n=nRead(c[4]),all=n===c[4].length;return `<button type="button" class="card" data-topic="ch:${c[0]}"><span class="art">${c[1]()}</span><span class="txt"><h3>${nm(c[2])}</h3><p>${nm(c[3])}</p><small class="schN${all?" all":""}">${all?"✓ ":""}${escH(ofN(n,c[4].length))}</small></span></button>`}).join("")}</div>`;
+ el.innerHTML=(window.GLOBE?`<button type="button" class="schGlobe" data-topic="ch:world"><span><b>${escH(WORLD())}</b><span>${escH(U("Turn the globe and tap a country","Roda o globo e toca num país","Draai de wereldbol en tik op een land"))}</span></span>${GLB()}</button>`:"")+`<div class="secHead"><h2>${escH(U("From plant to cup","Da planta à chávena","Van plant tot kopje"))}</h2></div><div class="topics">${CH.map(c=>{const n=nRead(c[4]),all=n===c[4].length;return `<button type="button" class="card" data-topic="ch:${c[0]}"><span class="art">${c[1]()}</span><span class="txt"><h3>${nm(c[2])}</h3><p>${nm(c[3])}</p><small class="schN${all?" all":""}">${all?"✓ ":""}${escH(ofN(n,c[4].length))}</small></span></button>`}).join("")}</div>`;
  $("schLib").innerHTML=`<div class="secHead"><h2>${escH(U("More to explore","Mais para explorar","Meer ontdekken"))}</h2></div><div class="lb">${LIB_HUB(lang())}</div>`;
  $("schMake").textContent=U("Make better coffee","Faz melhor café","Zet betere koffie");
  if(!ready)load().then(()=>{hero()},()=>{})}
@@ -80,11 +84,12 @@ function brewCard(){const b=$("schBrew");if(!b)return;const n=nRead(ALL);
 
 // ---------- a chapter page
 const row=(attr,pic,a,b,done)=>`<button type="button" class="lrow${done?" isRead":""}" ${attr}><span class="lthumb">${pic}</span><span class="ltxt"><b>${a}</b><span>${b}</span></span>${done?`<span class="schOk" role="img" aria-label="${escH(U("Read","Lida","Gelezen"))}">✓</span>`:CHEV}</button>`;
-function chapter(k,host){const c=chBy(k);if(!c)return false;
- const draw=()=>{host.innerHTML=`<p class="lbLead">${nm(c[3])}</p>`+c[4].map((r,i)=>{const it=item(r);return row(`data-lesson-open="${r}"`,`<span class="schNo">${i+1}</span>`,it?t(it.title):"…",it?t(it.sub):"",read(r))}).join("")};
+function chapter(k,host){if(k==="ch:world"&&window.GLOBE)return GLOBE.mount(host);window.GLOBE?.stop();const c=chBy(k);if(!c)return false;
+ const draw=()=>{host.innerHTML=`<p class="lbLead">${nm(c[3])}</p>${window.LISTEN?`<button type="button" class="ghost lsCh" data-listen-ch="${k}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>${escH(U("Listen to this chapter","Ouvir este capítulo","Luister naar dit hoofdstuk"))}</button>`:""}`+c[4].map((r,i)=>{const it=item(r);return row(`data-lesson-open="${r}"`,`<span class="schNo">${i+1}</span>`,it?t(it.title):"…",it?t(it.sub):"",read(r))}).join("")};
  draw();if(!ready)load().then(()=>{if(learnTopic===k)draw()},()=>{if(learnTopic===k)host.innerHTML=failed()});return true}
-const title=k=>{const c=chBy(k);return c?U(c[2][0],c[2][1],c[2][2]):""};
-function refresh(){brewCard();if(page==="learn")home();else if(page==="topic"&&chBy(learnTopic)){$("pageTitle").textContent=title(learnTopic);chapter(learnTopic,$("topicCards"))}}
+const WORLD=()=>U("Coffee around the world","O café pelo mundo","Koffie over de wereld");
+const title=k=>{if(k==="ch:world")return window.GLOBE?WORLD():"";const c=chBy(k);return c?U(c[2][0],c[2][1],c[2][2]):""};
+function refresh(){brewCard();if(page==="learn")home();else if(page==="topic"&&title(learnTopic)){$("pageTitle").textContent=title(learnTopic);chapter(learnTopic,$("topicCards"))}}
 
 // ---------- search through every lesson, country, tradition and word
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -117,6 +122,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-lesson-ope
  if(d.sec){show("know");renderLibrary($("knowSimple"),lang(),libOpen,d.sec)}});
 
 const oldLearn=renderLearn;renderLearn=function(){oldLearn();home()};
-window.SCHOOL={chapter,title,refresh,find,open,all:ALL};
+window.SCHOOL={chapter,title,refresh,find,open,all:ALL,done:markRead,
+ refs:k=>{const c=chBy(k);if(!c)return [];const left=c[4].filter(r=>!read(r));return left.length?left:c[4]},
+ page:ref=>load().then(()=>item(ref)?lessonHTML(ref):"")};
 refresh();
 })();
