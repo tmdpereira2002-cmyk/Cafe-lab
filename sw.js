@@ -1,7 +1,7 @@
 // Café Lab service worker: keeps the app on the phone so it opens at once and without internet.
 // A version is saved as a whole and used as a whole: every file comes from the same release, never a mix of old and new.
 // So a change only reaches phones when VERSION goes up. Bump it on every release (npm run check:version, also run by GitHub).
-const VERSION = "azul-59";
+const VERSION = "azul-60";
 const CACHE="bica-"+VERSION;
 // The photo reader (13 MB) is fetched only when it is wanted (read-bag.js) and stays when the app is updated. New files in reader/ need a new number here and there.
 const READER="bica-reader-1",SCAN="bica-scan-1"; // SCAN: the barcode files (scan.js), kept the same way
@@ -19,7 +19,7 @@ async function fill(){
 // Safari can otherwise take an older one with the same name from its own memory, without asking here.
 const stamp=async r=>new Response((await r.text()).replace("<html",`<html data-release="${VERSION}"`).replace(/(<script\b[^>]*? src="|<link rel="stylesheet" href=")([\w.\/-]+\.(?:js|css))"/g,`$1$2?v=${VERSION}"`),{headers:{"content-type":"text/html; charset=utf-8"}});
 // No skipWaiting here: update.js asks for it at a moment that disturbs nobody. Until then an open page keeps its own files.
-self.addEventListener("message",e=>{if(e.data==="skipWaiting")e.waitUntil(self.skipWaiting())});
+self.addEventListener("message",e=>{if(e.data==="skipWaiting")e.waitUntil(self.skipWaiting());if(e.data==="alive"&&e.ports[0])e.ports[0].postMessage(true)});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("bica-")&&k!==CACHE&&k!==READER&&k!==SCAN).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 let filling=null;
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);
