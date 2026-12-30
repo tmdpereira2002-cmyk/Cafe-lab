@@ -32,9 +32,11 @@ window.KB = (() => {
     S1["coffee words"] = async () => { S.role = "boss"; S.section = "know"; kTab = "lib"; kSec = "words"; go(); await wait(600); };
   }
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest("a[href]")) e.preventDefault(); }, true); // a tap beside the field must not leave the app
+  // where the visible part starts, measured like getBoundingClientRect does (iPhones move those measurements along: see keyboard.js)
+  const eye = () => visualViewport.pageTop + document.documentElement.getBoundingClientRect().top;
   let left = false;
   const visible = e => { const r = e.getBoundingClientRect(); return e.checkVisibility() && r.width > 0 && r.height > 0; };
-  return {
+  return { eye,
     screens: Object.keys(S1), biz,
     async go(name) { document.activeElement && document.activeElement.blur(); closeAll(); await wait(60);
       if (biz && !left && !/sign in|new café/.test(name)) { left = true; (document.querySelector('[data-m="in"]') || document.body).click(); $("lgLook").click(); await wait(500); }
@@ -45,13 +47,13 @@ window.KB = (() => {
     // before the tap: the field as low on the screen as it goes, the worst place for a keyboard
     place(i) { const e = document.querySelector(`[data-kbt="${i}"]`); if (!e) return null; for (let n = e.parentElement; n; n = n.parentElement) if (n.tagName === "DETAILS") n.open = true; // an earlier tap may have folded it
       e.scrollIntoView({ block: "end", behavior: "instant" });
-      const nav = document.querySelector("body>nav"), r0 = e.getBoundingClientRect(), v = visualViewport, low = nav && !e.closest("dialog") ? nav.getBoundingClientRect().top : v.offsetTop + v.height;
+      const nav = document.querySelector("body>nav"), r0 = e.getBoundingClientRect(), v = visualViewport, low = nav && !e.closest("dialog") ? nav.getBoundingClientRect().top : eye() + v.height;
       if (r0.bottom > low - 4 && !e.closest("dialog")) scrollBy({ top: r0.bottom - low + 8, behavior: "instant" });
-      const r = e.getBoundingClientRect(); if (!r.width) return null; return { x: r.left + Math.min(r.width / 2, 60), y: r.top + Math.min(r.height / 2, 24), vt: v.offsetTop }; },
-    watch() { window.__tap = null; addEventListener("pointerdown", e => { window.__tap = { y: e.clientY - visualViewport.offsetTop, i: e.target.dataset ? e.target.dataset.kbt : null }; }, { once: true, capture: true }); },
+      const r = e.getBoundingClientRect(); if (!r.width) return null; return { x: r.left + Math.min(r.width / 2, 60), y: r.top + Math.min(r.height / 2, 24), vt: eye() }; },
+    watch() { window.__tap = null; addEventListener("pointerdown", e => { window.__tap = { y: e.clientY - eye(), i: e.target.dataset ? e.target.dataset.kbt : null, on: e.target.tagName + "." + (e.target.id || e.target.className) }; }, { once: true, capture: true }); },
     // where is the field now?
     see(i) { const e = document.querySelector(`[data-kbt="${i}"]`), v = visualViewport; if (!e) return { gone: true }; const r = e.getBoundingClientRect(), x = Math.max(1, Math.min(innerWidth - 2, r.left + Math.min(r.width / 2, 60))), hit = document.elementFromPoint(x, r.top + Math.min(r.height / 2, 20));
-      return { focus: document.activeElement === e, top: Math.round(r.top - v.offsetTop), bottom: Math.round(Math.min(r.bottom, r.top + 60) - v.offsetTop), search: e.type === "search", left: Math.round(r.left - v.offsetLeft), room: Math.round(v.height), scale: +v.scale.toFixed(2), kbOpen: document.documentElement.classList.contains("kbOpen"), free: !!hit && (hit === e || e.contains(hit) || !!(hit.closest("label") && hit.closest("label").contains(e))), over: hit ? hit.id || hit.className || hit.tagName : null }; },
+      return { focus: document.activeElement === e, top: Math.round(r.top - eye()), bottom: Math.round(Math.min(r.bottom, r.top + 60) - eye()), search: e.type === "search", left: Math.round(r.left - v.offsetLeft), room: Math.round(v.height), scale: +v.scale.toFixed(2), kbOpen: document.documentElement.classList.contains("kbOpen"), free: !!hit && (hit === e || e.contains(hit) || !!(hit.closest("label") && hit.closest("label").contains(e))), over: hit ? hit.id || hit.className || hit.tagName : null }; },
     ok: s => s.gone || s.top >= -1 && s.bottom <= s.room + 1 && s.free && s.scale < 1.02 && (!s.search || s.top < s.room * 0.45),
   };
 })();

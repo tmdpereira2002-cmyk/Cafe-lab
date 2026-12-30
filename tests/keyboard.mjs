@@ -13,25 +13,27 @@ const TYPE = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const server = createServer((q, s) => { const f = join(root, new URL(q.url, "http://x").pathname.replace(/\/$/, "/index.html")); if (!existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": TYPE[extname(f)] || "text/plain" }); s.end(readFileSync(f)); });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const KIND = process.env.E2E_BROWSER || "chromium", browser = await pw[KIND].launch();
-const DEVICES = [["iPhone", 390, 664, 336], ["small Android phone", 360, 640, 290], ["phone on its side", 844, 390, 210], ["iPad", 820, 1106, 400], ["tablet on its side", 1180, 800, 420], ["Android, page gets smaller", 360, 740, 290, true]];
+const DEVICES = [["iPhone", 390, 664, 336], ["small Android phone", 360, 640, 290], ["phone on its side", 844, 390, 210], ["iPad", 820, 1106, 400], ["tablet on its side", 1180, 800, 420], ["Android, page gets smaller", 360, 740, 290, true], ["iPhone, Safari moves the page", 390, 664, 336, false, 250]];
 const problems = [];
 let fields = 0;
-const pages = await Promise.allSettled(DEVICES.map(async ([name, width, height, kb, shrinks]) => { // side by side: faster
+const pages = await Promise.allSettled(DEVICES.map(async ([name, width, height, kb, shrinks, moves = 0]) => { // side by side: faster
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, serviceWorkers: "block", reducedMotion: "reduce" }), p = await ctx.newPage();
   p.on("pageerror", e => problems.push(e.message));
   await p.route("**/*.cloudfunctions.net/**", r => r.abort());
   await p.addInitScript(() => {
-    const real = window.visualViewport, v = Object.assign(new EventTarget(), { kb: 0, offsetTop: 0, offsetLeft: 0, scale: 1 });
-    Object.defineProperties(v, { height: { get: () => innerHeight - v.kb }, width: { get: () => innerWidth } });
+    const real = window.visualViewport, v = Object.assign(new EventTarget(), { kb: 0, offsetTop: 0, offsetLeft: 0, scale: 1, moves: 0, eye: () => v.pageTop + document.documentElement.getBoundingClientRect().top });
+    Object.defineProperties(v, { height: { get: () => innerHeight - v.kb }, width: { get: () => innerWidth }, pageTop: { get: () => scrollY + (v.moves ? 0 : v.offsetTop) } });
     real.addEventListener("resize", () => v.dispatchEvent(new Event("resize")));
     Object.defineProperty(window, "visualViewport", { value: v });
     window.keys = (h, top = 0) => { v.kb = h; v.offsetTop = top; v.dispatchEvent(new Event("resize")); };
+    // iPhone: Safari reports that it moved the page, but its measurements moved along, and fixed windows are drawn that much higher
+    window.iPhone = n => { v.moves = n; const st = document.createElement("style"); st.textContent = `html.kbOpen dialog[open]{translate:0 -${n}px}`; document.head.append(st); };
     localStorage.setItem("tourDone", "2"); localStorage.setItem("beans", JSON.stringify([{ id: "mine", roaster: "", name: "My beans", roast: "medium", robusta: null, startTemp: 92 }]));
     localStorage.setItem("setup", JSON.stringify({ grinder: "encore", machine: "bambino", drink: "espresso", dose: 18, done: true, mode: "pro", units: "C", lang: "en", langSet: true, ground: "whole" }));
   });
-  await p.goto(`http://127.0.0.1:${server.address().port}/index.html`); await p.waitForFunction(() => window.cafeLabReady === true);
-  const keyboard = async (up, top = 0) => { if (shrinks) await p.setViewportSize({ width, height: up ? height - kb : height }); else await p.evaluate(([h, t]) => keys(h, t), [up ? kb : 0, top]); await p.waitForTimeout(80); };
-  const look = sel => p.locator(sel).first().evaluate(e => { const r = e.getBoundingClientRect(), v = visualViewport, x = Math.max(1, Math.min(innerWidth - 2, r.left + r.width / 2)), hit = document.elementFromPoint(x, r.top + Math.min(r.height / 2, 20)); return r.top >= v.offsetTop - 1 && Math.min(r.bottom, r.top + 60) <= v.offsetTop + v.height + 1 && !!hit && (hit === e || e.contains(hit) || !!hit.closest("label")?.contains(e)); });
+  await p.goto(`http://127.0.0.1:${server.address().port}/index.html`); await p.waitForFunction(() => window.cafeLabReady === true); if (moves) await p.evaluate(n => iPhone(n), moves);
+  const keyboard = async (up, top = 0) => { if (shrinks) await p.setViewportSize({ width, height: up ? height - kb : height }); else await p.evaluate(([h, t]) => keys(h, t), [up ? kb : 0, up && moves || top]); await p.waitForTimeout(80); };
+  const look = sel => p.locator(sel).first().evaluate(e => { const r = e.getBoundingClientRect(), v = visualViewport, x = Math.max(1, Math.min(innerWidth - 2, r.left + r.width / 2)), hit = document.elementFromPoint(x, r.top + Math.min(r.height / 2, 20)); return r.top >= v.eye() - 1 && Math.min(r.bottom, r.top + 60) <= v.eye() + v.height + 1 && !!hit && (hit === e || e.contains(hit) || !!hit.closest("label")?.contains(e)); });
   const seen = async sel => { for (let i = 0; i < 12; i++) { if (await look(sel)) return true; await p.waitForTimeout(60); } return false; }; // a phone needs a moment to settle too
   const shot = n => SHOTS && p.screenshot({ path: join(SHOTS, `${name.replace(/\W+/g, "-")}-${n}.png`) });
   // finding a coffee: the box and the first coffees found are both above the keyboard
@@ -43,7 +45,7 @@ const pages = await Promise.allSettled(DEVICES.map(async ([name, width, height, 
   // a choice list with a search box
   await p.evaluate(() => openSetup()); await p.waitForSelector("#setupDlg[open]"); const btn = p.locator("#setupDlg .pkBtn").first(); await btn.scrollIntoViewIfNeeded(); await btn.tap(); await p.tap(".pkSearch"); await keyboard(true, shrinks ? 0 : 40); await p.keyboard.type("ba"); await p.waitForTimeout(450); await shot("list");
   assert.ok(await seen(".pkSearch"), `${name}: the search box of a list is visible`); assert.ok(await seen(".pkList .pkRow"), `${name}: what the list found is visible`);
-  const end = await p.evaluate(() => { const l = document.querySelector(".pkList"); l.scrollTop = 1e6; const r = l.lastElementChild.getBoundingClientRect(); return visualViewport.offsetTop + visualViewport.height - r.bottom; }); assert.ok(end >= -1, `${name}: the end of the list can be reached (${end})`);
+  const end = await p.evaluate(() => { const l = document.querySelector(".pkList"); l.scrollTop = 1e6; const r = l.lastElementChild.getBoundingClientRect(); return visualViewport.eye() + visualViewport.height - r.bottom; }); assert.ok(end >= -1, `${name}: the end of the list can be reached (${end})`);
   await p.keyboard.press("Escape"); await keyboard(false); await p.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close())); await p.waitForTimeout(450);
   // every other field of the app, on every page and in every window
   const each = async where => {
