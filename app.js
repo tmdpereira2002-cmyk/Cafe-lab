@@ -2509,10 +2509,10 @@ async function startGuide(){stopRun();const steps=brewSteps(sm);
   run={m:sm,cups,i:0,t0:Date.now(),stepT0:Date.now(),steps,h:null,lock:null};const mine=run;await keepAwake(mine);if(run!==mine)return;
   recipeStep("guide");drawGuide();run.h=setInterval(tick,250);scrollTo({top:0,behavior:"instant"})}
 // steps that ran out while the phone was away are skipped, and the current one starts where it should be by now
-function catchUp(){let i=run.i;while(run.steps[i][2]&&!run.steps[i][3]&&i<run.steps.length-1&&Date.now()-run.stepT0>=run.steps[i][2]*1000){run.stepT0+=run.steps[i][2]*1000;i++}if(i!==run.i){run.i=i;drawGuide()}}
+function catchUp(){let i=run.i;while(run.steps[i][2]&&!run.steps[i][3]&&i<run.steps.length-1&&Date.now()-run.stepT0>=run.steps[i][2]*1000){BEEP.step(run,run.steps[i],i,(Date.now()-run.stepT0)/1000-run.steps[i][2]);run.stepT0+=run.steps[i][2]*1000;i++}if(i!==run.i){run.i=i;drawGuide()}}
 function tick(){if(!run)return;catchUp();const el=(Date.now()-run.t0)/1000,st=run.steps[run.i],se=(Date.now()-run.stepT0)/1000;
   $("gTotal").textContent=mmss(el);runBar();if(st[2]){const left=st[2]-se,late=((st[4]&&st[4].late)||[]).filter(x=>se>=x[0]).pop();$("gLeft").textContent=left<0&&st[3]?"+"+mmss(-left):mmss(Math.ceil(Math.max(0,left)));
-    if($("gLate")&&run.late!==(late?late[1]:"")){run.late=late?late[1]:"";$("gLate").textContent=run.late}$("gBar").style.width=Math.min(100,se/st[2]*100)+"%"}}
+    if($("gLate")&&run.late!==(late?late[1]:"")){run.late=late?late[1]:"";$("gLate").textContent=run.late}$("gBar").style.width=Math.min(100,se/st[2]*100)+"%";if(se>=st[2])BEEP.step(run,st,run.i,se-st[2])}}
 // brewing time runs from the first timed step to the end of the last one: weighing and boiling don't count
 function brewTime(){const r=run,first=r.steps.findIndex(s=>s[2]),last=r.steps.reduce((a,s,i)=>s[2]?i:a,-1);if(r.i>=first&&!r.b0)r.b0=r.stepT0;if(r.i>last&&r.b0&&!r.b1)r.b1=r.stepT0;if(r.i<=last)r.b1=0;if(r.i<first)r.b0=0;
   return first<0||!r.b0?null:Math.round(((r.b1||Date.now())-r.b0)/1000)}
@@ -2522,7 +2522,7 @@ function drawGuide(){brewTime();saveRun();run.late="";const st=run.steps[run.i],
    <div class="gNow fresh"><h2>${st[0]}</h2><p>${st[1]}</p>${st[2]?`<div class="gTimer"><span class="num" id="gLeft">${mmss(st[2])}</span><div class="pbar"><i id="gBar"></i></div></div>${st[3]?`<p class="gLate" id="gLate" role="status"></p><p class="hint">${st[4]?"The time is only a guide. Tap the button as soon as it happens, and your next pot is timed better.":"The time is only a guide. Go by what you see and hear, then tap Next."}</p>`:""}`:`<p class="hint">Take your time. Tap Next when you're ready.</p>`}</div>
    <div class="row"><button type="button" class="ghost" id="gBack" ${run.i===0?"disabled":""}>Back</button><button type="button" id="gNext" style="flex:1">${last?"Done: how was it?":st[4]?st[4].next:"Next step"}</button></div>
    <ol class="gSteps">${run.steps.map((s,j)=>`<li class="${j<run.i?"done":j===run.i?"now":""}">${s[0]}${s[2]?` <span class="hint num">${mmss(s[2])}</span>`:""}</li>`).join("")}</ol>
-   <button type="button" class="linkBtn" id="gStop">Stop brewing</button></div>`;
+   <div class="row spread">${run.steps.some(s=>s[2])?BEEP.html():""}<button type="button" class="linkBtn" id="gStop">Stop brewing</button></div></div>`;
   $("gBack").onclick=()=>goStep(run.i-1);$("gNext").onclick=()=>last?finishGuide():goStep(run.i+1);$("gStop").onclick=()=>{stopRun();recipeStep("recipe");scrollTo({top:0,behavior:"instant"})}}
 function finishGuide(){const t=brewTime();stopRun();startRate(t)}
 // after a rating: the researched fixes for this brewer from the library, plus a way into its full guide

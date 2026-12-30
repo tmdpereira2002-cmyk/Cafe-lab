@@ -18,7 +18,7 @@ const go=E("div","gsGo",`<div class="stepHead"><span class="stepNo">2</span><h3>
 fields.after(go);
 const after=E("div","gsAfter");after.id="gsAfter";after.hidden=true;
 const have=E("button","linkBtn",X("I already made it: fill in the time","Já o fiz: escrever o tempo","Al gezet: vul de tijd in"));have.type="button";have.id="gsHave";
-const tb=$("timerBtn");tb.className="big-btn gsStart";go.append(tb,have);
+const tb=$("timerBtn");tb.className="big-btn gsStart";go.append(tb,have);go.insertAdjacentHTML("beforeend",BEEP.html());
 go.after(after);
 h2.querySelector(".stepNo").textContent="3";h2.querySelector("h3").textContent=X("How was it?","Como ficou?","Hoe was hij?");
 after.append(h2);
@@ -36,9 +36,11 @@ PT_RX.unshift([/^Stop when the cup weighs (\S+) g\.$/,"Pára quando a chávena p
 function stage(v){tb.classList.toggle("again",v==="taste");after.hidden=v!=="taste";have.hidden=v!=="plan";if(v==="plan")paintStart(false)}
 function paintStart(run){tb.classList.toggle("run",run);tb.setAttribute("aria-label",run?"Stop shot timer":"Start shot timer");
   tb.innerHTML=run?`${STOP}<span>${X("Stop","Parar","Stop")}</span><b class="num" id="gsSec">0.0 s</b>`:`${PLAY}<span>${after.hidden?X("Start","Começar","Start"):X("Time it again","Cronometrar de novo","Opnieuw timen")}</span>`}
+// when this drink is usually ready: the middle of its target time (this stopwatch is only for espresso drinks; other brewers use the recipe's timer)
+function readyAt(k){if(isBrew(STYLES[k]))return 0;const b=chBox(k);return Math.round((b.tLo+b.tHi)/2)||0}
 tb.onclick=()=>{
   if(timer){clearInterval(timer.h);const t=(Date.now()-timer.t0)/1000;try{timer.lock?.release()}catch{}timer=null;$("time").value=Math.round(t);stage("taste");paintStart(false);live();goTo(h2);toast(`Shot time ${$("time").value} s`);return}
-  const t0=Date.now(),me=timer={t0,h:setInterval(()=>{const t=((Date.now()-t0)/1000).toFixed(1);$("time").value=t;const s=$("gsSec");if(s)s.textContent=t+" s"},100)};stage("run");paintStart(true);const y=$("yield").value,brew=isBrew(STYLES[$("style").value]);$("gsTip").textContent=!brew&&+y>0?`Stop when the cup weighs ${y} g.`:X("Stop when it's done.","Pára quando acabar.","Stop als hij klaar is.");
+  const ready=readyAt($("style").value),t0=Date.now(),me=timer={t0,h:setInterval(()=>{const t=((Date.now()-t0)/1000).toFixed(1);$("time").value=t;const s=$("gsSec");if(s)s.textContent=t+" s";BEEP.shot(me,ready)},100)};stage("run");paintStart(true);const y=$("yield").value,brew=isBrew(STYLES[$("style").value]);$("gsTip").textContent=!brew&&+y>0?`Stop when the cup weighs ${y} g.`:X("Stop when it's done.","Pára quando acabar.","Stop als hij klaar is.");
   navigator.wakeLock?.request("screen").then(l=>{if(timer===me)me.lock=l;else l.release()}).catch(()=>{})};
 have.onclick=()=>{stage("taste");paintStart(false);goTo(h2);$("time").focus({preventScroll:true})};
 edit.onclick=()=>fieldsOpen(fields.hidden);
