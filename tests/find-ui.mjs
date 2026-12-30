@@ -60,6 +60,7 @@ const B = { roaster: "Example Roasters", name: "Night", roast: null, robusta: nu
   await p.reload(); await p.waitForFunction(() => window.cafeLabReady === true); assert.equal(await p.evaluate(() => beans.length), n);
   // from a recipe page: back to that brewer with the new coffee
   await p.evaluate(() => { pickMethod("french"); const x = document.createElement("button"); x.dataset.find = ""; x.id = "tFind"; $("recipe").append(x); }); await p.click("#tFind"); await p.fill("#fcQ", "delta"); await p.click("[data-fc=have] >> nth=0");
+  await p.waitForFunction(() => page + sm === "recipefrench", null, { timeout: 5000 }).catch(() => {}); // the browser goes there a moment after the tap
   assert.equal(await p.evaluate(() => page + sm), "recipefrench"); await t.done();
 }
 { // hostile answers and refusals
