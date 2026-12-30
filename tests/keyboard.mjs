@@ -47,6 +47,11 @@ const pages = await Promise.allSettled(DEVICES.map(async ([name, width, height, 
   assert.ok(await seen(".pkSearch"), `${name}: the search box of a list is visible`); assert.ok(await seen(".pkList .pkRow"), `${name}: what the list found is visible`);
   const end = await p.evaluate(() => { const l = document.querySelector(".pkList"); l.scrollTop = 1e6; const r = l.lastElementChild.getBoundingClientRect(); return visualViewport.eye() + visualViewport.height - r.bottom; }); assert.ok(end >= -1, `${name}: the end of the list can be reached (${end})`);
   await p.keyboard.press("Escape"); await keyboard(false); await p.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close())); await p.waitForTimeout(450);
+  // a slow iPad moves the page once more, 2 seconds later: the field comes back. After a finger or wheel moved the page, it stays there.
+  await p.evaluate(() => { show("learn"); scrollTo(0, 0); document.getElementById("learnSearch").focus(); }); await keyboard(true); await p.waitForTimeout(2000); const slide = () => p.evaluate(() => scrollBy({ top: 300, behavior: "instant" }));
+  assert.ok(await seen("#learnSearch"), `${name}: the lesson search is visible`); await slide(); assert.ok(!(await look("#learnSearch")), `${name}: the page moved`); await p.waitForTimeout(250); assert.ok(await seen("#learnSearch"), `${name}: it comes back when the browser moves the page late`);
+  await p.evaluate(() => document.dispatchEvent(new Event("touchmove"))); await slide(); await p.waitForTimeout(500); assert.ok(!(await look("#learnSearch")), `${name}: a finger may scroll the page away from the field`);
+  await p.evaluate(() => document.activeElement.blur()); await keyboard(false); await p.waitForTimeout(450);
   // every other field of the app, on every page and in every window
   const each = async where => {
     const n = await p.evaluate(() => { const top = [...document.querySelectorAll("dialog[open]")].pop() || document.querySelector("main") || document.body; let n = 0; document.querySelectorAll("[data-kbt]").forEach(e => e.removeAttribute("data-kbt")); top.querySelectorAll("input,textarea").forEach(e => { if (!/^(button|checkbox|radio|range|file|color|date|hidden)$/.test(e.type) && !e.readOnly && !e.disabled && e.checkVisibility()) e.dataset.kbt = n++; }); return n; });
