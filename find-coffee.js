@@ -8,7 +8,7 @@ if(window.cafeLabReady!==true)return; // app.js did not start: rescue.js takes o
 const CFG=isObj(window.CAFE_FIND)?window.CAFE_FIND:{},out=$("fcOut"),box=$("fcQ");
 const canAsk=()=>CFG.on===true&&!!CFG.url,online=()=>navigator.onLine!==false;
 const ROASTS=["light","medium","medium-dark","dark"],CAP={light:"Light",medium:"Medium","medium-dark":"Medium-dark",dark:"Dark"};
-let items=[],back=null,busy=null,again=null,shot=""; // shot: the last photo, only in memory. back: the brewer that asked for a coffee; again: what to do after the first-time question
+let items=[],goal=null,picked=null,back=null,busy=null,again=null,shot=""; // shot: the last photo, only in memory. goal: the coffee list on a brew page that asked for a photo; picked: what that photo chose; back: the same for someone who went to the Beans page to look; again: what to do after the first-time question
 
 // ---------- Search inside the app ----------
 const flat=t=>String(t||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
@@ -62,12 +62,16 @@ function edit(b){const ask=!b.brief&&(b.how||!b.roast||b.form===null),how=b.how|
   <label class="field"><span>Whole or ground?</span><select data-f="form">${opts([["","Not sure"],["whole","Whole beans"],["ground","Ground, size not known"],...PACK_ORDER.map(p=>[p,`Ground: ${PACKS[p].name.toLowerCase()}`])],formOf(b))}</select>${tip("form")}</label>
   ${b.how?`<label class="field"><span>Roast date</span><input data-f="roastDate" type="date" value="${escH(b.roastDate)}">${tip("roastDate")}</label>`:""}</div>
   ${b.words&&b.words.length?`<p class="hint">Is the name wrong? Tap the right words:</p><div class="kchips fcWords">${b.words.map(w=>`<button type="button" class="kchip" data-word="${escH(w)}">${escH(w)}</button>`).join("")}</div>`:""}</details>`}
+// chosen for a brew: one clear button
 const card=(b,i)=>`<div class="fcCard" data-i="${i}"><b>${escH(title(b))}</b><span class="hint">${facts(b)}</span>${b.notes?`<span class="hint">${escH(b.notes)}</span>`:""}
   ${b.ai&&b.source?`<span class="hint">Source: <a href="${escH(b.source)}" target="_blank" rel="noopener noreferrer">${escH(new URL(b.source).hostname.replace(/^www\./,""))}</a></span>`:""}
   ${b.ai&&!b.sure?`<span class="hint">Not certain this is the right one.</span>`:""}${b.ai?edit(b):""}
-  <div class="row"><button type="button" data-fc="have">I have this</button><button type="button" class="ghost" data-fc="past">I had it before</button></div></div>`;
+  <div class="row">${goal?`<button type="button" data-fc="have">Brew with this one</button>`:`<button type="button" data-fc="have">I have this</button><button type="button" class="ghost" data-fc="past">I had it before</button>`}</div></div>`;
 const more=q=>`<div class="row">${canAsk()&&online()&&q?`<button type="button" class="ghost" data-fc="web">Search online</button>`:""}<button type="button" class="linkBtn" data-fc="self">Describe it yourself</button></div>`;
-function draw(html){out.innerHTML=html}
+// sure: the one coffee that this surely is. For a brew it is chosen straight away, without another question.
+function draw(html,sure){out.innerHTML=html;if(goal){if(sure)take(sure);else openSheet()}}
+// one of these is meant: your own bag when you have it, otherwise the only one
+const only=xs=>{const own=xs.filter(x=>beans.some(b=>b.id===x.id));return own.length===1?own[0]:xs.length===1?xs[0]:null};
 const link=navigator.connection;let has=false; // the photo reader is on this device
 function hint(){$("fcHint").textContent=online()?"Type the name, scan the barcode, or take a photo of the front of the bag.":has?"No internet: type the name, or take a photo. Your phone reads the bag itself.":"No internet: you can still search by name. Reading photos needs internet the first time.";
   $("fcGet").hidden=has||!online()}
@@ -97,12 +101,12 @@ async function readHere(note="",code="",first=false){stop();const me=busy=new Ab
     const photo=shot;if(seen.photo!==photo||!seen.lines){const bytes=Uint8Array.from(atob(photo),c=>c.charCodeAt(0)),r=await BagReader.read(bytes.buffer);if(!mine())return;seen={photo,lines:scrub(r.lines)}}
     const bags=BagReader.understand(seen.lines,known());reads=bags.map(x=>x.bag.name?flat(title(x.bag)):"");for(const x of bags)learned(x);
     if(first){if(!bags.length||!bags.every(exact)){sendPhoto();return}
-      items=bags.flatMap(x=>x.same);draw(`<p class="hint">Your phone knows this one, so no online search was needed.</p>${items.map(card).join("")}<div class="row"><button type="button" class="ghost" data-fc="more">Not this one? Search online</button><button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`);return}
+      items=bags.flatMap(x=>x.same);draw(`<p class="hint">Your phone knows this one, so no online search was needed.</p>${items.map(card).join("")}<div class="row"><button type="button" class="ghost" data-fc="more">Not this one? Search online</button><button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`,bags.length===1&&only(items));return}
     items=[];let html="";for(const x of bags){const from=items.length;items.push(...x.same);
       if(items.length>from)html+=`<p class="hint">This looks like one the app already knows:</p>`+items.slice(from).map((b,i)=>card(b,from+i)).join("")+`<p class="hint">Is it a different one? This is what I read:</p>`;
       const b={...x.bag,ai:true,sure:true,source:"",ground:x.bag.form==="ground",how:x.how,words:x.words};if(!b.gsize)delete b.gsize;if(b.ground)b.how.form="read";items.push(b);html+=card(b,items.length-1)}
     if(!items.length){fail(SAY.blank);return}
-    draw(`${why}<p class="hint">Read from your photo, on this device. The photo was not sent anywhere for this.</p>${html}<div class="row">${canAsk()&&online()&&!note?`<button type="button" class="ghost" data-fc="more">Look it up online too</button>`:""}<button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`)}
+    draw(`${why}<p class="hint">Read from your photo, on this device. The photo was not sent anywhere for this.</p>${html}<div class="row">${canAsk()&&online()&&!note?`<button type="button" class="ghost" data-fc="more">Look it up online too</button>`:""}<button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`,!note&&bags.length===1&&exact(bags[0])&&only(bags[0].same))}
   catch(e){if(mine())fail(e&&e.message==="reader-start"?SAY.old:SAY.blank)}
   finally{clearTimeout(slow);if(busy===me)busy=null}}
 // A new photo: this device looks first, because a coffee it knows needs no paid search. Then online if that can work right
@@ -135,7 +139,7 @@ async function ask(what,wait,photo=false){if(!allowed(()=>ask(what,wait,photo),p
     const found=scrub(isObj(j.result)&&Array.isArray(j.result.coffees)?j.result.coffees.slice(0,6):[]);if(busy!==me)return;
     items=found.map(toItem).filter(Boolean);
     if(photo&&items.length>1)code=null;if(!items.length){if(photo)readHere("The online search didn't find this coffee.");else problem(SAY.none);return}
-    draw(`<p class="hint">Found with AI. Check it against your bag.</p>${items.some(b=>b.share)?`<p class="hint">If you keep it, these facts help the next person too. Never your photo or who you are.</p>`:""}`+items.map(card).join("")+(items.length>1?`<button type="button" class="ghost" data-fc="all">Add them all to my coffees</button>`:""))}
+    draw(`<p class="hint">Found with AI. Check it against your bag.</p>${items.some(b=>b.share)?`<p class="hint">If you keep it, these facts help the next person too. Never your photo or who you are.</p>`:""}`+items.map(card).join("")+(items.length>1&&!goal?`<button type="button" class="ghost" data-fc="all">Add them all to my coffees</button>`:""))}
   catch(e){if(busy!==me)return;const m=e&&e.message;
     if(m==="sign-in")problem("Online search needs a free account, so nobody can misuse it.",`<button type="button" data-fc="sign">Sign in</button>`);
     else if(m==="unverified")problem("Confirm your email first: tap the link we sent you, then try again.",`<button type="button" class="ghost" data-fc="mail">Send the link again</button>`);
@@ -165,16 +169,16 @@ function fromCode(e,look=false){const r=BagReader.understand(asLines([e.roaster,
   if(b.ground&&x.gsize)b.gsize=x.gsize;return {b,same:r.same,bag:{form,decaf:b.decaf}}}
 // what this phone can say about a barcode, or null
 function knows(g){const own=beans.find(b=>(b.codes||[]).includes(g));if(own)return {own};const e=BagCodes.find(g);return e?fromCode(e,true):null}
-function gotCode(g){stop();fromPhoto=false;into="";const x=knows(g);
+function gotCode(g,asked=false){stop();fromPhoto=false;into="";const x=knows(g);
   if(!x){code={g,at:Date.now()};items=[];draw(`<p role="status">This barcode is new to me. Take a photo of the front of the bag, or type the name. Next time I'll know it.</p><div class="row"><button type="button" data-fc="shoot">Take a photo</button></div>`);return}
   code={g,at:Date.now(),known:true};
-  if(x.own){items=[x.own];draw(`<p class="hint">You have had this one before.</p>${card(x.own,0)}<div class="row" data-i="0"><button type="button" class="linkBtn" data-fc="wrong" data-code="${escH(g)}">Not this one?</button></div>`);return}
+  if(x.own){items=[x.own];draw(`<p class="hint">You have had this one before.</p>${card(x.own,0)}<div class="row" data-i="0"><button type="button" class="linkBtn" data-fc="wrong" data-code="${escH(g)}">Not this one?</button></div>`,!asked&&x.own);return}
   items=[...x.same,x.b];box.value=title(x.b).slice(0,box.maxLength>0?box.maxLength:100);
   draw((x.same.length?`<p class="hint">Your phone knows this one, so no online search was needed.</p>${x.same.map(card).join("")}<p class="hint">Is it a different one? This is what the barcode says:</p>`:`<p class="hint">Found by its barcode. No online search was needed.</p>`)
-    +card(x.b,items.length-1)+CREDIT+`<div class="row">${canAsk()&&online()?`<button type="button" class="ghost" data-fc="web">Look it up online too</button>`:""}<button type="button" class="ghost" data-fc="shoot">Take a photo of the front</button></div>`)}
+    +card(x.b,items.length-1)+CREDIT+`<div class="row">${canAsk()&&online()?`<button type="button" class="ghost" data-fc="web">Look it up online too</button>`:""}<button type="button" class="ghost" data-fc="shoot">Take a photo of the front</button></div>`,!asked&&(x.same.length?exact(x)&&only(x.same):x.b))}
 // a QR code helps when it names a coffee that this phone knows, or when its link is a product page
 function gotQr(q){const r=BagReader.understand(asLines([q.site.join(" "),q.words.join(" ")]),known())[0];
-  if(r&&r.same.length){stop();fromPhoto=false;items=r.same;box.value="";draw(`<p class="hint">Your phone knows this one, so no online search was needed.</p>${items.map(card).join("")}<div class="row"><button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`);return true}
+  if(r&&r.same.length){stop();fromPhoto=false;items=r.same;box.value="";draw(`<p class="hint">Your phone knows this one, so no online search was needed.</p>${items.map(card).join("")}<div class="row"><button type="button" class="ghost" data-fc="shoot">Take another photo</button></div>`,exact(r)&&only(items));return true}
   if(q.product&&q.words.length){box.value=[...new Set([...q.site,...q.words])].join(" ").slice(0,100);typed();return true}return false}
 function pixels(src,w,h,max){const f=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*f);c.height=Math.round(h*f);const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);return x.getImageData(0,0,c.width,c.height)}
 // a barcode in a photo: enough when it is in the list; otherwise it is remembered with the bag
@@ -189,6 +193,44 @@ async function watch(me){const told=new Set();while(me===opening&&stream){
       else{if(gotQr(u)){done();return}$("camTip").textContent="This QR code doesn't say which coffee it is. Photograph the front of the bag."}}}
   await new Promise(ok=>setTimeout(ok,300))}}
 const done=()=>{camClose();try{navigator.vibrate&&navigator.vibrate(40)}catch{/* no matter */}};
+// ---------- A photo where you choose the coffee for a brew ----------
+// The answer comes in a small window over the brew page, so nobody loses their place. A coffee that this phone surely knows is
+// chosen straight away; anything else takes one tap. "Not this one?" takes it back, and shows the other possibilities.
+const sheet=document.createElement("dialog");sheet.id="bagDlg";sheet.setAttribute("aria-labelledby","bagTitle");let byHand=-1;
+sheet.innerHTML=`<div class="camTop"><h2 id="bagTitle">Photo of your coffee</h2><button type="button" class="close" id="bagClose" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="bagBox"></div>`;
+document.body.append(sheet);
+function openSheet(){if(sheet.open)return;$("bagBox").append(out);try{sheet.showModal()}catch{sheet.setAttribute("open","")}}
+// the results go back to the Beans page
+function leave(){stop();goal=null;items=[];out.replaceChildren();later.before(out)}
+function shut(){leave();if(sheet.open)sheet.close()}
+sheet.addEventListener("close",()=>{if(out.parentNode===$("bagBox"))leave()});$("bagClose").onclick=shut;sheet.addEventListener("click",e=>{if(e.target===sheet)shut()});
+function bagPhoto(sel){goal={sel,k:sel==="bean"?"espresso":sm};code=null;reads=[];items=[];camera()}
+window.UIKIT_PHOTO=s=>bagPhoto(s.id);
+document.addEventListener("click",e=>{const t=e.target.closest("[data-bagphoto]");if(t){e.preventDefault();bagPhoto(t.dataset.bagphoto)}else if(e.target.closest("[data-notthis]")){e.preventDefault();notThis()}});
+function take(b){const g=goal,all=JSON.stringify(beans),was={bean:$(g.sel).value,ground:setup.ground},back={nodes:[...out.childNodes],items,reads,code,fromPhoto};
+  const id=keep(b,false),old=JSON.parse(all).find(x=>x.id===id)||null;
+  picked={g,id,old,was,back,off:!!b.off,own:!!(back.code&&old&&(old.codes||[]).includes(back.code.g))};shut();choose(g,id);if(g.sel!=="bean")toast(old&&!old.archived?"Chosen from your bags":"Added to your bags and chosen")}
+function choose(g,id){const b=beans.find(x=>x.id===id);if(!b)return;
+  if(g.sel==="bean"){back=null;box.value="";items=[];draw("");if(page!=="log")show("log");$("bean").value=id;$("bean").dispatchEvent(new Event("change",{bubbles:true}))}
+  else if(page==="recipe"&&sm===g.k&&$("sBean")){keepFields();setup.ground=b.ground?"pre":"whole";if(String(mset(sm).bean||"")!==String(id)){mset(sm).bean=id;dialBag(sm)}saveSetup();renderRecipe()}
+  else brewWith(g.k,id);
+  paintPicked();setTimeout(()=>{const el=$(g.sel);if(el&&!document.querySelector("dialog[open]"))goTo(el.closest("details,label"))},150)} // the page can grow above the choice, so show it
+function paintPicked(){for(const el of document.querySelectorAll("[data-picked]")){const s=$(el.dataset.picked),on=picked&&s&&picked.g.sel===s.id&&(s.id==="bean"||picked.g.k===sm)&&s.value===String(picked.id);
+  el.innerHTML=on?`<span class="hint">Chosen from your photo.</span> <button type="button" class="linkBtn" data-notthis>Not this one?</button>${picked.off?CREDIT:""}`:""}}
+const _rr=renderRecipe;renderRecipe=function(){_rr();paintPicked()};
+document.addEventListener("change",e=>{if(e.target.id==="bean"||e.target.id==="sBean")setTimeout(paintPicked)},true);
+function notThis(){const p=picked;picked=null;if(!p)return;const i=beans.findIndex(x=>x.id===p.id),used=shots.some(s=>s.bean==p.id);
+  // a bag that this photo added goes away again, unless a cup was already logged with it
+  if(i>=0){if(p.old)beans[i]={...p.old,upd:Date.now()};else if(!used)beans.splice(i,1)}
+  if(p.own&&i>=0){const x=beans[i];x.codes=(x.codes||[]).filter(c=>c!==p.back.code.g)}
+  save();fillBeans();
+  if(p.g.sel==="bean"){if([...$("bean").options].some(o=>o.value===p.was.bean)){$("bean").value=p.was.bean;$("bean").dispatchEvent(new Event("change",{bubbles:true}))}}
+  else{setup.ground=p.was.ground;mset(sm).bean=p.was.bean;dialBag(sm);saveSetup();renderRecipe()}
+  paintPicked();goal=p.g;if(p.own){gotCode(p.back.code.g,true);return}
+  ({items,reads,code,fromPhoto}=p.back);out.replaceChildren(...p.back.nodes);openSheet()}
+// typed in by hand after a photo that didn't work: straight back to the brew with it
+$("addBean").addEventListener("click",()=>{if(back&&byHand>=0&&beans.length>byHand){const g=back;byHand=-1;choose(g,beans[beans.length-1].id)}});
+const _sh=show;show=function(k,how){if(k!=="beans"){back=null;byHand=-1}_sh(k,how)};
 // ---------- What this phone learned from your corrections ----------
 function alike(a,b){const x=a.split(" "),y=b.split(" "),hit=(p,q)=>p.filter(w=>q.some(v=>v===w||near(w,v))).length;return hit(x,y)+hit(y,x)>=.8*(x.length+y.length)}
 function learned(x){if(!x.bag.name)return;const k=flat(title(x.bag)),b=beans.find(b=>(b.reads||[]).some(r=>alike(r,k)));if(b){x.same=[b];x.learned=true}}
@@ -267,13 +309,17 @@ function readCard(el,b){if(!b.ai)return;for(const f of el.querySelectorAll("[dat
 let count=0;
 // a name is handy, not required
 function freeName(){const base=(trText("My coffee")||"My coffee");let n=base,i=1;while(beans.some(x=>flat(title(x))===flat(n)))n=`${base} ${++i}`;return n}
+// the same coffee, also when one of the two says "Cafés" or "Coffee Roasters" and the other doesn't: never two bags of it
+const PLAIN=new Set([...SKIP,"cafes","coffees","roaster","roasters","roastery","koffiebranderij","branderij"]);
+const core=b=>{const ws=[...new Set(flat(title(b)).split(" "))],x=ws.filter(w=>!PLAIN.has(w));return (x.length?x:ws).sort().join(" ")};
+const twin=b=>{const xs=beans.filter(x=>x.id!=="mybeans"&&!!x.ground===!!b.ground),t=flat(title(b)),c=core(b);return xs.find(x=>flat(title(x))===t)||xs.find(x=>core(x)===c&&!!x.decaf===!!b.decaf)};
 function keep(b,past){let id=b.id;
-  if(b.ai){const same=into&&beans.find(x=>x.id===into)||beans.find(x=>x.id!=="mybeans"&&flat(title(x))===flat(title(b))&&!!x.ground===b.ground);
+  if(b.ai){const same=into&&beans.find(x=>x.id===into)||twin(b);
     const bag={roaster:b.roaster,name:b.name||b.roaster,roast:b.roast||"medium",robusta:b.robusta,startTemp:T0[b.roast]??92,notes:[b.roast?"":"Roast not stated.",b.notes].filter(Boolean).join(" ")};
     if(b.ground){bag.ground=true;if(b.gsize)bag.gsize=b.gsize}if(b.withRobusta&&b.robusta===null)bag.withRobusta=true;if(b.decaf)bag.decaf=true;if(b.roastDate)bag.roastDate=b.roastDate;if(b.source)bag.src=[[new URL(b.source).hostname.replace(/^www\./,""),b.source]];
     if(!b.name)bag.roaster="";
     if(same){id=same.id;if(!b.roast){delete bag.roast;delete bag.startTemp;delete bag.notes}if(b.robusta===null)delete bag.robusta;Object.assign(same,bag)}else{id=`b${Date.now()}${++count}`;beans.push({id,...bag})}}
-  else if(!beans.some(x=>x.id===id))beans.push({...b});
+  else if(!beans.some(x=>x.id===id)){const same=twin(b);if(same)id=same.id;else beans.push({...b})}
   const bag=beans.find(x=>x.id===id);bag.upd=Date.now();
   // what this phone learns from it: the barcode, and how the reader (mis)read the name. So next time it is recognised, also after a correction.
   const add=(k,v,n)=>{if(v&&!(bag[k]||[]).includes(v))bag[k]=[...(bag[k]||[]),v].slice(-n)};
@@ -289,11 +335,11 @@ const brewers=id=>`<b>How do you brew it?</b><div class="packs">${Object.entries
 
 out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const el=t.closest("[data-i]"),b=el&&items[+el.dataset.i],a=t.dataset.fc;
   if(t.dataset.brew){brewWith(t.dataset.brew,t.dataset.bag);return}
-  if(a==="have"||a==="past"){readCard(el,b);if(!title(b))b.name=freeName();const id=keep(b,a==="past");share(b);
+  if(a==="have"||a==="past"){readCard(el,b);if(!title(b))b.name=freeName();if(goal){take(b);share(b);return}const id=keep(b,a==="past");share(b);
     if(a==="past"){el.innerHTML=`<b>${escH(title(b))}</b><span class="hint">Saved with your past coffees.</span>`;toast("Bag added");return}
-    if(back){brewWith(back,id);return}
+    if(back){choose(back,id);return}
     el.innerHTML=`<b>${escH(title(b))}</b><span class="hint">Saved with your coffees.</span>${brewers(id)}`;toast("Bag added");return}
-  if(a==="wrong"){const x=beans.find(x=>x.id===(b&&b.id)),g=t.dataset.code;if(x&&x.codes){x.codes=x.codes.filter(c=>c!==g);x.upd=Date.now();save()}gotCode(g);return}
+  if(a==="wrong"){const x=beans.find(x=>x.id===(b&&b.id)),g=t.dataset.code;if(x&&x.codes){x.codes=x.codes.filter(c=>c!==g);x.upd=Date.now();save()}gotCode(g,true);return}
   if(a==="all"){code=null;reads=[];out.querySelectorAll("[data-i]").forEach(c=>{const x=items[+c.dataset.i];if(!c.querySelector("[data-fc]"))return;readCard(c,x);if(title(x)){keep(x,false);share(x);c.innerHTML=`<b>${escH(title(x))}</b><span class="hint">Saved with your coffees.</span>`}});t.remove();toast("Bags added");return}
   if(a==="web"){const q=box.value.trim();ask(async()=>({q}),"Looking for your coffee…");return}
   if(t.dataset.word!=null){const f=el.querySelector("[data-f=name]");f.value=t.classList.contains("on")?f.value.replace(t.dataset.word,"").replace(/\s+/g," ").trim():(el.querySelector(".fcWords .on")?`${f.value} ${t.dataset.word}`:t.dataset.word).slice(0,90);t.classList.toggle("on");t.setAttribute("aria-pressed",t.classList.contains("on"));return}
@@ -301,19 +347,19 @@ out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)
   if(a==="shoot"){camera();return}
   if(a==="more"){sendPhoto();return}
   if(a==="ok"){setup.aiOk=new Date().toISOString().slice(0,10);saveSetup();const go=again;again=null;if(go)go();return}
-  if(a==="no"||a==="stop"){stop();again=null;typed();return}
+  if(a==="no"||a==="stop"){stop();again=null;if(goal)shut();else typed();return}
   if(a==="sign"){openWho(true);return}
   if(a==="mail"){t.disabled=true;try{await window.cafeSync.sendConfirmation();toast("Link sent. Check your inbox.")}catch{t.disabled=false;toast("Not sent. Try again later.",0,1)}return}
-  if(a==="self"){const p=$("addBag");p.hidden=false;p.open=true;if(box.value.trim())$("nbName").value=box.value.trim();goTo($("nbName"));$("nbName").focus({preventScroll:true})}});
-box.addEventListener("input",()=>{if(code&&code.known)code=null;typed()});
-$("fcPhoto").onclick=()=>{code=null;camera()};
+  if(a==="self"){if(goal){const g=goal;shut();show("beans");back=g;byHand=beans.length}const p=$("addBag");p.hidden=false;p.open=true;if(box.value.trim())$("nbName").value=box.value.trim();goTo($("nbName"));$("nbName").focus({preventScroll:true})}});
+box.addEventListener("input",()=>{goal=null;if(code&&code.known)code=null;typed()});
+$("fcPhoto").onclick=()=>{goal=null;code=null;camera()};
 $("fcLater").addEventListener("click",e=>{const t=e.target.closest("[data-later]"),b=t&&beans.find(x=>x.id===t.dataset.later);if(!b)return;
   if(t.dataset.no!=null){delete b.later;b.upd=Date.now();save();waiting();return}
-  box.value=title(b);typed();into=b.id;ask(async()=>({q:title(b).slice(0,100)}),"Looking for your coffee…")});
+  goal=null;box.value=title(b);typed();into=b.id;ask(async()=>({q:title(b).slice(0,100)}),"Looking for your coffee…")});
 for(const el of [$("fcFile"),$("camSnap")])el.addEventListener("change",()=>{const f=el.files[0];el.value="";if(!f)return;stop();items=[];draw(`<p class="fcBusy" role="status">Reading your photo…</p>`);shrink(f).then(gotPhoto,()=>problem(SAY["bad-photo"]))});
 // "Not in the list? Find your coffee" on a recipe page (dialin.js): come back to that brewer afterwards
-document.addEventListener("click",e=>{if(!e.target.closest("[data-find]"))return;back=sm;show("beans");box.focus({preventScroll:true});goTo($("findBox"))});
-$("nbPhoto").onclick=()=>{$("findBox").scrollIntoView({behavior:"instant"});code=null;camera()}; // at once: the camera window keeps the page where it is
+document.addEventListener("click",e=>{if(!e.target.closest("[data-find]"))return;show("beans");back={k:sm,sel:"sBean"};box.focus({preventScroll:true});goTo($("findBox"))});
+$("nbPhoto").onclick=()=>{$("findBox").scrollIntoView({behavior:"instant"});goal=null;code=null;camera()}; // at once: the camera window keeps the page where it is
 // The reader is 13 MB. On Wi-Fi it comes by itself when someone looks at their coffees; otherwise after a tap, or with the first photo.
 const free=()=>!!link&&!link.saveData&&(link.type==="wifi"||link.type==="ethernet");
 let asked=false;function autoGet(){if(has||asked||!online()||!free())return;asked=true;BagReader.get().then(checkReader,()=>{asked=false})}
@@ -324,7 +370,9 @@ waiting();BagCodes.have().then(x=>{if(x)BagCodes.open().catch(()=>{})});
 hint();checkReader();poolLoad();
 
 // ---------- Portuguese and Dutch ----------
-const TX=[["From the barcode","Do código de barras","Van de streepjescode"],["Contains information from","Contém informação do","Bevat informatie van"],[", made available under the",", disponibilizada ao abrigo da",", beschikbaar onder de"],
+const TX=[["Take a photo of your bag","Tira uma foto ao teu pacote","Maak een foto van je zak"],
+["Brew with this one","Fazer com este","Hiermee zetten"],["Chosen from your photo.","Escolhido pela tua foto.","Gekozen met je foto."],["Chosen from your bags","Escolhido dos teus pacotes","Gekozen uit je zakken"],["Added to your bags and chosen","Juntado aos teus pacotes e escolhido","Toegevoegd aan je zakken en gekozen"],
+["From the barcode","Do código de barras","Van de streepjescode"],["Contains information from","Contém informação do","Bevat informatie van"],[", made available under the",", disponibilizada ao abrigo da",", beschikbaar onder de"],
 ["This barcode is new to me. Take a photo of the front of the bag, or type the name. Next time I'll know it.","Este código de barras é novo para mim. Tira uma foto à frente do pacote ou escreve o nome. Da próxima vez já o conheço.","Deze streepjescode is nieuw voor mij. Maak een foto van de voorkant van de zak of typ de naam. De volgende keer ken ik hem."],
 ["Take a photo","Tirar uma foto","Maak een foto"],["Take a photo of the front","Tirar uma foto à frente","Maak een foto van de voorkant"],["You have had this one before.","Já tiveste este.","Deze heb je al eens gehad."],["Not this one?","Não é este?","Niet deze?"],
 ["Is it a different one? This is what the barcode says:","É outro? Isto é o que diz o código de barras:","Is het een andere? Dit zegt de streepjescode:"],["Found by its barcode. No online search was needed.","Encontrado pelo código de barras. Não foi preciso procurar na internet.","Gevonden met de streepjescode. Online zoeken was niet nodig."],
@@ -375,5 +423,5 @@ const TX=[["From the barcode","Do código de barras","Van de streepjescode"],["C
 ["Confirm your email first: tap the link we sent you, then try again.","Confirma primeiro o teu email: toca no link que te enviámos e tenta de novo.","Bevestig eerst je e-mailadres: tik op de link die we je stuurden en probeer het opnieuw."],["Send the link again","Enviar o link outra vez","Stuur de link opnieuw"],["Link sent. Check your inbox.","Link enviado. Vê o teu email.","Link verstuurd. Kijk in je inbox."],["Not sent. Try again later.","Não foi enviado. Tenta mais tarde.","Niet verstuurd. Probeer het later opnieuw."],["Online search doesn't work right now. Try again later.","A pesquisa na internet não está a funcionar agora. Tenta mais tarde.","Online zoeken werkt nu niet. Probeer het later opnieuw."],
 ["Saved with your past coffees.","Guardado nos cafés que já tiveste.","Bewaard bij je eerdere koffies."],["Saved with your coffees.","Guardado nos teus cafés.","Bewaard bij je koffies."],["How do you brew it?","Como o vais preparar?","Hoe zet je hem?"],["Bags added","Pacotes juntados","Zakken toegevoegd"],["Looking for your coffee…","A procurar o teu café…","Je koffie zoeken…"],["Reading your photo…","A ler a tua foto…","Je foto lezen…"]];
 for(const [en,pt,nl] of TX){if(!(en in PT))PT[en]=pt;if(!(en in NL))NL[en]=nl}
-trTree($("findBox"));trTree(cam);trTree($("addBag"));
+trTree($("findBox"));trTree(cam);trTree(sheet);document.querySelectorAll("[data-bagphoto]").forEach(b=>trTree(b.parentNode));trTree($("addBag"));
 })();
