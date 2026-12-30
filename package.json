@@ -15,6 +15,7 @@
     "test:find-ui": "node tests/find-ui.mjs",
     "test:brewers": "node tests/brewers.mjs",
     "test:glitches": "node tests/glitches.mjs",
+    "test:look": "node tests/look.mjs",
     "test:keyboard": "node tests/keyboard.mjs",
     "test:guided": "node tests/guided.mjs",
     "test:guest": "node tests/guest.mjs",

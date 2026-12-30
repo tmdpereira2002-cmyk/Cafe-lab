@@ -51,6 +51,10 @@ jobs:
               npm run test:guest
               npm run test:setups
               npm run test:learn
+          - name: Pictures and readable text
+            browser: chromium
+            run: |
+              npm run test:look
           - name: Coffee finder
             browser: chromium
             run: |
