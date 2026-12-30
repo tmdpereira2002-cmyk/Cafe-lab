@@ -4,8 +4,7 @@
 name: keyboard
 on:
   workflow_dispatch:
-  push:
-    branches: [main, claude/project-thread-52e8dx]
+  pull_request:
     paths: [keyboard.js, "tests/device/**", .github/workflows/keyboard.yml]
 permissions:
   contents: read
