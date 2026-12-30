@@ -24,7 +24,7 @@ const CH_ESP=["espresso","ristretto","lungo","two"],CH_ALL="all";
 const chStyleOf=s=>STYLES[s.style]?s.style:"espresso",chBrew=k=>hasKey(CHART_BOX,k);
 // a bigger pour-over or phin drains for longer, so the times in the box follow the grams (as sizeF does for the recipe)
 const CH_GROW=["v60","iced","phin"];
-function chBox(k,dose){if(chBrew(k)){const [lo,hi,a,b,free]=CHART_BOX[k],m=METHODS[Object.keys(METHODS).find(x=>METHODS[x].style===k)],f=dose>0&&CH_GROW.includes(k)?between((dose/m.c)**.3,.8,2):1;return {lo,hi,tLo:f===1?a:round(a*f,5),tHi:f===1?b:round(b*f,5),free:!!free}}const s=STYLES[k]||STYLES.espresso;return {lo:s.lo,hi:s.hi,tLo:s.tLo,tHi:s.tHi}}
+function chBox(k,dose,model){if(chBrew(k)){const [lo,hi,a0,b0,free]=CHART_BOX[k],[a,b]=k==="v60"&&model?pourModel(model).box:[a0,b0],m=METHODS[Object.keys(METHODS).find(x=>METHODS[x].style===k)],f=dose>0&&CH_GROW.includes(k)?between((dose/m.c)**.3,.8,2):1;return {lo,hi,tLo:f===1?a:round(a*f,5),tHi:f===1?b:round(b*f,5),free:!!free}}const s=STYLES[k]||STYLES.espresso;return {lo:s.lo,hi:s.hi,tLo:s.tLo,tHi:s.tHi}}
 // Your own box: cups you called just right stretch the target, up to a third beyond it. Further out is more likely a typing slip.
 function chOwn(b,xs){const o={...b},near=(v,lo,hi)=>v>=lo*.7&&v<=hi*1.35;let n=0;
   for(const s of xs){if(s.example||s.taste==null||+s.taste||+s.strength)continue;const r=s.yield/s.dose,t=b.free||!(s.time>0)?null:+s.time;if(!near(r,b.lo,b.hi)||(t!=null&&!near(t,b.tLo,b.tHi)))continue;
@@ -36,8 +36,8 @@ function chTicks(a,b,steps){const st=steps.find(x=>(b-a)/x<=6)||steps[steps.leng
 // how far the axes reach: the box in the middle, wider when cups lie outside it, but never so wide that the box gets tiny
 function chView(k,xs){
   if(k===CH_ALL)return {x:[-3,3],y:[-3,3],box:[-1,1,-1,1],L:128,xt:[[-2,"shorter"],[0,"on target"],[2,"longer"]],yt:[[2,"weaker"],[0,"on target"],[-2,"stronger"]],
-    fx:s=>{const b=chBox(chStyleOf(s),s.dose);return b.free?0:(s.time-(b.tLo+b.tHi)/2)/((b.tHi-b.tLo)/2)},fy:s=>{const b=chBox(chStyleOf(s));return (s.yield/s.dose-(b.lo+b.hi)/2)/((b.hi-b.lo)/2)}};
-  const b=chBox(k,(xs[xs.length-1]||{}).dose),tw=b.tHi-b.tLo,rw=b.hi-b.lo,ts=xs.filter(s=>s.time>0).map(s=>s.time),rs=xs.map(s=>s.yield/s.dose);
+    fx:s=>{const b=chBox(chStyleOf(s),s.dose,s.model);return b.free?0:(s.time-(b.tLo+b.tHi)/2)/((b.tHi-b.tLo)/2)},fy:s=>{const b=chBox(chStyleOf(s));return (s.yield/s.dose-(b.lo+b.hi)/2)/((b.hi-b.lo)/2)}};
+  const b=chBox(k,(xs[xs.length-1]||{}).dose,(xs[xs.length-1]||{}).model),tw=b.tHi-b.tLo,rw=b.hi-b.lo,ts=xs.filter(s=>s.time>0).map(s=>s.time),rs=xs.map(s=>s.yield/s.dose);
   const x=chBrew(k)?[Math.max(0,Math.min(b.tLo-tw*.8,Math.max(b.tLo-tw*3,Math.min(...ts,b.tLo)))),Math.max(b.tHi+tw*.8,Math.min(b.tHi+tw*3,Math.max(...ts,b.tHi)*1.03))]:[10,50];
   const y=chBrew(k)?[Math.max(0,Math.min(b.lo-rw,Math.max(b.lo-rw*3,Math.min(...rs,b.lo)))),Math.max(b.hi+rw,Math.min(b.hi+rw*3,Math.max(...rs,b.hi)*1.02))]:[1,Math.max(3,Math.ceil(b.hi+1.3))];
   const own=chOwn(b,xs),bx=o=>b.free?[...x,o.lo,o.hi]:[o.tLo,o.tHi,o.lo,o.hi];return {x,y,b,box:bx(b),own:own&&bx(own),L:72,xt:chTicks(...x,chBrew(k)?[30,60,120,180,300,3600,7200,14400,21600,28800]:[10]).map(t=>[t,chTime(k,t)]),yt:chTicks(...y,[1,2,5,10]).map(r=>[r,`1:${r}`]),fx:s=>s.time,fy:s=>s.yield/s.dose}}

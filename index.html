@@ -447,6 +447,7 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
 .topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (min-width:640px){.topics{grid-template-columns:repeat(4,minmax(0,1fr))}}.topics .card .txt{padding:10px 12px 13px;gap:2px}.topics .card h3{font-size:16.5px}.topics .card .art text{display:none}
 #learnHome:not([hidden]){display:flex;flex-direction:column;gap:16px}.fixIt h2{font-size:21px}
 .gearCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;background:var(--surface);background-image:none!important;color:var(--ink);font:inherit;padding:14px}.gearPics{display:flex;gap:6px}.gearPics span{width:62px;height:66px;border-radius:14px;background:var(--gold-soft);display:grid;place-items:center;overflow:hidden}.gearPics svg{width:56px;height:58px}.gearTx{display:flex;flex-direction:column;gap:2px;min-width:0}.gearTx b{font:700 17px var(--display);font-stretch:88%}.gearGo{color:var(--crema);font-weight:600;font-size:14.5px}
+.kitList,.suRest,.suKit:not([hidden]){display:flex;flex-direction:column;gap:14px}.kitList .gearTx b,.kitRow b{overflow-wrap:anywhere}.suM{display:contents}.kitFilter .suM,.kitFilter .espOnly,.kitFilter #suUsual,.kitNew #suUsual,.kitNew #suGen,.kitNew .suRest,.kitNew .installBox{display:none}.kitRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.kitRow button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px 8px 8px;min-height:64px;border-radius:14px}.kitRow svg{width:40px;height:44px;flex:none}.kitRow .gearTx b{font-size:15px}.kitRow .hint{font-size:13px}.kitNow{margin:0}
 .gearCard #setupLine{display:block;white-space:normal;font-size:13.5px}.youList>.youRow,.youLang>.langBtn{border-radius:0}.youRow[data-state="synced"]>.ico:first-child{color:var(--good)}
 .runBar{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;z-index:5;display:flex;justify-content:flex-start;gap:12px;align-items:center;background:var(--ink);background-image:none!important;color:var(--bg);border-radius:20px;padding:8px 14px 8px 8px;box-shadow:0 16px 34px -14px rgba(0,0,0,.6);text-align:left}.runBar[hidden]{display:none}.runBar svg.mpic{width:44px;height:44px;border-radius:12px;background:#F6E9D6}.runBar .rbTx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.runBar .rbTx span{font-weight:500;font-size:13.5px;opacity:.85}.runBar .num{font-size:19px}
 @media (max-width:360px){.nextMain{grid-template-columns:minmax(0,1fr) 92px}.nextMain>svg.dial,.nextMain>svg,.nextMain .art{width:92px;height:92px}.nextMain .art svg{width:74px;height:74px}.mtile svg.mpic{width:58px;height:58px}.gearCard{grid-template-columns:auto minmax(0,1fr)}.gearGo{display:none}}
@@ -595,6 +596,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
   <!-- BREW: the start page -->
   <section id="s-brew" data-stab hidden>
     <div class="nextCup" id="nextCup" hidden></div>
+    <div id="kitStrip" hidden></div>
     <div class="secHead"><h2>What are you making?</h2></div>
     <p class="hint askHint" id="askHint" hidden>Tap it: you get the amounts, a timer, and one tip for next time.</p>
     <div class="methods" id="methods"></div>
@@ -666,6 +668,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
   </section>
   <section id="s-you" data-stab hidden>
     <button type="button" class="panel gearCard" id="setupBtn"><span class="gearPics" id="gearPics" aria-hidden="true"></span><span class="gearTx"><b>Your gear</b><span class="hint" id="setupLine"></span></span><span class="gearGo">Change</span></button>
+    <div id="kitList" class="kitList"></div>
     <div class="panel youList">
       <button type="button" class="youRow" id="whoBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle class="t" cx="12" cy="8.2" r="3.7"/><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg><span class="youTxt"><b id="whoName">Sign in</b><span class="hint" id="youAcctLine">Optional: keep your coffee in step on all your devices.</span></span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="langWrap youLang"><button type="button" class="youRow langBtn" id="langBtn" aria-label="Language: English (EN)" aria-controls="langMenu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24"><circle class="t" cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.6 2.4 3.9 5.3 3.9 8.6s-1.3 6.2-3.9 8.6c-2.6-2.4-3.9-5.3-3.9-8.6s1.3-6.2 3.9-8.6z"/></svg><span class="youTxt"><b>Language</b><span class="hint">English, Português, Nederlands</span></span><span id="langCode">EN</span></button><div class="langMenu" id="langMenu" hidden><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="pt" lang="pt">Português</button><button type="button" data-lang="nl" lang="nl">Nederlands</button></div></div>
@@ -687,7 +690,8 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <dialog id="sheet" aria-labelledby="sheetTitle"><div style="position:relative"><div class="sheetArt" id="sheetArt"></div><button class="close" type="button" id="closeSheet" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheetBody" id="sheetBody"></div></dialog>
 <dialog id="setupDlg" aria-labelledby="setupTitle"><form class="sheetBody" id="setupForm" method="dialog" novalidate>
   <div class="row spread" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><h2 id="setupTitle" style="flex:1;min-width:0;margin:0">Your setup</h2><button class="close" style="position:static" type="button" id="closeSetup" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p class="hint">Pick your gear. The grind settings, tips and recipes change to match what you have.</p>
+  <div id="suKit" class="suKit" hidden></div>
+  <p class="hint" id="suIntro">Pick your gear. The grind settings, tips and recipes change to match what you have.</p>
   <label class="field"><span>Grinder</span><select id="suGrinder" data-picker data-picker-add></select></label>
   <p class="hint" id="suGrinderHow"></p><p class="hint mineNote" id="suMineG" hidden></p>
   <div class="eqShow" id="suGrinderArt"></div>
@@ -698,7 +702,8 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
     <label class="field"><span>Smallest step</span><input id="cgStep" type="number" inputmode="decimal" step="0.1" class="num"></label>
     <label class="field"><span>Typical espresso setting</span><input id="cgStart" class="num"></label>
   </div>
-  <label class="field"><span>Seconds one step changes the shot</span><input id="suSec" type="number" inputmode="decimal" step="0.1" class="num"><span class="sub" id="suSecHint"></span></label>
+  <label class="field espOnly"><span>Seconds one step changes the shot</span><input id="suSec" type="number" inputmode="decimal" step="0.1" class="num"><span class="sub" id="suSecHint"></span></label>
+  <div class="suM">
   <label class="field"><span>Machine</span><select id="suMachine" data-picker data-picker-add></select></label>
   <p class="hint mineNote" id="suMineM" hidden></p><div class="eqShow" id="suMachineArt"></div>
   <details class="byShape" id="suMachineShape"><summary>Not sure of the name? Pick by shape</summary><div class="shapeGrid" data-for="suMachine"></div><div class="shapeModels" data-for="suMachine"></div></details>
@@ -708,10 +713,12 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
     <label class="row" style="gap:8px"><input type="checkbox" id="cmPre" style="width:22px;height:22px">Has pre-infusion</label>
     <label class="row" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" id="cmPress" style="width:22px;height:22px;flex:none"><span>Uses a pressurized (dual-wall) basket</span></label>
   </div>
-  <div class="row" id="suFeatures"></div><p class="hint" id="suNoMachine" hidden>Your brewers are on the Brew page: moka pot, pour-over, French press, AeroPress and more. No machine needed.</p>
-  <div class="grid"><label class="field"><span>Temperature</span><select id="suUnits"><option value="C">°C</option><option value="F">°F</option></select></label><label class="field"><span>Language</span><select id="suLang"><option value="en">English</option><option value="pt">Português</option><option value="nl">Nederlands</option></select></label></div>
-  <div class="grid"><label class="field"><span>What do you usually make?</span><select id="suDrink"></select></label><label class="field"><span>Usual dose (g)</span><input id="suDose" type="number" inputmode="decimal" step="0.1" class="num"></label></div>
+  <div class="row" id="suFeatures"></div></div><p class="hint" id="suNoMachine" hidden>Your brewers are on the Brew page: moka pot, pour-over, French press, AeroPress and more. No machine needed.</p>
+  <div class="grid" id="suGen"><label class="field"><span>Temperature</span><select id="suUnits"><option value="C">°C</option><option value="F">°F</option></select></label><label class="field"><span>Language</span><select id="suLang"><option value="en">English</option><option value="pt">Português</option><option value="nl">Nederlands</option></select></label></div>
+  <div class="grid" id="suUsual"><label class="field"><span>What do you usually make?</span><select id="suDrink"></select></label><label class="field"><span>Usual dose (g)</span><input id="suDose" type="number" inputmode="decimal" step="0.1" class="num"></label></div>
   <button type="submit">Save setup</button>
+  <button type="button" class="ghost danger" id="kitDel" hidden></button>
+  <div class="suRest">
   <p class="hint">Run a café or train baristas? <a href="https://tmdpereira2002-cmyk.github.io/cafe-lab-business/" target="_blank" rel="noopener">Open Café Lab Business</a>, the separate app for cafés: boss and trainee menus, cost calculators and a commercial machine guide.</p>
   <button type="button" class="linkBtn" id="replayTour">Show the tour again</button>
   <div class="legalBox"><h3>Privacy and legal</h3><p class="hint">No ads, no tracking, no analytics. Without an account, everything stays on this device.</p>
@@ -719,6 +726,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
   <p class="hint">Brand and product names belong to their owners. Café Lab isn't affiliated with or endorsed by them.</p>
   <button type="button" class="ghost danger" id="eraseDevice">Erase all Café Lab data on this device</button></div>
   <p class="hint appLink" hidden>Want it offline? <a href="https://tmdpereira2002-cmyk.github.io/Cafe-lab/" target="_blank" rel="noopener">Install the Café Lab app</a>. It opens without internet.</p>
+  </div>
 </form></dialog>
 <dialog id="gearDlg" aria-labelledby="gearTitle"><form class="sheetBody" id="gearForm" method="dialog" novalidate>
   <div class="row spread" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><h2 id="gearTitle" style="flex:1;min-width:0;margin:0">Add your grinder</h2><button class="close" style="position:static" type="button" id="closeGear" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -760,8 +768,10 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
 <script src="cups.js"></script>
 <script src="chart.js"></script>
 <script src="brewers.js"></script>
+<script src="pourover.js"></script>
 <script src="app.js"></script>
 <script src="guided.js"></script>
+<script src="setups.js"></script>
 <script src="read-bag.js"></script>
 <script src="scan.js"></script>
 <script src="find-coffee.js"></script>
