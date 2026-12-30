@@ -24,7 +24,8 @@ async function visit(isBroken) {
   await p.goto(url); await p.waitForFunction(() => window.cafeLabReady === true); await p.evaluate(async () => { await navigator.serviceWorker.ready; localStorage.setItem("keepMe", "1"); }); await p.waitForTimeout(500);
   old = false; p.on("load", () => loads++); await p.goto(url); return { ctx, p, loads: () => loads };
 }
-{ const { ctx, p, loads } = await visit(false); await p.waitForFunction(() => window.cafeLabReady === true && !document.getElementById("rescue"), null, { timeout: 30000 }); await p.waitForTimeout(500);
+{ const { ctx, p, loads } = await visit(false); await p.waitForFunction(() => window.cafeLabReady === true && !document.getElementById("rescue"), null, { timeout: 30000 });
+  for (let i = 0; i < 100 && loads() < 2; i++) await p.waitForTimeout(100); await p.waitForTimeout(500); // the app is ready before the page's load event: on a slow computer that comes later
   assert.equal(loads(), 2, "opened again once"); assert.equal(await p.evaluate(() => localStorage.getItem("keepMe") + sessionStorage.getItem("startAgain")), "1null"); await ctx.close(); }
 { // a version that really is broken: one more try, then the rescue screen, no endless loop
   const { ctx, p, loads } = await visit(true); await p.waitForFunction(() => document.getElementById("rescue") && !document.querySelector("body>[role=status][style*='10000']"), null, { timeout: 30000 }); await p.waitForTimeout(3000); assert.equal(loads(), 2); await ctx.close(); }
