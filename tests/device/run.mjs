@@ -13,7 +13,7 @@ export async function run(d, { base, apps = process.env.APP === "business" ? ["/
       await d.tapAt(x, y); await sleep(350);
       const t = await E(() => window.__tap); if (t) off = y - t.y * d.px; else { off = d.guess + [25, -20, 0, 0][n] * d.px; if (n && d.clear) await d.clear(); } // nothing felt: start again from the usual place, and close any question of the browser's own that lies over the page
       if (n === 3 && !(t && +t.i === i)) console.log("tap", JSON.stringify({ p, x, y, t, off, px: d.px }));
-      if (t && +t.i === i) return true; await E(() => { document.activeElement && document.activeElement.blur(); return 1; }); await sleep(300); }
+      if (t && +t.i === i) return true; await E(() => { document.activeElement && document.activeElement.blur(); scrollBy({ top: -40, behavior: "instant" }); return 1; }); await sleep(400); } // Safari sometimes shows an older scroll position: move once more
     return false; };
   const about = () => E(() => { const v = visualViewport; return { js: !!document.getElementById("kbCss"), touch: navigator.maxTouchPoints, coarse: matchMedia("(any-pointer:coarse)").matches, inner: innerHeight, client: document.documentElement.clientHeight, w: document.documentElement.clientWidth, vv: v.height, vt: v.offsetTop, eye: KB.eye(), scale: v.scale, y: scrollY, cls: document.documentElement.className, ev: window.__ev, ua: navigator.userAgent }; });
   const check = async (what, i) => { let s, top, low, real; for (let n = 0; n < 8; n++) { await sleep(250); s = await E(i => ({ ...KB.see(i), ok: KB.ok(KB.see(i)) }), i); 

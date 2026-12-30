@@ -50,6 +50,7 @@ const pages = await Promise.allSettled(DEVICES.map(async ([name, width, height, 
   // every other field of the app, on every page and in every window
   const each = async where => {
     const n = await p.evaluate(() => { const top = [...document.querySelectorAll("dialog[open]")].pop() || document.querySelector("main") || document.body; let n = 0; document.querySelectorAll("[data-kbt]").forEach(e => e.removeAttribute("data-kbt")); top.querySelectorAll("input,textarea").forEach(e => { if (!/^(button|checkbox|radio|range|file|color|date|hidden)$/.test(e.type) && !e.readOnly && !e.disabled && e.checkVisibility()) e.dataset.kbt = n++; }); return n; });
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll("[data-kbt]")].filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.id || e.outerHTML.slice(0, 90))), [], `${name}: iPhones zoom in on letters under 16px: ${where}`);
     for (let i = 0; i < n; i++) { const sel = `[data-kbt="${i}"]`; if (!(await p.locator(sel).count())) continue;
       await p.locator(sel).evaluate(e => e.focus()); await keyboard(true); await p.waitForTimeout(20); fields++;
       assert.ok(await seen(sel), `${name}: hidden while typing: ${where}, ${await p.locator(sel).evaluate(e => e.id || e.outerHTML.slice(0, 120))}`);
