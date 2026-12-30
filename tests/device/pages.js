@@ -50,6 +50,9 @@ window.KB = (() => {
       const nav = document.querySelector("body>nav"), r0 = e.getBoundingClientRect(), v = visualViewport, low = nav && !e.closest("dialog") ? nav.getBoundingClientRect().top : eye() + v.height;
       if (r0.bottom > low - 4 && !e.closest("dialog")) scrollBy({ top: r0.bottom - low + 8, behavior: "instant" });
       const r = e.getBoundingClientRect(); if (!r.width) return null; return { x: r.left + Math.min(r.width / 2, 60), y: r.top + Math.min(r.height / 2, 24), vt: eye() }; },
+    // where the field is now, without moving anything, and how far a finger has to move the page to get it just above the bottom
+    where(i) { const e = document.querySelector(`[data-kbt="${i}"]`); if (!e) return null; const r = e.getBoundingClientRect(), nav = document.querySelector("body>nav"), v = visualViewport, low = nav && !e.closest("dialog") ? nav.getBoundingClientRect().top : eye() + v.height;
+      return r.width ? { x: r.left + Math.min(r.width / 2, 60), y: r.top + Math.min(r.height / 2, 24), vt: eye(), away: Math.round(Math.min(r.bottom, r.top + 60) - low + 30), h: Math.round(v.height), sy: Math.round(scrollY), doc: document.documentElement.scrollHeight } : null; },
     watch() { window.__tap = null; addEventListener("pointerdown", e => { window.__tap = { y: e.clientY - eye(), i: e.target.dataset ? e.target.dataset.kbt : null, on: e.target.tagName + "." + (e.target.id || e.target.className) }; }, { once: true, capture: true }); },
     // where is the field now?
     see(i) { const e = document.querySelector(`[data-kbt="${i}"]`), v = visualViewport; if (!e) return { gone: true }; const r = e.getBoundingClientRect(), x = Math.max(1, Math.min(innerWidth - 2, r.left + Math.min(r.width / 2, 60))), hit = document.elementFromPoint(x, r.top + Math.min(r.height / 2, 20));

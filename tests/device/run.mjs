@@ -8,6 +8,8 @@ export async function run(d, { base, apps = process.env.APP === "business" ? ["/
   const tap = async i => { // finger on field i; the browser's own bars move, so learn from each tap where the page starts
     for (let n = 0; n < 4; n++) {
       let p = await E(i => KB.place(i), i); for (let m = 0; m < 6; m++) { if (!p) return false; await sleep(250); const q = await E(i => KB.place(i), i); const still = q && Math.abs(q.y - p.y) < 1 && q.vt === p.vt; p = q; if (still) break; } // wait until the keyboard of the last field is gone
+      if (n && d.drag) for (let m = 0; m < 8; m++) { p = await E(i => KB.where(i), i); if (!p || p.away <= 0 && p.away > 100 - p.h) break; await d.drag(Math.max(-250, Math.min(250, p.away)), p.h); await sleep(700); } // missed: scroll there with a finger, like a person
+      if (n && p) console.log("again", i, n, JSON.stringify(p), JSON.stringify(await E(() => window.__tap)));
       if (!p) return false; await E(() => { KB.watch(); return 1; });
       const x = p.x * d.px, y = Math.max(d.top || 0, (p.y - p.vt) * d.px + (off ?? d.guess)); // never on the browser's own buttons
       await d.tapAt(x, y); await sleep(350);

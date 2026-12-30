@@ -11,7 +11,8 @@ const S = "/session/" + (await req("POST", "/session", { capabilities: { alwaysM
 const native = (cmd, a = {}) => req("POST", S + "/execute/sync", { script: "mobile: " + cmd, args: [a] });
 let opened = false; const tops = new Map();
 const d = { name, px: 1, guess: 62, slow: true, eval: page, evalAsync: js => page(`return ${js}`),
-  open: async u => { if (opened) await page(`setTimeout(() => { location.href = ${JSON.stringify(u)}; }, 50)`).catch(() => {}); else execFileSync("xcrun", ["simctl", "openurl", udid, u]); opened = true; await sleep(3000); },
+  open: async u => { if (opened) await page(`setTimeout(() => { location.href = ${JSON.stringify(u)}; }, 50)`).catch(() => {}); else for (let n = 0; ; n++) try { execFileSync("xcrun", ["simctl", "openurl", udid, u]); break; } catch (e) { if (n > 4) throw e; console.log("Safari did not open yet"); await sleep(15000); } opened = true; await sleep(3000); },
+  drag: (by, h) => { const from = Math.round(62 + h / 2 + by / 2); return native("dragFromToForDuration", { duration: 0.1, fromX: 8, fromY: from, toX: 8, toY: from - by }); }, // along the edge, where nothing can be pressed
   tapAt: (x, y) => native("tap", { x, y }),
   clear: () => name === "iPhone" ? native("tap", { x: 364, y: 614 }) : null, // the cross of Safari's own first-time tip, which lies over the page
   type: async t => { try { const el = await req("GET", S + "/element/active"); await req("POST", `${S}/element/${Object.values(el)[0]}/value`, { text: t }); } catch (e) { console.log("typing:", e.message); await native("keys", { keys: [...t] }).catch(e => console.log("keys:", e.message)); } },
