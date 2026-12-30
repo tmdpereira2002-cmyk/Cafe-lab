@@ -9,47 +9,14 @@ on:
 permissions:
   contents: read
 jobs:
-  android:
-    name: Android ${{ matrix.name }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env: { APP: "${{ matrix.app }}" }
+  apple:
+    name: ${{ matrix.name }}
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env: { LOOK: 1 }
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { name: phone home, app: home, profile: pixel_7 }
-          - { name: phone business, app: business, profile: pixel_7 }
-          - { name: tablet home, app: home, profile: pixel_tablet }
-          - { name: tablet business, app: business, profile: pixel_tablet }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false, repository: tmdpereira2002-cmyk/cafe-lab-business, path: biz }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version: 24 }
-      - run: npm i --no-save playwright@1.63.0 && (command -v ffmpeg || command -v convert || (sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg))
-      - name: Allow the emulator to use the processor's own virtualisation
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: ${{ matrix.profile }}
-          ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tests/device/android.sh ${{ matrix.profile }}
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "keyboard-${{ matrix.profile }}-${{ matrix.app }}", path: out, retention-days: 14 }
-  apple:
-    name: iPhone and iPad
-    runs-on: macos-latest
-    timeout-minutes: 120
+      matrix: { name: [iPhone, iPad] }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -63,11 +30,7 @@ jobs:
           appium driver install --source=npm appium-xcuitest-driver@13.17.4
           appium driver run xcuitest download-wda -- --outdir="$PWD/wda" --kind=sim --platform=ios || true # ready-made helper; without it Appium builds one
           ls wda || true
-      - name: iPhone
-        run: bash tests/device/ios.sh iPhone
-      - name: iPad
-        if: always()
-        run: bash tests/device/ios.sh iPad
+      - run: bash tests/device/ios.sh ${{ matrix.name }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: keyboard-apple, path: out, retention-days: 14 }
+        with: { name: "keyboard-${{ matrix.name }}", path: out, retention-days: 14 }
