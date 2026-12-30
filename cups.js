@@ -10,7 +10,11 @@ const spoons=g=>{const n=spoonN(g);return `${n} ${spoonOf().one}${n===1?"":"s"}`
 // the standard recipe in whole and half spoons, so the water fits what really goes in
 const snapC=c=>setup.noScale?spoonG(spoonN(c)):c;
 const coffeeQ=g=>setup.noScale?spoons(g):`${g} g`,waterQ=g=>setup.noScale?`${g} ml`:`${g} g`;
-const amtLine=s=>s.simple&&setup.noScale?`<span>${escH(coffeeQ(+s.dose||0))}</span> : <span>${escH(waterQ(+s.yield||0))}</span>`:`${escH(s.dose)} g : ${escH(s.yield)} g`;
+const amtLine=s=>{const w=kOfShot(s)!=="espresso";return s.simple&&setup.noScale?`<span>${escH(coffeeQ(+s.dose||0))}</span>, <span>${escH(waterQ(+s.yield||0))}</span>`:`<span>${escH(s.dose??"–")} g ${w?"coffee":"in"}, ${escH(s.yield??"–")} g ${w?"water":"out"}</span>`};
+DIAL_TR.rx.push([/^(\S+) g in, (\S+) g out$/,"$1 g de café, $2 g na chávena","$1 g erin, $2 g eruit"],[/^(\S+) g coffee, (\S+) g water$/,"$1 g de café, $2 g de água","$1 g koffie, $2 g water"],[/^grind (\S+)$/,"moagem $1","maling $1"]);
+// the currency of the cost calculator: how the sign goes with the amount
+const CURS={"€":n=>"€"+n,"£":n=>"£"+n,"$":n=>"$"+n,"R$":n=>"R$ "+n,"CHF":n=>"CHF "+n,"kr":n=>n+" kr"};
+const curOf=()=>typeof setup.cur==="string"&&Object.prototype.hasOwnProperty.call(CURS,setup.cur)?setup.cur:"€",money=n=>CURS[curOf()](n.toFixed(2));
 const coffeeLabel=()=>setup.noScale?`Coffee (${spoonOf().one}s)`:"Coffee (g)";
 const waterLabel=k=>k==="espresso"?(setup.noScale?"In the cup (ml)":"In the cup (g)"):setup.noScale?"Water (ml)":"Water (g)";
 // tips are written in grams: say them in the unit this person uses

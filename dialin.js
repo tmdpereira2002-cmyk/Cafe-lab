@@ -17,8 +17,9 @@ const DIAL={
   phin:{fits:["fine","medium"],levers:["grind","temp"]},buna:{fits:["medium"],levers:["time"],sec:60},
   olla:{fits:["medium","coarse"],levers:["time"],sec:60},kok:{fits:["coarse"],levers:["time"],sec:60}};
 const COLD_H=14;
-// Bialetti's basket decides the dose: water below the valve (Moka Express) and about 1 g per 10 ml, level and not pressed
-const MOKA_POT={1:[6,60],2:[9,90],3:[14,130],4:[18,185],6:[25,250],9:[40,410],12:[58,595]};
+// The basket decides the dose: about 1 g per 10 g of water, level and not pressed. Bialetti's 60, 90, 130, 185, 250, 410
+// and 595 ml are the coffee that comes OUT; about 87% of the water does (134 g from 150 g in Angeloni et al.), so more goes in.
+const MOKA_POT={1:[7,70],2:[10,105],3:[15,150],4:[20,210],6:[25,285],9:[45,470],12:[62,680]};
 // Moka pot: minutes on medium-low heat until it gurgles, for hot or cold water in the base. A guide only: stoves differ.
 const mokaSecs=(n,wt)=>wt==="cold"?(n<=3?330:n<=6?510:660):(n<=3?180:n<=6?240:360);
 const wtOf=()=>mset("moka").wt==="cold"?"cold":"hot";
@@ -50,7 +51,7 @@ const grindGap=(k,p)=>{if(!p)return 0;const at=PACK_ORDER.indexOf(p),f=DIAL[k].f
 // an AeroPress steeps short and closed, so the roast matters more: about 95 °C for light and 86 °C for dark
 const roastTemp=(r,k)=>k==="aeropress"?(/^light/.test(r)?5:/^medium-dark/.test(r)?-2:/^dark/.test(r)?-4:0):/^light/.test(r)?2:/^medium-dark/.test(r)?-1:/^dark/.test(r)?-3:0;
 // a finer grind gives its flavour faster: brew it shorter or cooler, a coarser one longer or hotter. The grams stay the same.
-function formula(k,p,r,rob){const D=DIAL[k],d=k==="espresso"?0:grindGap(k,p);let temp=METHODS[k].temp,dt=0;
+function formula(k,p,r,rob){const D=DIAL[k],d=k==="espresso"?0:grindGap(k,p);let temp=baseTemp(k),dt=0;
   if(D.sec)dt=d*D.sec;else if(temp!=null)temp+=2*d;
   if(temp!=null)temp=between(temp+roastTemp(r,k)+robTemp(rob),80,96);
   return {temp,dt,hrs:COLD_H+3*d}}
@@ -83,7 +84,7 @@ function brewSteps(k){const {c,w}=amounts(k),cap=k==="aeropress"?Math.min(w,pres
   return steps}
 const timed=steps=>steps.reduce((a,s)=>a+(s[2]||0),0);
 function takes(k){if(k==="espresso")return METHODS[k].time;if(k==="cold")return `About ${hrsOf(k)} hours`;if(k==="moka")return `About ${Math.round(mokaSecs(cups,wtOf())/60)+1} min`;
-  const std=METHODS[k].steps(1,1).reduce((a,s)=>a+(s[2]||0),0),base=k==="drip"?300:{v60:180,french:580,aeropress:175,phin:330,iced:165}[k]||60*parseInt(METHODS[k].time.replace(/\D+/,""),10);
+  const std=METHODS[k].steps(1,1).reduce((a,s)=>a+(s[2]||0),0),base=k==="drip"?300:{v60:pourNow().base,french:580,aeropress:175,phin:330,iced:165}[k]||60*parseInt(METHODS[k].time.replace(/\D+/,""),10);
   const m=Math.max(1,Math.round((base+timed(brewSteps(k))-std)/30)/2);return `About ${m%1?`${Math.floor(m)}½`:m} min`}
 // what the formula did with your grind, roast and grams, in plain words
 const NO_GO={moka:{xfine:"Too fine for a moka pot: it can block the filter and build up pressure. Use a fine or medium grind instead.",coarse:"Too coarse for a moka pot: the water rushes through and the cup is weak. Use a fine grind."},
@@ -99,7 +100,7 @@ function grindNote(k){const p=packOf(k);if(!isPre())return null;if(!p)return {t:
   const how=D.sec||k==="cold"?(d<0?"brew it shorter":"brew it longer"):(d<0?"use cooler water":"use hotter water");
   return {t:`${d<0?"Finer":"Coarser"} than usual here, so ${how}. The grams stay the same.`}}
 function planNotes(k){const {c,w}=amounts(k),r=roastTemp(bagRoast(mset(k).bean)),out=[];
-  if(METHODS[k].temp!=null&&r)out.push(r>0?"Light roast, so the water is hotter.":"Dark roast, so the water is cooler.");
+  if(METHODS[k].temp!=null&&r&&!(r>0&&baseTemp(k)>=96))out.push(r>0?"Light roast, so the water is hotter.":"Dark roast, so the water is cooler.");
   {const rob=bagRob(mset(k).bean);if(rob==="some"||rob>0)out.push(METHODS[k].temp!=null&&robTemp(rob)?"This blend is high in robusta, so the water is 1 °C cooler. A little bitterness and more body are normal.":"This blend has some robusta: a little bitterness and more body are normal.")}
   if(k==="moka"){const p=(MOKA_POT[cups]||[0])[0];if(p&&c>p*1.2)out.push(`More than a ${cups}-cup basket usually holds (about ${p} g). Check the pot size above, and never press the coffee in.`);
     else if(p&&c<p*.75)out.push(`Less than a ${cups}-cup basket usually holds (about ${p} g). A half-full basket brews weak, so fill it level.`)}
@@ -112,9 +113,9 @@ function planNotes(k){const {c,w}=amounts(k),r=roastTemp(bagRoast(mset(k).bean))
   if(sizeF(k)>1.08)out.push("A bigger brew takes longer, so the times are longer too.");
   return out.map(inUnits)}
 // the brews that belong together: same brewer, same coffee, same kind of grind (and for a moka pot the same size)
-function dialSeries(k){const bean=String(mset(k).bean||"");return shots.filter(s=>!s.example&&s.simple&&s.style===METHODS[k].style&&String(s.bean??"")===bean&&(s.grind==="pre-ground")===isPre()&&(isPre()||(s.grinder||setup.grinder)===setup.grinder)&&(!METHODS[k].sizes||(s.cups||3)===cups)&&(!isPre()||!s.gsize||!packOf(k)||s.gsize===packOf(k)))}
+function dialSeries(k){const bean=String(mset(k).bean||"");return shots.filter(s=>!s.example&&s.simple&&s.style===METHODS[k].style&&sameBrewer(k,s)&&String(s.bean??"")===bean&&(s.grind==="pre-ground")===isPre()&&(isPre()||(s.grinder||setup.grinder)===setup.grinder)&&(!METHODS[k].sizes||(s.cups||3)===cups)&&(!isPre()||!s.gsize||!packOf(k)||s.gsize===packOf(k)))}
 // the cup before this one, brewed the same way: if one was sour and the other bitter, the best is in between
-function cupBefore(k,s){const i=shots.findIndex(x=>x.id===s.id);if(i<0||s.id==null)return null;const same=x=>!x.example&&x.simple&&x.style===s.style&&String(x.bean??"")===String(s.bean??"")&&(x.grind==="pre-ground")===(s.grind==="pre-ground")&&(x.gsize||"")===(s.gsize||"")&&(!METHODS[k].sizes||x.cups===s.cups);return shots.slice(0,i).filter(same).pop()||null}
+function cupBefore(k,s){const i=shots.findIndex(x=>x.id===s.id);if(i<0||s.id==null)return null;const same=x=>!x.example&&x.simple&&x.style===s.style&&String(x.bean??"")===String(s.bean??"")&&(x.grind==="pre-ground")===(s.grind==="pre-ground")&&(x.gsize||"")===(s.gsize||"")&&(k!=="v60"||pourId(x)===pourId(s))&&(!METHODS[k].sizes||x.cups===s.cups);return shots.slice(0,i).filter(same).pop()||null}
 
 // the latest earlier cup on the other side of good: the best cup is somewhere between that one and this one
 function cupAcross(k,s,key){const v=Math.sign(+s[key]||0),i=shots.findIndex(x=>x.id===s.id);if(!v||i<0||s.id==null)return null;
@@ -125,7 +126,7 @@ function cupAcross(k,s,key){const v=Math.sign(+s[key]||0),i=shots.findIndex(x=>x
 // Weak or strong = the ratio: your grams stay, the water changes. Sour and strong, or bitter and weak, are both
 // fixed by the ratio alone. Two cups on either side of good: go in between.
 function dialNext(k,s){const D=DIAL[k],pre=s.grind==="pre-ground",t=Math.sign(+s.taste||0),st=Math.sign(+s.strength||0),ta=Math.min(1,Math.abs(+s.taste||0)),sa=Math.min(1,Math.abs(+s.strength||0)),g=G(s.grinder||setup.grinder);
-  const c=+s.dose,w=+s.yield,temp=s.temp??METHODS[k].temp,dt=okNum(s.dt,-200,300)?s.dt:0,hrs=k==="cold"&&s.time>=3600?Math.round(s.time/3600):COLD_H;
+  const c=+s.dose,w=+s.yield,temp=s.temp??baseTemp(k),dt=okNum(s.dt,-200,300)?s.dt:0,hrs=k==="cold"&&s.time>=3600?Math.round(s.time/3600):COLD_H;
   const x={c,w,temp,dt,hrs,wt:s.wt==="cold"?"cold":"hot",grind:pre?"":String(s.grind||""),heads:[],why:"",tips:[]};
   const say=(h,why)=>{x.heads.push(h);x.why=why;return true};
   const base=t<0?"It tasted sour, so too little came out of the coffee.":"It tasted bitter, so too much came out of the coffee.";
@@ -143,7 +144,7 @@ function dialNext(k,s){const D=DIAL[k],pre=s.grind==="pre-ground",t=Math.sign(+s
     x.grind=fmtGrind(ni,g);return say(`Grind at ${x.grind} instead of ${s.grind}`,mid?MID:t?because(why):why)};
   const lever={grind,
     // one degree or one click apart: this lever is as good as it gets, so the next one takes over
-    temp:()=>{if(temp==null||(flipT&&p.temp!=null&&Math.abs(p.temp-temp)===1))return false;const mid=flipT&&p.temp!=null&&Math.abs(p.temp-temp)>1,nt=mid?Math.round(temp+(p.temp-temp)*wT):between(temp-2*t*ta,80,96);if(nt===temp)return false;x.temp=nt;return say(`Use water at ${fmtT(nt)} instead of ${fmtT(temp)}`,mid?MID:because(t<0?"Hotter water brings out more.":"Cooler water brings out less."))},
+    temp:()=>{if(temp==null||(flipT&&p.temp!=null&&Math.abs(p.temp-temp)===1))return false;const mid=flipT&&p.temp!=null&&Math.abs(p.temp-temp)>1,nt=mid?Math.round(temp+(p.temp-temp)*wT):between(temp-2*t*ta,80,96);if(nt===temp||(!mid&&(nt-temp)*t>0))return false;x.temp=nt;return say(`Use water at ${fmtT(nt)} instead of ${fmtT(temp)}`,mid?MID:because(t<0?"Hotter water brings out more.":"Cooler water brings out less."))},
     time:()=>{const b0=formula(k,pre?s.gsize:null,"").dt,mid=flipT&&okNum(p.dt,-200,300)&&Math.abs(p.dt-dt)>=20,nd=mid?round(dt+(p.dt-dt)*wT,5):between(dt-t*round(D.sec*ta,5),Math.min(dt,b0-2*D.sec),Math.max(dt,b0+2*D.sec));if(nd===dt)return false;x.dt=nd;return say(`Let it brew ${Math.abs(nd-dt)} seconds ${nd>dt?"longer":"shorter"}`,mid?MID:because(t<0?"More time brings out more.":"Less time brings out less."))},
     hours:()=>{const ph=flipT&&p.time>=3600?Math.round(p.time/3600):null,mid=ph!=null&&Math.abs(ph-hrs)>1,nh=mid?Math.round(hrs+(ph-hrs)*wT):between(hrs-t*Math.round(3*ta),8,24);if(nh===hrs)return false;x.hrs=nh;return say(`Steep for about ${nh} hours instead of ${hrs}`,mid?MID:because(t<0?"More time brings out more.":"Less time brings out less."))},
     ratio:()=>{if(!ratio(t<0,flipT,ta,wT,p))return false;x.why=x.mid?MID:k!=="drip"?(!flipT?"The water is already as hot as it should be, so use more of it: more water brings out more.":t<0?"You already found the best grind, time and heat, so change the water: more water brings out more.":"You already found the best grind, time and heat, so change the water: less water brings out less."):ta<1?because():t<0?"The machine sets the time and the heat, so change the water: more water brings out more.":"The machine sets the time and the heat, so change the water: less water brings out less.";return true}};
@@ -158,9 +159,10 @@ function dialNext(k,s){const D=DIAL[k],pre=s.grind==="pre-ground",t=Math.sign(+s
       for(const v of [a.strengthWhy,a.doseWhy,a.tempWhy,...(a.tips||[])])if(v)x.tips.push(v);
       if(!x.heads.length)x.heads.push(t||st||a.status!=="ok"?"Change one thing":"Keep everything the same")}
     else if(t)grind()||prep();
-    else if(st){const nw=Math.round(w*(1+.1*st*sa));x.w=nw;say(`Stop at ${nw} g in the cup instead of ${w} g`,st<0?"The taste is right, just too weak. A shorter shot is stronger.":"The taste is right, just too strong. A longer shot is lighter.")}}
+    else if(st){const nw=Math.round(w*(1+.1*st*sa));x.w=nw;say(`Stop at ${nw} g in the cup instead of ${w} g`,st<0?"The taste is right, just too weak. A shorter shot is stronger.":"The taste is right, just too strong. A longer shot is lighter.")}
+    if(!x.heads.length)say("Keep everything the same","This is your recipe now. Repeat it with the same numbers.")}
   else if(t&&st&&t!==st&&k!=="moka"&&ratio(t<0))x.why=t<0?"It was sour and too strong. More water for the same coffee fixes both.":"It was bitter and too weak. Less water for the same coffee fixes both.";
-  else if(t){D.levers.some(l=>!(l==="ratio"&&!pre)&&lever[l]())||((flipT||(t<0&&temp>=96))&&k!=="moka"&&D.levers.length>0&&!D.levers.includes("ratio")&&lever.ratio())||prep();if(st)x.tips.push(k==="moka"&&st>0?"Too strong as well? Thin the cup with a splash of hot water.":"Fix the taste first. If the strength is still off after that, the next tip fixes it.")}
+  else if(t){const pc=k==="v60"?pourClock(s,t):null;if(pc&&!(pre&&!pc.temp))x.tips.push(pc.tip);(pc?.temp?["temp","grind"]:D.levers).some(l=>!(l==="ratio"&&!pre)&&lever[l]())||((flipT||(t<0&&temp>=96))&&k!=="moka"&&D.levers.length>0&&!D.levers.includes("ratio")&&lever.ratio())||prep();if(st)x.tips.push(k==="moka"&&st>0?"Too strong as well? Thin the cup with a splash of hot water.":"Fix the taste first. If the strength is still off after that, the next tip fixes it.")}
   else if(st&&k==="moka"){if(st>0)say("Add a splash of hot water to the cup","A moka pot works best with a full basket, so keep the coffee the same and thin the cup instead.");
     else if(grind())x.why="The taste is right, just too weak. The basket is already full, so a finer grind makes it stronger.";
     else say("Fill the basket level to the top","A full, level basket on low heat gives the strongest cup. Don't press the coffee down.")}
@@ -181,7 +183,7 @@ function applyNext(k,s,grams){const x=dialNext(k,s),q=mset(k);q.lrn=0;const size
 // it ended up from the standard formula; the average of that, pulled towards the standard while there are few cups,
 // is where the next coffee starts. Everything stays on the phone and needs no internet.
 function learned(k){const roast=bagRoast(mset(k).bean),sum={temp:0,dt:0,hrs:0,ratio:0},wt={same:1,ratio:1},seen=new Set();let n=0;
-  for(const s of [...shots].reverse()){if(s.example||!s.simple)continue;const m=methodOf(s);if(!m||METHODS[m].sizes)continue;const ta=Math.abs(+s.taste||0),st=Math.abs(+s.strength||0);if(ta>.5||st>.5||!(s.dose>0&&s.yield>0))continue;
+  for(const s of [...shots].reverse()){if(s.example||!s.simple)continue;const m=methodOf(s);if(!m||METHODS[m].sizes||!sameBrewer(m,s))continue;const ta=Math.abs(+s.taste||0),st=Math.abs(+s.strength||0);if(ta>.5||st>.5||!(s.dose>0&&s.yield>0))continue;
     const key=[m,s.bean??"",s.grind==="pre-ground",s.gsize||""].join("|");if(seen.has(key))continue;seen.add(key); // the latest good cup of each coffee
     const r=bagRoast(s.bean),F=formula(m,s.grind==="pre-ground"&&hasKey(PACKS,s.gsize)?s.gsize:null,r,bagRob(s.bean)),M_=METHODS[m],good=(ta?.5:1)*(st?.5:1),near=good*(roastTemp(r)===roastTemp(roast)?1:.5);
     // how strong someone likes it holds for every brewer, but says most about the same one
@@ -248,7 +250,7 @@ function dialNote(k){const s=dialSeries(k).pop();if(!s)return "";const x=dialNex
 function dialLog(k){const xs=dialSeries(k),last=xs[xs.length-1],good=s=>!(+s.taste)&&!(+s.strength),best=xs.filter(good).pop();if(!last)return "";
   return `<div class="dialLog"><b>Compare your cups</b><div id="cmpBox"></div><b>Your last cups</b><div class="jList">${xs.slice(-4).reverse().map(s=>`<button type="button" class="jrow" data-dlog="${escH(s.id)}"><span class="jt"><span class="num">${amtLine(s)}</span><span class="hint">${grindBits(s)}${s.time&&k!=="cold"&&k!=="espresso"?`<span>${mmss(s.time)}</span>`:""}<span>${tasteWord(s)}</span>${s.strength?`<span>${strengthWord(s)}</span>`:""}</span></span><svg class="face" viewBox="0 0 44 44" aria-hidden="true">${faceSVG(tasteStep(s))}</svg></button>`).join("")}</div>
    ${best&&best!==last?`<button type="button" class="ghost" data-best="${escH(best.id)}">Go back to my best cup</button>`:""}</div>`}
-const grindBits=s=>s.grind==="pre-ground"?(hasKey(PACKS,s.gsize)?`<span>${PACKS[s.gsize].name}</span>`:""):s.grind?`<span>${escH(s.grind)}</span>`:"";
+const grindBits=s=>s.grind==="pre-ground"?(hasKey(PACKS,s.gsize)?`<span>${PACKS[s.gsize].name}</span>`:""):s.grind?`<span>grind ${escH(s.grind)}</span>`:"";
 const grindWord=s=>s.grind==="pre-ground"&&hasKey(PACKS,s.gsize)?`pre-ground, ${PACKS[s.gsize].name.toLowerCase()}`:s.grind;
 const keepFields=()=>{const s=mset(sm);if($("sGrind"))setGrind(sm,$("sGrind").value);s.bean=$("sBean").value;return s};
 // keep the coffee and grinder setting that are filled in, and put a library coffee in your bags
@@ -263,6 +265,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("#logAny,[data-lo
 // ---------- After the brew: what you really used, and how it tasted ----------
 const parseTime=v=>{const m=/^\s*(\d{1,3})\s*[:.]\s*(\d{2})\s*$/.exec(v);if(m)return +m[2]<60?+m[1]*60+ +m[2]:null;return /^\s*\d{1,3}\s*$/.test(v)?+v*60:null};
 const halfStep=v=>{v=+v||0;return Math.sign(v)*(Math.abs(v)<1?.5*!!v:1)};
+// People often know how much coffee came out, not how much water went in. The wet grounds (and a moka pot's base) keep
+// this many grams of water per gram of coffee, measured by Angeloni et al. and Coava; the rest is in the cup.
+const OUT_KEEP={v60:2.9,drip:2.9,french:3.4,aeropress:2.3,moka:1.5,cold:2,phin:2};
+const inOf=(k,f)=>f.out!=null?Math.round(f.out+OUT_KEEP[k]*(+f.c||0)):f.w,outOf=(k,f)=>f.w==null?null:Math.max(0,Math.round(f.w-OUT_KEEP[k]*(+f.c||0)));
+const WATER_HINT={moka:"Water means what you put in the base, not the coffee that came out.",drip:"Water means what you put in the tank, not the coffee that came out.",iced:"Water means the hot water you poured, without the ice."};
+const waterAsk=(k,f)=>k==="espresso"?"":`<p class="hint">${f.out!=null?"The app adds the water that stays in the wet coffee.":WATER_HINT[k]||"Water means what you poured in, not the coffee that came out."}</p>${OUT_KEEP[k]?`<button type="button" class="linkBtn" id="outSwap">${f.out!=null?"I know how much water I put in":"I only know how much coffee came out"}</button>`:""}`;
 let rateState={taste:null,strength:null,f:{}};
 function startRate(time){const {c,w}=amounts(sm),q=mset(sm);
   rateState={taste:null,strength:null,dt:dtOf(sm),plan:timed(brewSteps(sm)),pre:isPre(),grinder:setup.grinder,f:{c,w,temp:tempOf(sm),time:!time?"":sm==="espresso"?time:mmss(time),hrs:hrsOf(sm),grind:isPre()?"":grindNow(sm),pack:packOf(sm),wt:wtOf()}};
@@ -274,19 +282,20 @@ function drawRate(){const R=rateState,f=R.f,k=sm,q=(kk,opts)=>`<div class="rq" d
   const inp=(id,l,v,a)=>`<label class="field"><span>${l}</span><input data-rf="${id}" value="${escH(v??"")}" ${a}></label>`,num='type="number" inputmode="decimal" step="any" min="0"';
   $("rate").innerHTML=`<div class="panel"><h2>${R.edit?"Fix this brew":"How was it?"}</h2>${mset(k).bean&&!R.edit?`<p class="hint">${escH(beanName(mset(k).bean))}</p>`:""}
    <b>What did you really use?</b><p class="hint">Change anything that was different. The next tip uses these numbers.</p>
-   <div class="grid">${inp("c",coffeeLabel(),setup.noScale?spoonN(f.c):f.c,num)}${inp("w",waterLabel(k),f.w,num)}
+   <div class="grid">${inp("c",coffeeLabel(),setup.noScale?spoonN(f.c):f.c,num)}${f.out!=null?inp("out",setup.noScale?"Coffee that came out (ml)":"Coffee that came out (g)",f.out,num):inp("w",waterLabel(k),f.w,num)}
    ${k==="cold"?inp("hrs","Steeped (hours)",f.hrs,num):k==="espresso"?inp("time","Time (s)",f.time,num):inp("time","Brew time (min:sec)",f.time,`inputmode="text" maxlength="6" placeholder="${mmss(R.plan||240)}" autocomplete="off"`)}
    ${f.temp==null?"":inp("temp",setup.units==="F"?"Water temperature (°F)":"Water temperature (°C)",setup.units==="F"?Math.round(f.temp*9/5+32):f.temp,num)}
    ${R.pre?"":inp("grind","Your grinder setting",f.grind,'maxlength="20" autocomplete="off" placeholder="e.g. 18 or 5C"')}</div>
+   ${waterAsk(k,f)}
    ${k==="moka"?wtSeg(f.wt,"data-rwt"):""}
    ${R.pre?`<div class="packBox"><b>How is your pack ground?</b>${packChips(f.pack,"data-rpack")}</div>`:""}
    <b>Taste</b>${q("taste",[[-1,"Sour",-1.5,"Sharp, like lemon juice"],[-.5,"A bit sour",-.5,"Nearly there, slightly sharp"],[0,"Just right",0,"Sweet and smooth"],[.5,"A bit bitter",.5,"Nearly there, slightly dry"],[1,"Bitter",1.5,"Harsh, like burnt toast"]])}
    <div class="tasteHelp"><b>Sour or bitter?</b><p><b>Sour</b> <span>is sharp and makes your mouth water, like lemon. Too little came out of the coffee.</span></p><p><b>Bitter</b> <span>is dry and stays after you swallow, like very dark chocolate. Too much came out of the coffee.</span></p></div>
    <b>Strength</b>${q("strength",[[-1,"Too weak",-1,"Thin and watery"],[-.5,"A bit weak",-.5,"Could use more flavour"],[0,"Just right",0,"Full, but easy to drink"],[.5,"A bit strong",.5,"Slightly too heavy"],[1,"Too strong",1,"Heavy, hard to finish"]])}
    <button type="button" id="saveRate" ${R.taste==null||R.strength==null?"disabled":""}>${R.edit?"Save changes":"Save to journal"}</button><button type="button" class="linkBtn" id="rateBack">Back to the recipe</button><div id="tip"></div></div>`}
-document.getElementById("rate").addEventListener("input",e=>{const k=e.target.dataset.rf;if(!k)return;const v=e.target.value;rateState.f[k]=k==="grind"||k==="time"?v:v===""?null:k==="c"&&setup.noScale?spoonG(+v):k==="temp"&&setup.units==="F"?Math.round((+v-32)*5/9):+v});
-function saveRate(btn){const R=rateState,f=R.f,s=mset(sm),bad=(m,k)=>{toast(m);$("rate").querySelector(`[data-rf="${k}"]`)?.focus()};
-  if(!okNum(f.c,.5,500))return bad("Check the coffee amount","c");if(!okNum(f.w,5,5000))return bad("Check the water amount","w");
+document.getElementById("rate").addEventListener("input",e=>{const k=e.target.dataset.rf;if(!k)return;const v=e.target.value;rateState.f[k]=k==="grind"||k==="time"?v:v===""?(k==="out"?0:null):k==="c"&&setup.noScale?spoonG(+v):k==="temp"&&setup.units==="F"?Math.round((+v-32)*5/9):+v});
+function saveRate(btn){const R=rateState,f={...R.f,w:inOf(sm,R.f)},s=mset(sm),bad=(m,k)=>{toast(m);$("rate").querySelector(`[data-rf="${k}"]`)?.focus()};
+  if(!okNum(f.c,.5,500))return bad("Check the coffee amount","c");if(!okNum(f.w,5,5000)||(f.out!=null&&!okNum(f.out,5,5000)))return bad(f.out!=null?"Check the coffee amount":"Check the water amount",f.out!=null?"out":"w");
   if(f.temp!=null&&!okNum(f.temp,50,100))return bad("Check the temperature","temp");
   let time=null;if(sm==="cold"){if(!okNum(f.hrs,1,72))return bad("Check the hours","hrs");time=Math.round(f.hrs*3600)}
   else if(sm==="espresso"){time=+f.time;if(!(time>0&&time<600))return bad("Fill in the time in seconds","time")}
@@ -295,11 +304,11 @@ function saveRate(btn){const R=rateState,f=R.f,s=mset(sm),bad=(m,k)=>{toast(m);$
   let dt=R.dt||0;if(R.plan&&time&&DIAL[sm].sec&&Math.abs(time-R.plan)>=15)dt=between(dt+round(time-R.plan,5),-200,300);
   const data={dose:f.c,yield:f.w,time,temp:f.temp??null,taste:R.taste,strength:R.strength,dt,grind:R.pre?"pre-ground":String(f.grind||"").trim().toUpperCase(),gsize:R.pre&&f.pack||undefined,...(sm==="moka"?{wt:f.wt}:{})};
   let shot=R.edit!=null&&shots.find(x=>x.id==R.edit);
-  if(shot)Object.assign(shot,data);
-  else{shot={id:Date.now(),at:localAt(),simple:true,style:METHODS[sm].style,bean:s.bean||undefined,grinder:setup.grinder,machine:setup.machine,pre:0,cups,...data};shots.push(shot);R.edit=shot.id}
+  if(shot)Object.assign(shot,data,{_t:Date.now()});
+  else{shot={id:Date.now(),at:localAt(),simple:true,style:METHODS[sm].style,bean:s.bean||undefined,grinder:setup.grinder,machine:setup.machine,pre:0,cups,...(sm==="v60"?{model:pourNow().id}:{}),...data};shots.push(shot);R.edit=shot.id}
   save();fillBeans();
   // an older cup can be corrected without changing the recipe you are on now
-  const same=shots.filter(x=>x.simple&&!x.example&&x.style===shot.style&&String(x.bean??"")===String(s.bean||"")&&(!METHODS[sm].sizes||x.cups===shot.cups)),x=same[same.length-1]===shot?applyNext(sm,shot):dialNext(sm,shot);saveSetup();
+  const same=shots.filter(x=>x.simple&&!x.example&&x.style===shot.style&&(sm!=="v60"||pourId(x)===pourId(shot))&&String(x.bean??"")===String(s.bean||"")&&(!METHODS[sm].sizes||x.cups===shot.cups)),x=same[same.length-1]===shot&&sameBrewer(sm,shot)?applyNext(sm,shot):dialNext(sm,shot);saveSetup();
   $("tip").innerHTML=`<div class="tipCard fresh">${verdict(sm,shot)}<h3>Next time</h3>${x.heads.map(h=>`<p><b>${escH(h)}</b></p>`).join("")}<p>${escH(x.why)}</p>${x.tips.map(t=>`<p class="hint">${escH(t)}</p>`).join("")}<div class="row"><button type="button" id="again">Brew again</button><button type="button" class="ghost" data-share="${escH(shot.id)}">${SHARE_ICO}Share</button><button type="button" class="ghost" data-goto="journal">See journal</button></div></div>`;
   if(R.pre===isPre())guideFixes(sm,R.taste,R.strength);
   btn.disabled=true;btn.textContent="Saved";renderRecipe();toast("Saved to your journal");$("tip").scrollIntoView({behavior:calm()?"auto":"smooth",block:"nearest"})}
@@ -314,6 +323,8 @@ document.getElementById("rate").addEventListener("click",e=>{const b=e.target.cl
     else{const k=b.closest(".rq").dataset.q;R[k]=+b.dataset.v;mark(`[data-q="${k}"] .rbtn`,x=>x===b)}
     const sv=$("saveRate");sv.disabled=R.taste==null||R.strength==null;sv.textContent=R.edit?"Save changes":"Save to journal";$("tip").innerHTML="";trTree($("rate"));return}
   const id=e.target.id;if(id==="saveRate")saveRate(e.target);
+  // water in or coffee out: when fixing an old cup, the number noted then is most likely the coffee that came out
+  if(id==="outSwap"){const R=rateState,f=R.f;if(f.out!=null){f.w=inOf(sm,f);delete f.out}else f.out=R.edit!=null?f.w:outOf(sm,f);drawRate();$("rate").querySelector(`[data-rf="${f.out!=null?"out":"w"}"]`).focus()}
   if(id==="rateBack"||id==="again"){recipeStep("recipe");renderRecipe();scrollTo({top:0,behavior:"instant"})}
   if(e.target.dataset.goto)show(e.target.dataset.goto)});
 
@@ -336,3 +347,5 @@ rx:[
  [/^Let it brew (\d+) seconds shorter$/,"Deixa infundir menos $1 segundos","Laat het $1 seconden korter trekken"],
  [/^Steep for about (\d+) hours instead of (\d+)$/,"Deixa em infusão cerca de $1 horas em vez de $2","Laat ongeveer $1 uur trekken in plaats van $2"],
  [/^Cover and leave it in the fridge for about (\d+) hours\.$/,"Tapa e deixa no frigorífico cerca de $1 horas.","Dek af en zet het ongeveer $1 uur in de koelkast."]]};
+Object.assign(DIAL_TR.pt,{"Water means what you put in the base, not the coffee that came out.":"Água é a que puseste na base, não o café que saiu.","Water means what you put in the tank, not the coffee that came out.":"Água é a que puseste no depósito, não o café que saiu.","Water means the hot water you poured, without the ice.":"Água é a água quente que deitaste, sem o gelo.","Water means what you poured in, not the coffee that came out.":"Água é a que deitaste, não o café que saiu.","The app adds the water that stays in the wet coffee.":"A app soma a água que fica no café molhado.","I know how much water I put in":"Sei quanta água pus","I only know how much coffee came out":"Só sei quanto café saiu","Coffee that came out (g)":"Café que saiu (g)","Coffee that came out (ml)":"Café que saiu (ml)"});
+Object.assign(DIAL_TR.nl,{"Water means what you put in the base, not the coffee that came out.":"Water is wat je in de onderkant deed, niet de koffie die eruit kwam.","Water means what you put in the tank, not the coffee that came out.":"Water is wat je in het reservoir deed, niet de koffie die eruit kwam.","Water means the hot water you poured, without the ice.":"Water is het hete water dat je schonk, zonder het ijs.","Water means what you poured in, not the coffee that came out.":"Water is wat je erin schonk, niet de koffie die eruit kwam.","The app adds the water that stays in the wet coffee.":"De app telt het water erbij dat in de natte koffie blijft.","I know how much water I put in":"Ik weet hoeveel water ik erin deed","I only know how much coffee came out":"Ik weet alleen hoeveel koffie eruit kwam","Coffee that came out (g)":"Koffie die eruit kwam (g)","Coffee that came out (ml)":"Koffie die eruit kwam (ml)"});
