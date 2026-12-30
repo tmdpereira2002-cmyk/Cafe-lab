@@ -460,3 +460,4 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .schCells li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;min-width:0}.schCells li>svg{width:100%;max-width:92px;height:auto}.schCells b{font-size:14px;line-height:1.2;overflow-wrap:anywhere;hyphens:auto}.schCells small{font-size:12.5px;line-height:1.3;color:var(--muted)}
 .schCap{margin:0 0 12px;text-align:center;font-weight:600;font-size:14.5px;line-height:1.35}
 @media (min-width:600px){.schCells.c4 ol{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.valveHint{padding-bottom:12px}

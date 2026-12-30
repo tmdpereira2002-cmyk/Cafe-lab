@@ -342,7 +342,13 @@ try {
   // 10c. Dial-in for every brewer: your own numbers are kept, and drive the next cup
   await G.page.setViewportSize({ width: 390, height: 800 });
   await G.page.evaluate(() => { setup.lang = "en"; setup.ground = "pre"; setup.simple = {}; applyLang(); pickMethod("moka"); cups = 6; mset("moka").cups = 6; renderRecipe(); });
-  assert.deepEqual(await G.page.evaluate(() => amounts("moka")), { c: 25, w: 285 }, "a 6-cup moka pot gets what fits its basket");
+  assert.deepEqual(await G.page.evaluate(() => amounts("moka")), { c: 28, w: 300 }, "a 6-cup moka pot gets what fits its basket");
+  // what fits below the valve differs per pot: your number is kept for that size, the coffee follows, and typed coffee stays
+  assert.deepEqual(await G.page.evaluate(() => { const o = [], put = v => { $("amtW").value = v; $("amtW").dispatchEvent(new Event("input", { bubbles: true })); $("amtW").dispatchEvent(new Event("change", { bubbles: true })); return amounts("moka"); }, keep = setup.simple;
+    setup.simple = {}; cups = 3; renderRecipe(); o.push(amounts("moka")); for (const v of ["2", "22", "225"]) { $("amtW").value = v; $("amtW").dispatchEvent(new Event("input", { bubbles: true })); } o.push(amounts("moka"), /more than most 3-cup pots/.test($("planNotes").textContent), put("2250"));
+    cups = 4; o.push(amounts("moka")); cups = 3; setCoffee("moka", 20); o.push(put("230")); resetDial("moka"); o.push(amounts("moka").w); if (!/safety valve/.test($("recipe").textContent) || !/safety valve/.test(brewSteps("moka")[0][1])) o.push("no valve");
+    for (const l of ["pt", "nl"]) for (const ns of [false, true]) { setup.lang = "en"; setup.noScale = ns; renderRecipe(); const ts = [...document.querySelectorAll(".valveHint b,.valveHint .hint,#planNotes li")].map(e => e.textContent); setup.lang = l; for (const t of ts) if (trText(t) == null) o.push([l, t]); }
+    setup.lang = "en"; setup.noScale = false; setup.simple = keep; cups = 6; renderRecipe(); return o; }), [{ c: 15, w: 150 }, { c: 22.5, w: 225 }, true, { c: 22.5, w: 225 }, { c: 20, w: 220 }, { c: 20, w: 230 }, 230], "a moka pot's own water");
   const heat = () => G.page.evaluate(() => { const s = brewSteps("moka"); return [/hot water/.test(s[0][1]), /cold water/.test(s[0][1]), s[2][2], s[2][3]]; });
   assert.deepEqual(await heat(), [true, false, 240, true], "hot water: about 4 minutes, and the step waits for you");
   await G.page.click("[data-wt=cold]"); assert.deepEqual(await heat(), [false, true, 510, true], "cold water takes longer");
@@ -355,7 +361,7 @@ try {
   await G.page.fill("[data-rf=c]", "24"); await G.page.fill("[data-rf=time]", "4:30");
   assert.deepEqual(await G.page.evaluate(() => { const s = document.querySelector("[data-q=strength] [data-v='0']"); document.querySelector("[data-q=taste] [data-v='1']").click(); const kept = s.isConnected; s.click(); return [kept, $("saveRate").disabled]; }), [true, false], "two quick taps both count");
   await G.page.click("#saveRate");
-  assert.deepEqual(await G.page.evaluate(() => { const s = shots.at(-1); return [s.style, s.dose, s.yield, s.time, s.gsize, s.cups]; }), ["moka", 24, 285, 270, "fine", 6]);
+  assert.deepEqual(await G.page.evaluate(() => { const s = shots.at(-1); return [s.style, s.dose, s.yield, s.time, s.gsize, s.cups]; }), ["moka", 24, 300, 270, "fine", 6]);
   assert.match(await G.page.textContent("#tip"), /lower heat/);
   await G.page.click("#again");
   assert.equal(await G.page.inputValue("#amtC"), "24", "the next recipe starts from what you really used");
