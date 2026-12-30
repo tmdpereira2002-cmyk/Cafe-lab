@@ -402,3 +402,31 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 #timerBtn.gsStart.again:not(.run) .ico{width:18px;height:18px}
 .gsSum>span>span{font-size:14px;color:var(--muted)}
 #s-brew.asking>:not(#ask2){display:none}
+
+/* ---------- lessons (school.js) ---------- */
+.schHero{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-radius:var(--r-xl);padding:20px 18px 18px;min-height:256px;box-sizing:border-box;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#3454E6 0%,#2340C8 45%,#14247A 100%);box-shadow:0 22px 40px -22px rgba(35,64,200,.8)}
+.schHero .kick{font:600 14px var(--body);opacity:.92}
+.schHero .schT{font:700 25px/1.12 var(--display);font-stretch:84%;overflow-wrap:anywhere}
+.schHero p{margin:0;opacity:.94}
+.schHero button{background:#fff;color:#16298A;border:0;margin-top:4px;min-height:44px;padding:10px 22px}
+.schProg{display:flex;align-items:center;gap:12px;width:100%;margin-top:auto;padding-top:8px}.schProg .pbar{flex:1;background:rgba(255,255,255,.25)}.schProg .pbar i{background:#fff}.schProg .num{font-size:13px}
+#learnHome,#schChapters,#schLib{display:flex;flex-direction:column;gap:14px}
+.schN{font:600 12.5px var(--body);color:var(--crema);margin-top:4px}.schN.all{color:var(--good)}
+.schBrew{display:grid;grid-template-columns:56px minmax(0,1fr) 20px;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:0;border-radius:var(--r-l);box-shadow:var(--sh-1);padding:12px;min-height:80px;font-weight:400}
+.schBi{width:56px;height:56px;border-radius:14px;background:var(--gold-soft);display:grid;place-items:center}.schBi svg{width:44px;height:44px}
+.schNo{font:700 22px var(--display);color:var(--gold)}
+.schOk{color:var(--good);font-weight:700;font-size:18px}
+.lthumb .lbFlag{font-size:26px}
+#topicCards>.lbLead{margin:0 0 2px}
+.schShort{background:var(--gold-soft);border-radius:var(--r-l);padding:16px 16px 14px;margin:4px 0 14px}
+.schShort h3{margin:0 0 8px}.schShort ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:16.5px;line-height:1.45}
+.schDeepBtn{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:4px 0 12px;padding:12px 16px}.schDeepBtn small{font:500 13px var(--body);opacity:.9}.schDeepBtn[hidden]{display:none}
+.schDeep{outline:none;scroll-margin-top:12px}.schDeep>.lbH:first-child{border-top:0;padding-top:0;margin-top:6px}
+.schDone{width:100%;margin-top:14px;white-space:normal;line-height:1.3}
+.schFig{margin:0 0 14px;background:var(--sunk);border-radius:var(--r-l);padding:14px}
+.schFig>svg{display:block;width:100%;max-width:360px;height:auto;margin:0 auto}
+.schFig ol{margin:10px 0 0;padding-left:24px;font-size:14.5px;line-height:1.6}
+.schSteps ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(min-content,1fr));gap:5px}
+.schSteps>svg{position:absolute;width:0;height:0}
+.schSteps li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}.schSteps li svg{width:100%;max-width:74px;height:auto}
+.schFig.schSteps{padding:14px 8px}.schSteps b{font-size:11.5px;line-height:1.2}.schSteps small{font-size:11px;line-height:1.25;color:var(--muted)}
