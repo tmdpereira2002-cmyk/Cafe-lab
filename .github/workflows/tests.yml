@@ -28,6 +28,8 @@ jobs:
             browser: chromium
             emulators: true
             run: |
+              # what changed reaches phones: VERSION went up, SHELL is complete
+              [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || npm run check:version
               # fb.js matches src/sync.js (never edit fb.js by hand)
               npm run build
               git diff --exit-code fb.js
@@ -58,6 +60,7 @@ jobs:
             run: |
               npm run test:find-ui
               npm run test:keyboard
+              npm run test:update
           - name: Two devices
             browser: chromium
             emulators: true
@@ -67,6 +70,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2   # check:version compares with the commit before
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -109,6 +113,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2   # check:version compares with the commit before
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
