@@ -89,20 +89,20 @@ function offs(k){const q=mset(k);if(!isObj(q.off))q.off={temp:okNum(q.temp,75,10
   delete q.temp;delete q.dt;delete q.hrs;for(const x of ["temp","dt","hrs"])if(!okNum(q.off[x],-300,300))q.off[x]=0;return q.off}
 const tempOf=k=>METHODS[k].temp==null?null:between(formulaNow(k).temp+offs(k).temp,75,100);
 const dtOf=k=>between(formulaNow(k).dt+offs(k).dt,-200,300);
-const hrsOf=k=>between(formulaNow(k).hrs+offs(k).hrs,4,36);
+const hrsOf=k=>k==="kyoto"?5:between(formulaNow(k).hrs+offs(k).hrs,4,36);
 const sameRatio=(k,n)=>{const x=ownOf(k,n),s=stdAmounts(k,n);return x?x.w/x.c:s.w/s.c};
 // your grams lead: the water keeps the ratio and the number of cups follows. A moka pot's water is set by its size.
 function setCoffee(k,c){if(METHODS[k].sizes){setOwn(k,cups,c,amounts(k).w);return}const r=sameRatio(k,cups);
   cups=k==="espresso"?(c>24?2:1):between(Math.round(c/METHODS[k].c)||1,1,maxCups(k));mset(k).cups=cups;setOwn(k,cups,c,c*r)}
 // bigger brews drain, drip or heat for longer
-const sizeF=k=>["v60","iced","drip","phin","cezve"].includes(k)?between((amounts(k).c/METHODS[k].c)**.3,.8,2):1;
+const sizeF=k=>["drip","cezve",...CH_GROW].includes(k)?between((amounts(k).c/METHODS[k].c)**.3,.8,2):1;
 const pressCap=()=>240*maxCups("aeropress");
 const adjusted=k=>{const o=offs(k);return !!ownOf(k,cups)||(!METHODS[k].sizes&&okNum(mset(k).mult,.5,2)&&mset(k).mult!==1)||!!(o.temp||o.dt||o.hrs)};
 function resetDial(k){const q=mset(k);if(isObj(q.own))delete q.own[ownKey(k,cups)];q.mult=1;q.lrn=0;q.off={temp:0,dt:0,hrs:0}}
 // the brew steps with the formula's times in them
 function brewSteps(k){const {c,w}=amounts(k),cap=k==="aeropress"?Math.min(w,pressCap()):w,steps=METHODS[k].steps(c,cap,F_()),dt=dtOf(k),f=sizeF(k);
   if(f!==1)steps.forEach(s=>{if(s[2]&&s[0]!=="Bloom")s[2]=Math.round(s[2]*f/5)*5});
-  if(dt){let i=steps.findIndex(s=>s[2]&&/^(Steep|Simmer|Heat slowly)$/.test(s[0]));if(i<0)steps.forEach((s,j)=>{if(s[2]&&(i<0||s[2]>steps[i][2]))i=j});if(i>=0)steps[i][2]=Math.max(10,steps[i][2]+dt)}
+  if(dt){let i=steps.findIndex(s=>s[2]&&/^(Steep|Simmer|Heat slowly|Let it bubble)$/.test(s[0]));if(i<0)steps.forEach((s,j)=>{if(s[2]&&(i<0||s[2]>steps[i][2]))i=j});if(i>=0)steps[i][2]=Math.max(10,steps[i][2]+dt)}
   if(cap<w)steps.push(["Top up",`Add ${F_().w(w-cap)} of hot water to the cup.`,0]);
   if(k==="moka")mokaSteps(steps,w);
   // done by eye, not by the clock: these steps wait for you
@@ -111,7 +111,7 @@ function brewSteps(k){const {c,w}=amounts(k),cap=k==="aeropress"?Math.min(w,pres
   if(!isPre()&&!/^Grind/.test(steps[0][0])){const v=grindNow(k);steps.unshift(["Grind your beans",v?`Grind ${F_().c(c)} of beans at ${escH(v)}, then use it straight away.`:`Grind ${F_().c(c)} of beans to the size on the recipe, then use it straight away.`,0])}
   return steps}
 const timed=steps=>steps.reduce((a,s)=>a+(s[2]||0),0);
-function takes(k){if(k==="espresso")return METHODS[k].time;if(k==="cold")return `About ${hrsOf(k)} hours`;if(k==="moka")return `About ${Math.round(mokaSecs(cups,wtOf())/60)+1} min`;
+function takes(k){if(k==="espresso"||k==="kyoto")return METHODS[k].time;if(k==="cold")return `About ${hrsOf(k)} hours`;if(k==="moka")return `About ${Math.round(mokaSecs(cups,wtOf())/60)+1} min`;
   const std=METHODS[k].steps(1,1).reduce((a,s)=>a+(s[2]||0),0),base=k==="drip"?300:{v60:pourNow().base,french:580,aeropress:175,phin:330,iced:165}[k]||60*parseInt(METHODS[k].time.replace(/\D+/,""),10);
   const m=Math.max(1,Math.round((base+timed(brewSteps(k))-std)/30)/2);return `About ${m%1?`${Math.floor(m)}½`:m} min`}
 // what the formula did with your grind, roast and grams, in plain words
@@ -125,6 +125,7 @@ function grindNote(k){const p=packOf(k);if(!isPre())return null;if(!p)return {t:
   if(NO_GO[k]?.[p])return {bad:true,t:NO_GO[k][p]};if(!d)return {t:"This grind suits this brewer."};
   if(k==="moka")return {t:"This works in a moka pot, but weaker than a fine grind. Keep the same grams and fill the basket level."};
   if(k==="drip")return {t:"Not ideal for this machine, and it sets the time itself. Keep the same grams, brew it and follow the tip."};
+  if(baseTemp(k)==null&&!D.sec&&k!=="cold")return {t:"Not ideal for this brewer. Keep the same grams, brew it and follow the tip."};
   const how=D.sec||k==="cold"?(d<0?"brew it shorter":"brew it longer"):(d<0?"use cooler water":"use hotter water");
   return {t:`${d<0?"Finer":"Coarser"} than usual here, so ${how}. The grams stay the same.`}}
 function planNotes(k){const {c,w}=amounts(k),r=roastTemp(bagRoast(mset(k).bean)),out=[];
@@ -143,7 +144,7 @@ function planNotes(k){const {c,w}=amounts(k),r=roastTemp(bagRoast(mset(k).bean))
 // the brews that belong together: same brewer, same coffee, same kind of grind (and for a moka pot the same size)
 function dialSeries(k){const bean=String(mset(k).bean||"");return shots.filter(s=>!s.example&&s.simple&&s.style===METHODS[k].style&&sameBrewer(k,s)&&String(s.bean??"")===bean&&(s.grind==="pre-ground")===isPre()&&(isPre()||(s.grinder||setup.grinder)===setup.grinder)&&(!METHODS[k].sizes||(s.cups||3)===cups)&&(!isPre()||!s.gsize||!packOf(k)||s.gsize===packOf(k)))}
 // the cup before this one, brewed the same way: if one was sour and the other bitter, the best is in between
-function cupBefore(k,s){const i=shots.findIndex(x=>x.id===s.id);if(i<0||s.id==null)return null;const same=x=>!x.example&&x.simple&&x.style===s.style&&String(x.bean??"")===String(s.bean??"")&&(x.grind==="pre-ground")===(s.grind==="pre-ground")&&(x.gsize||"")===(s.gsize||"")&&(k!=="v60"||pourId(x)===pourId(s))&&(!METHODS[k].sizes||x.cups===s.cups);return shots.slice(0,i).filter(same).pop()||null}
+function cupBefore(k,s){const i=shots.findIndex(x=>x.id===s.id);if(i<0||s.id==null)return null;const same=x=>!x.example&&x.simple&&x.style===s.style&&String(x.bean??"")===String(s.bean??"")&&(x.grind==="pre-ground")===(s.grind==="pre-ground")&&(x.gsize||"")===(s.gsize||"")&&wayOf(k,x)===wayOf(k,s)&&(!METHODS[k].sizes||x.cups===s.cups);return shots.slice(0,i).filter(same).pop()||null}
 
 // the latest earlier cup on the other side of good: the best cup is somewhere between that one and this one
 function cupAcross(k,s,key){const v=Math.sign(+s[key]||0),i=shots.findIndex(x=>x.id===s.id);if(!v||i<0||s.id==null)return null;
@@ -306,14 +307,14 @@ function startRate(time){const {c,w}=amounts(sm),q=mset(sm);
   rateState={taste:null,strength:null,dt:dtOf(sm),plan:timed(brewSteps(sm)),pre:isPre(),grinder:setup.grinder,f:{c,w,temp:tempOf(sm),time:!time?"":sm==="espresso"?time:mmss(time),hrs:hrsOf(sm),grind:isPre()?"":grindNow(sm),pack:packOf(sm),wt:wtOf()}};
   recipeStep("rate");drawRate();scrollTo({top:0,behavior:"instant"})}
 function editBrew(id){const s=shots.find(x=>x.id==id),k=s&&s.simple&&methodOf(s);if(!k)return;sm=k;cups=between(s.cups||(METHODS[k].sizes?3:1),1,maxCups(k));const t=+s.time||0;
-  rateState={edit:s.id,taste:halfStep(s.taste),strength:halfStep(s.strength),dt:s.dt||0,pre:s.grind==="pre-ground",grinder:s.grinder,f:{c:s.dose,w:s.yield,temp:s.temp??null,time:!t?"":k==="espresso"?t:mmss(t),hrs:t>=3600?Math.round(t/3600):COLD_H,grind:s.grind==="pre-ground"?"":s.grind||"",pack:hasKey(PACKS,s.gsize)?s.gsize:null,wt:s.wt==="cold"?"cold":"hot"}};
+  rateState={edit:s.id,taste:halfStep(s.taste),strength:halfStep(s.strength),dt:s.dt||0,pre:s.grind==="pre-ground",grinder:s.grinder,f:{c:s.dose,w:s.yield,temp:s.temp??null,time:!t?"":k==="espresso"?t:mmss(t),hrs:t>=3600?Math.round(t/3600):k==="kyoto"?5:COLD_H,grind:s.grind==="pre-ground"?"":s.grind||"",pack:hasKey(PACKS,s.gsize)?s.gsize:null,wt:s.wt==="cold"?"cold":"hot"}};
   renderRecipe();recipeStep("rate");drawRate();show("recipe")}
 function drawRate(){const R=rateState,f=R.f,k=sm,q=(kk,opts)=>`<div class="rq" data-q="${kk}">${opts.map(([v,l,ic,x])=>`<button type="button" class="rbtn" data-v="${v}" aria-pressed="${R[kk]===v}"><svg class="face" viewBox="0 0 44 44" aria-hidden="true">${faceSVG(ic)}</svg><span><b>${l}</b><small>${x}</small></span></button>`).join("")}</div>`;
   const inp=(id,l,v,a)=>`<label class="field"><span>${l}</span><input data-rf="${id}" value="${escH(v??"")}" ${a}></label>`,num='type="number" inputmode="decimal" step="any" min="0"';
   $("rate").innerHTML=`<div class="panel"><h2>${R.edit?"Fix this brew":"How was it?"}</h2>${mset(k).bean&&!R.edit?`<p class="hint">${escH(beanName(mset(k).bean))}</p>`:""}
    <b>What did you really use?</b><p class="hint">Change anything that was different. The next tip uses these numbers.</p>
    <div class="grid">${inp("c",coffeeLabel(),setup.noScale?spoonN(f.c):f.c,num)}${f.out!=null?inp("out",setup.noScale?"Coffee that came out (ml)":"Coffee that came out (g)",f.out,num):inp("w",waterLabel(k),f.w,num)}
-   ${k==="cold"?inp("hrs","Steeped (hours)",f.hrs,num):k==="espresso"?inp("time","Time (s)",f.time,num):inp("time","Brew time (min:sec)",f.time,`inputmode="text" maxlength="6" placeholder="${mmss(R.plan||240)}" autocomplete="off"`)}
+   ${k==="cold"||k==="kyoto"?inp("hrs",k==="cold"?"Steeped (hours)":"Dripped (hours)",f.hrs,num):k==="espresso"?inp("time","Time (s)",f.time,num):inp("time","Brew time (min:sec)",f.time,`inputmode="text" maxlength="6" placeholder="${mmss(R.plan||240)}" autocomplete="off"`)}
    ${f.temp==null?"":inp("temp",setup.units==="F"?"Water temperature (°F)":"Water temperature (°C)",setup.units==="F"?Math.round(f.temp*9/5+32):f.temp,num)}
    ${R.pre?"":inp("grind","Your grinder setting",f.grind,'maxlength="20" autocomplete="off" placeholder="e.g. 18 or 5C"')}</div>
    ${waterAsk(k,f)}
@@ -327,7 +328,7 @@ document.getElementById("rate").addEventListener("input",e=>{const k=e.target.da
 function saveRate(btn){const R=rateState,f={...R.f,w:inOf(sm,R.f)},s=mset(sm),bad=(m,k)=>{toast(m);$("rate").querySelector(`[data-rf="${k}"]`)?.focus()};
   if(!okNum(f.c,.5,500))return bad("Check the coffee amount","c");if(!okNum(f.w,5,5000)||(f.out!=null&&!okNum(f.out,5,5000)))return bad(f.out!=null?"Check the coffee amount":"Check the water amount",f.out!=null?"out":"w");
   if(f.temp!=null&&!okNum(f.temp,50,100))return bad("Check the temperature","temp");
-  let time=null;if(sm==="cold"){if(!okNum(f.hrs,1,72))return bad("Check the hours","hrs");time=Math.round(f.hrs*3600)}
+  let time=null;if(sm==="cold"||sm==="kyoto"){if(!okNum(f.hrs,1,72))return bad("Check the hours","hrs");time=Math.round(f.hrs*3600)}
   else if(sm==="espresso"){time=+f.time;if(!(time>0&&time<600))return bad("Fill in the time in seconds","time")}
   else if(String(f.time).trim()){time=parseTime(String(f.time));if(time==null)return bad("Write the time like 4:30","time")}
   // brewed longer or shorter than planned: that is what the taste belongs to
@@ -335,10 +336,10 @@ function saveRate(btn){const R=rateState,f={...R.f,w:inOf(sm,R.f)},s=mset(sm),ba
   const data={dose:f.c,yield:f.w,time,temp:f.temp??null,taste:R.taste,strength:R.strength,dt,grind:R.pre?"pre-ground":String(f.grind||"").trim().toUpperCase(),gsize:R.pre&&f.pack||undefined,...(sm==="moka"?{wt:f.wt}:{})};
   let shot=R.edit!=null&&shots.find(x=>x.id==R.edit);
   if(shot)Object.assign(shot,data,{_t:Date.now()});
-  else{shot={id:Date.now(),at:localAt(),simple:true,style:METHODS[sm].style,bean:s.bean||undefined,grinder:setup.grinder,machine:setup.machine,pre:0,cups,...(sm==="v60"?{model:pourNow().id}:{}),...data};shots.push(shot);R.edit=shot.id}
+  else{shot={id:Date.now(),at:localAt(),simple:true,style:METHODS[sm].style,bean:s.bean||undefined,grinder:setup.grinder,machine:setup.machine,pre:0,cups,...(sm==="v60"?{model:pourNow().id}:sm==="switch"?{model:brewerOf(sm).id}:{}),...data};shots.push(shot);R.edit=shot.id}
   save();fillBeans();
   // an older cup can be corrected without changing the recipe you are on now
-  const same=shots.filter(x=>x.simple&&!x.example&&x.style===shot.style&&(sm!=="v60"||pourId(x)===pourId(shot))&&String(x.bean??"")===String(s.bean||"")&&(!METHODS[sm].sizes||x.cups===shot.cups)),x=same[same.length-1]===shot&&sameBrewer(sm,shot)?applyNext(sm,shot):dialNext(sm,shot);saveSetup();
+  const same=shots.filter(x=>x.simple&&!x.example&&x.style===shot.style&&wayOf(sm,x)===wayOf(sm,shot)&&String(x.bean??"")===String(s.bean||"")&&(!METHODS[sm].sizes||x.cups===shot.cups)),x=same[same.length-1]===shot&&sameBrewer(sm,shot)?applyNext(sm,shot):dialNext(sm,shot);saveSetup();
   $("tip").innerHTML=`<div class="tipCard fresh">${verdict(sm,shot)}<h3>Next time</h3>${x.heads.map(h=>`<p><b>${escH(h)}</b></p>`).join("")}<p>${escH(x.why)}</p>${x.tips.map(t=>`<p class="hint">${escH(t)}</p>`).join("")}<div class="row"><button type="button" id="again">Brew again</button><button type="button" class="ghost" data-share="${escH(shot.id)}">${SHARE_ICO}Share</button><button type="button" class="ghost" data-goto="journal">See journal</button></div></div>`;
   if(R.pre===isPre())guideFixes(sm,R.taste,R.strength);
   btn.disabled=true;btn.textContent="Saved";renderRecipe();toast("Saved to your journal");$("tip").scrollIntoView({behavior:calm()?"auto":"smooth",block:"nearest"})}

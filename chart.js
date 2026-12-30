@@ -30,7 +30,7 @@ function chOwn(b,xs){const o={...b},near=(v,lo,hi)=>v>=lo*.7&&v<=hi*1.35;let n=0
   for(const s of xs){if(s.example||s.taste==null||+s.taste||+s.strength)continue;const r=s.yield/s.dose,t=b.free||!(s.time>0)?null:+s.time;if(!near(r,b.lo,b.hi)||(t!=null&&!near(t,b.tLo,b.tHi)))continue;
     if(r<b.lo||r>b.hi||(t!=null&&(t<b.tLo||t>b.tHi)))n++;o.lo=Math.min(o.lo,r);o.hi=Math.max(o.hi,r);if(t!=null){o.tLo=Math.min(o.tLo,t);o.tHi=Math.max(o.tHi,t)}}
   return n?o:null}
-const chTime=(k,t)=>!chBrew(k)?`${Math.round(t)}s`:k==="cold"?`${Math.round(t/3600)} h`:mmss(t);
+const chTime=(k,t)=>!chBrew(k)?`${Math.round(t)}s`:k==="cold"||k==="kyoto"?`${Math.round(t/3600)} h`:mmss(t);
 // about five round numbers between two values
 function chTicks(a,b,steps){const st=steps.find(x=>(b-a)/x<=6)||steps[steps.length-1],o=[];for(let v=Math.ceil(a/st)*st;v<=b+1e-9;v+=st)o.push(+v.toFixed(2));return o}
 // how far the axes reach: the box in the middle, wider when cups lie outside it, but never so wide that the box gets tiny
