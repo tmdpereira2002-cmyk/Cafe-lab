@@ -36,9 +36,8 @@ PT_RX.unshift([/^Stop when the cup weighs (\S+) g\.$/,"Pára quando a chávena p
 function stage(v){tb.classList.toggle("again",v==="taste");after.hidden=v!=="taste";have.hidden=v!=="plan";if(v==="plan")paintStart(false)}
 function paintStart(run){tb.classList.toggle("run",run);tb.setAttribute("aria-label",run?"Stop shot timer":"Start shot timer");
   tb.innerHTML=run?`${STOP}<span>${X("Stop","Parar","Stop")}</span><b class="num" id="gsSec">0.0 s</b>`:`${PLAY}<span>${after.hidden?X("Start","Começar","Start"):X("Time it again","Cronometrar de novo","Opnieuw timen")}</span>`}
-// when this drink is usually ready: the middle of the target for espresso, the recipe's own time for other brewers
-function readyAt(k){if(k==="cold")return 0;if(isBrew(STYLES[k])){const m=Object.keys(METHODS).find(x=>METHODS[x].style===k);return m?timed(METHODS[m].steps(1,1)):0}
-  const b=chBox(k);return Math.round((b.tLo+b.tHi)/2)||0}
+// when this drink is usually ready: the middle of its target time (this stopwatch is only for espresso drinks; other brewers use the recipe's timer)
+function readyAt(k){if(isBrew(STYLES[k]))return 0;const b=chBox(k);return Math.round((b.tLo+b.tHi)/2)||0}
 tb.onclick=()=>{
   if(timer){clearInterval(timer.h);const t=(Date.now()-timer.t0)/1000;try{timer.lock?.release()}catch{}timer=null;$("time").value=Math.round(t);stage("taste");paintStart(false);live();goTo(h2);toast(`Shot time ${$("time").value} s`);return}
   const ready=readyAt($("style").value),t0=Date.now(),me=timer={t0,h:setInterval(()=>{const t=((Date.now()-t0)/1000).toFixed(1);$("time").value=t;const s=$("gsSec");if(s)s.textContent=t+" s";BEEP.shot(me,ready)},100)};stage("run");paintStart(true);const y=$("yield").value,brew=isBrew(STYLES[$("style").value]);$("gsTip").textContent=!brew&&+y>0?`Stop when the cup weighs ${y} g.`:X("Stop when it's done.","Pára quando acabar.","Stop als hij klaar is.");
