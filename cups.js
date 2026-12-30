@@ -25,7 +25,8 @@ function unitHeads(x,c){if(!setup.noScale)return x;x.heads=x.heads.map(inUnits).
 const measureNow=()=>!setup.noScale?"scale":setup.spoon==="tsp"?"tsp":"tbsp";
 function measureSeg(){const m=measureNow(),b=(v,l)=>`<button type="button" data-msr="${v}" aria-pressed="${m===v}">${l}</button>`;
   return `<div class="seg seg3" role="group" aria-label="How do you measure?">${b("scale","Scale")}${b("tbsp","Tablespoon")}${b("tsp","Teaspoon")}</div><p class="hint">${m==="scale"?"Type how many grams you use. The rest is worked out for you.":"Count level spoons, not heaped. No measuring jug? A normal mug holds about 250 ml."}</p>`}
-function setMeasure(v){const own=ownOf(sm,cups);setup.noScale=v!=="scale";setup.spoon=v==="tsp"?"tsp":"tbsp";if(own&&setup.noScale)setCoffee(sm,snapC(amounts(sm).c));saveSetup();renderRecipe()}
+// only the unit changes here, never the amount: looking at spoons and going back gives the same grams
+function setMeasure(v){setup.noScale=v!=="scale";setup.spoon=v==="tsp"?"tsp":"tbsp";saveSetup();renderRecipe()}
 
 // ---------- One cup next to another ----------
 const offBy=s=>Math.abs(halfStep(s.taste))+Math.abs(halfStep(s.strength));

@@ -78,6 +78,18 @@ const snap = async (p, n) => { if (process.env.SHOTS) await p.screenshot({ path:
 for (const [kits, kit] of [["x", 1], [[null, 5, { id: "__proto__", m: "v60" }, { id: "k1", m: "constructor" }, { id: "k2", m: "v60", grinder: "constructor", machine: {}, rec: "x", name: { a: 1 }, at: "z", model: "toString" }, { id: "k2", m: "v60" }, { id: "k3", m: "espresso", rec: { own: 7, off: "x", cups: "y" }, eg: "<b>" }, { id: "k4", m: "v60", rec: [] }], "k2"], [{ length: 3 }, "constructor"]]) { // damaged or hostile data
   const { p, done } = await open({ setup: { ...SETUP, kits, kit }, shots: [shot(1)] }); for (const k of ["you", "brew", "log", "dial", "hist"]) await p.evaluate(k => show(k), k); for (const m of ["v60", "espresso", "french", "v60"]) await p.evaluate(m => pickMethod(m), m); await p.evaluate(() => { document.querySelectorAll("[data-kit]").forEach(b => b.click()); }); await reload(p); await done();
 }
+{ // looking at the coffee in spoons and going back never changes the grams, for every brewer
+  const { p, done } = await open(); const keys = await p.evaluate(() => Object.keys(METHODS)), see = () => p.evaluate(() => [amounts(sm).c, amounts(sm).w, cups]);
+  for (const k of keys) { await p.evaluate(k => pickMethod(k), k);
+    for (const g of [null, "14", "16.3"]) { if (g) { await p.fill("#amtC", g); await p.locator("#amtC").blur(); } const before = await see(); if (g) assert.equal(before[0], +g);
+      for (const u of ["tsp", "tbsp", "tsp", "scale"]) await p.click(`[data-msr=${u}]`);
+      assert.deepEqual(await see(), before, `${k} ${g}`); assert.equal(await p.inputValue("#amtC"), String(before[0])); } }
+  await p.evaluate(() => pickMethod("moka")); await p.fill("#amtC", "14"); await p.locator("#amtC").blur(); await p.click("[data-msr=tbsp]"); assert.equal(await p.textContent("#amtC"), "3"); await reload(p); await p.evaluate(() => pickMethod("moka")); await p.click("[data-msr=scale]"); assert.equal(await p.inputValue("#amtC"), "14", "also after a restart");
+  // changing only the water in spoons leaves the coffee alone, and the water is what was typed
+  for (const k of ["v60", "moka"]) { await p.evaluate(k => pickMethod(k), k); await p.fill("#amtC", "14"); await p.locator("#amtC").blur(); await p.click("[data-msr=tbsp]"); const w = (await see())[1]; await p.click("[data-amt=w][data-dir='1']"); assert.equal((await see())[1], w + (w <= 80 ? 1 : 5)); await p.click("[data-msr=scale]"); assert.equal((await see())[0], 14, k); }
+  // a real change in spoons does count
+  await p.evaluate(() => pickMethod("moka")); await p.click("[data-msr=tbsp]"); await p.click("[data-amt=c][data-dir='1']"); await p.click("[data-msr=scale]"); assert.equal((await see())[0], 17.5); await done();
+}
 for (const lang of ["pt", "nl"]) { // nothing new stays in English
   const { p, done } = await open({ setup: { ...SETUP, lang }, shots: [shot(1)] }), EN = /\b(your setups|add a setup|another grinder|new setup|pick the|optional|remove this|how to dial|brew it|let it cool|grind finer|change one|the first small|sources|your pour|holds about|stir it)\b/i, ok = async (sel, n) => { await p.waitForTimeout(60); await snap(p, `${lang}-${n}`); const t = await p.innerText(sel); assert.ok(!EN.test(t), `${lang} ${n}: ${EN.exec(t)}`); };
   await p.evaluate(() => show("you")); await ok("#kitList", "first"); await p.click("#kitList [data-kitnew]"); await ok("#setupForm", "new"); await p.click("#closeSetup"); await add(p, { m: "v60", model: "bloom", grinder: "comandante" }); await ok("#kitList", "you"); await p.click('#kitList [data-kitedit] >> nth=1'); await ok("#suKit", "edit"); assert.ok(!/Remove this/.test(await p.innerText("#kitDel"))); await p.click("#closeSetup");
