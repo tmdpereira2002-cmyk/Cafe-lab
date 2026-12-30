@@ -18,7 +18,7 @@ const curOf=()=>typeof setup.cur==="string"&&Object.prototype.hasOwnProperty.cal
 const coffeeLabel=()=>setup.noScale?`Coffee (${spoonOf().one}s)`:"Coffee (g)";
 const waterLabel=k=>k==="espresso"?(setup.noScale?"In the cup (ml)":"In the cup (g)"):setup.noScale?"Water (ml)":"Water (g)";
 // tips are written in grams: say them in the unit this person uses
-const inUnits=t=>!setup.noScale?t:/of water|in the cup/.test(t)?t.replace(/(\d) g\b/g,"$1 ml"):/of coffee|basket usually/.test(t)?t.replace(/(\d+(?:\.\d+)?) g\b/g,(m,g)=>spoons(+g)):t;
+const inUnits=t=>!setup.noScale?t:/of water|in the cup|-cup pots hold/.test(t)?t.replace(/(\d) g\b/g,"$1 ml"):/of coffee|basket usually/.test(t)?t.replace(/(\d+(?:\.\d+)?) g\b/g,(m,g)=>spoons(+g)):t;
 // half a gram less can be the same number of spoons: then there is nothing to change
 function unitHeads(x,c){if(!setup.noScale)return x;x.heads=x.heads.map(inUnits).filter(h=>{const m=/^Use (.+) of coffee instead of (.+)$/.exec(h);if(!m||m[1]!==m[2])return true;x.c=c;return false});
   if(!x.heads.length)x.heads.push("Change one thing");return x}

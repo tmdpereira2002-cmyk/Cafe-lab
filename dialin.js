@@ -17,9 +17,12 @@ const DIAL={
   phin:{fits:["fine","medium"],levers:["grind","temp"]},buna:{fits:["medium"],levers:["time"],sec:60},
   olla:{fits:["medium","coarse"],levers:["time"],sec:60},kok:{fits:["coarse"],levers:["time"],sec:60}};
 const COLD_H=14;
-// The basket decides the dose: about 1 g per 10 g of water, level and not pressed. Bialetti's 60, 90, 130, 185, 250, 410
-// and 595 ml are the coffee that comes OUT; about 87% of the water does (134 g from 150 g in Angeloni et al.), so more goes in.
-const MOKA_POT={1:[7,70],2:[10,105],3:[15,150],4:[20,210],6:[25,285],9:[45,470],12:[62,680]};
+// Water up to the safety valve, from Bialetti's Moka Express manual (as listed by Beans Espresso), and a level basket at
+// about 1 g per 10 to 11 g of water. The better-known 60, 90, 130, 185, 250, 410 and 595 ml are the coffee that comes OUT.
+// Pots differ: the water someone sets for a size is what their own pot holds (setup.simple.moka.pot), and the coffee follows.
+const MOKA_POT={1:[6,63],2:[10,103],3:[15,150],4:[20,220],6:[28,300],9:[42,460],12:[62,670]};
+const potOf=n=>{const p=mset("moka").pot,w=isObj(p)?p[String(n)]:null;return MOKA_POT[n]&&okNum(w,MOKA_POT[n][1]*.4,MOKA_POT[n][1]*2)?w:null};
+const basketOf=n=>{const p=MOKA_POT[n];return p?Math.round(p[0]*(potOf(n)??p[1])/p[1]*10)/10:0};
 // Moka pot: minutes on medium-low heat until it gurgles, for hot or cold water in the base. A guide only: stoves differ.
 const mokaSecs=(n,wt)=>wt==="cold"?(n<=3?330:n<=6?510:660):(n<=3?180:n<=6?240:360);
 const wtOf=()=>mset("moka").wt==="cold"?"cold":"hot";
@@ -34,14 +37,17 @@ function ownOf(k,n){const o=mset(k).own,x=isObj(o)?o[ownKey(k,n)]:null;return is
 function setOwn(k,n,c,w){const q=mset(k),f=METHODS[k].sizes?1:n;if(!isObj(q.own))q.own={};q.own[ownKey(k,n)]={c:c/f,w:w/f};q.mult=1}
 // espresso: light roasts give their flavour slowly, so let more water through; dark roasts taste best short
 const roastRatio=(k,r)=>k!=="espresso"?1:/^light/.test(r)?1.15:/^dark/.test(r)?.9:1;
-function stdAmounts(k,n){const M_=METHODS[k];if(k==="moka"&&MOKA_POT[n])return {c:snapC(MOKA_POT[n][0]),w:MOKA_POT[n][1]};const m=okNum(mset(k).mult,.5,2)?mset(k).mult:1,c0=Math.round(M_.c*n*m*10)/10,w0=Math.round(M_.w*n*roastRatio(k,bagRoast(mset(k).bean))),c=snapC(c0);
+function stdAmounts(k,n){const M_=METHODS[k];if(k==="moka"&&MOKA_POT[n])return {c:snapC(basketOf(n)),w:potOf(n)??MOKA_POT[n][1]};const m=okNum(mset(k).mult,.5,2)?mset(k).mult:1,c0=Math.round(M_.c*n*m*10)/10,w0=Math.round(M_.w*n*roastRatio(k,bagRoast(mset(k).bean))),c=snapC(c0);
   return {c,w:c===c0?w0:round(w0*c/c0,w0<=80?1:5)}}
 // your own grams are kept exactly as you set them; with spoons they are only shown as the nearest half spoon
 function amounts(k,n=cups){const x=ownOf(k,n),s=METHODS[k].sizes,f=s?1:n;if(!x)return stdAmounts(k,n);const c0=Math.round(x.c*f*10)/10,c=snapC(c0);
+  if(s&&potOf(n))return {c,w:potOf(n)};
   return {c,w:Math.round(x.w*f*(s||c===c0?1:c/(x.c*f)))}}
 // the exact grams behind what is shown, for changes that are not about the coffee
 const gramsOf=k=>{const x=ownOf(k,cups),m=METHODS[k];if(x)return x.c*(m.sizes?1:cups);if(!setup.noScale)return amounts(k).c;setup.noScale=false;try{return amounts(k).c}finally{setup.noScale=true}};
-const setWater=(k,w)=>{const c=gramsOf(k);setOwn(k,cups,c,METHODS[k].sizes?w:w*c/amounts(k).c)};
+// a moka pot's water is what fits below its valve: keep it for this pot size. Coffee you typed yourself stays as it is.
+const setWater=(k,w)=>{if(METHODS[k].sizes){const q=mset(k),was=isObj(q.pot)?q.pot:{};q.pot={...was,[cups]:w};if(!potOf(cups)){q.pot=was;return false}const x=ownOf(k,cups);if(x)x.w=w;return true}
+  const c=gramsOf(k);setOwn(k,cups,c,w*c/amounts(k).c);return true};
 const isPre=()=>setup.ground==="pre";
 const packOf=k=>hasKey(PACKS,mset(k).pack)?mset(k).pack:null;
 const bagPack=id=>{const b=beans.find(x=>x.id==id)||groundById(id);return !b?null:hasKey(PACKS,b.gsize)?b.gsize:hasKey(PACK_OF,b.grind)?PACK_OF[b.grind]:null};
@@ -80,7 +86,7 @@ function brewSteps(k){const {c,w}=amounts(k),cap=k==="aeropress"?Math.min(w,pres
   if(f!==1)steps.forEach(s=>{if(s[2]&&s[0]!=="Bloom")s[2]=Math.round(s[2]*f/5)*5});
   if(dt){let i=steps.findIndex(s=>s[2]&&/^(Steep|Simmer|Heat slowly)$/.test(s[0]));if(i<0)steps.forEach((s,j)=>{if(s[2]&&(i<0||s[2]>steps[i][2]))i=j});if(i>=0)steps[i][2]=Math.max(10,steps[i][2]+dt)}
   if(cap<w)steps.push(["Top up",`Add ${F_().w(w-cap)} of hot water to the cup.`,0]);
-  if(k==="moka"){const cold=wtOf()==="cold";steps[0][1]=`Fill the bottom with about ${F_().w(w)} of ${cold?"cold":"hot"} water, just below the valve.`;
+  if(k==="moka"){const cold=wtOf()==="cold";steps[0][1]=`Fill the base with ${cold?"cold":"hot"} water to just below the safety valve, about ${F_().w(w)}. Never cover the valve: it lets steam out if the pot gets blocked.`;
     if(!cold)steps[2][1]="Hold the base with a towel, because it is hot. Screw it together and put it on medium-low heat with the lid open.";steps[2][2]=mokaSecs(cups,wtOf())}
   // done by eye, not by the clock: these steps wait for you
   const eye={moka:2,cezve:2,drip:3}[k];if(eye!=null)steps[eye][3]=true;
@@ -107,7 +113,7 @@ function grindNote(k){const p=packOf(k);if(!isPre())return null;if(!p)return {t:
 function planNotes(k){const {c,w}=amounts(k),r=roastTemp(bagRoast(mset(k).bean)),out=[];
   if(METHODS[k].temp!=null&&r&&!(r>0&&baseTemp(k)>=96))out.push(r>0?"Light roast, so the water is hotter.":"Dark roast, so the water is cooler.");
   {const rob=bagRob(mset(k).bean);if(rob==="some"||rob>0)out.push(METHODS[k].temp!=null&&robTemp(rob)?"This blend is high in robusta, so the water is 1 °C cooler. A little bitterness and more body are normal.":"This blend has some robusta: a little bitterness and more body are normal.")}
-  if(k==="moka"){const p=(MOKA_POT[cups]||[0])[0];if(p&&c>p*1.2)out.push(`More than a ${cups}-cup basket usually holds (about ${p} g). Check the pot size above, and never press the coffee in.`);
+  if(k==="moka"){const p=basketOf(cups),W=(MOKA_POT[cups]||[])[1];if(W&&w>W*1.2)out.push(`${w} g is more than most ${cups}-cup pots hold (about ${W} g). Is it a bigger pot? Always stop below the safety valve.`);if(p&&c>p*1.2)out.push(`More than a ${cups}-cup basket usually holds (about ${p} g). Check the pot size above, and never press the coffee in.`);
     else if(p&&c<p*.75)out.push(`Less than a ${cups}-cup basket usually holds (about ${p} g). A half-full basket brews weak, so fill it level.`)}
   else if(k==="espresso"){if(c/cups>22)out.push("Most double baskets hold 14–20 g. Check yours before you fill it.")}
   else if(k==="aeropress"){if(w>pressCap())out.push(`Brew with ${pressCap()} g of water, then add ${w-pressCap()} g of hot water to the cup.`)}
@@ -219,7 +225,9 @@ const amtInp=(id,v,l)=>setup.noScale?`<b class="amtT" id="${id}"></b>`:`<span cl
 const coffeeRow=k=>amtRow(setup.noScale?coffeeLabel():"Coffee",`<small id="amtAbout"></small>`,minus("c","Less coffee")+amtInp("amtC",amounts(k).c,"Coffee in grams")+plus("c","More coffee"));
 // what comes out: the rest of the formula, which you can still change
 const restRows=k=>amtRow(waterName(k),(waterIn(k)?`<small>${waterIn(k)}</small>`:"")+`<small class="num" id="amtRatio"></small>`,minus("w","Less water")+amtInp("amtW",amounts(k).w,"Water in grams")+plus("w","More water"))
-  +(tempOf(k)==null?"":amtRow("Water temperature","",minus("t","Cooler")+`<b class="amtT num" id="amtT"></b>`+plus("t","Hotter"))+(k==="espresso"?"":`<p class="hint" id="amtKettle"></p>`));
+  +(tempOf(k)==null?"":amtRow("Water temperature","",minus("t","Cooler")+`<b class="amtT num" id="amtT"></b>`+plus("t","Hotter"))+(k==="espresso"?"":`<p class="hint" id="amtKettle"></p>`))+(k==="moka"?valveHint():"");
+const VALVE_WHY="The valve lets steam out if the pot gets blocked, so water must never cover it.";
+const valveHint=()=>`<div class="valveHint"><p><b>Stop just below the safety valve, even if that is less.</b></p><p class="hint">${VALVE_WHY}</p><p class="hint">${inUnits(`Pots differ. A ${cups}-cup Moka Express takes about ${MOKA_POT[cups][1]} g of water. Yours takes more or less? Change the number and Café Lab remembers it.`)}</p></div>`;
 const planState=k=>{const s=dialSeries(k).pop();return !s?(mset(k).lrn>0?"Learned from your cups":"Starting formula"):!(+s.taste)&&!(+s.strength)?"Dialled in":"Improved by your last cup"};
 const unitOf=k=>{const M_=METHODS[k];return M_.sizes?"cup pot":cups>1?M_.unit+(/s$/.test(M_.unit)?"es":"s"):M_.unit};
 function paintAmts(){const el=$("amtC");if(!el||!sm)return;const {c,w}=amounts(sm),t=tempOf(sm),put=(e,g,s)=>{if(e.tagName!=="INPUT")e.textContent=s;else if(document.activeElement!==e)e.value=g},set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};
@@ -232,7 +240,7 @@ function paintAmts(){const el=$("amtC");if(!el||!sm)return;const {c,w}=amounts(s
 document.getElementById("recipe").addEventListener("input",e=>{const isC=e.target.id==="amtC";if(!isC&&e.target.id!=="amtW")return;const v=+e.target.value;
   if(okNum(v,isC?.5:5,isC?500:5000)){if(isC)setCoffee(sm,v);else setWater(sm,v);paintAmts()}});
 document.getElementById("recipe").addEventListener("change",e=>{if(e.target.id!=="amtC"&&e.target.id!=="amtW")return;const v=+e.target.value,isC=e.target.id==="amtC";
-  if(!okNum(v,isC?.5:5,isC?500:5000))toast("Check that number");e.target.blur();saveSetup();paintAmts()});
+  if(!okNum(v,isC?.5:5,isC?500:5000)||(!isC&&v!==amounts(sm).w))toast("Check that number");e.target.blur();saveSetup();paintAmts()});
 document.getElementById("recipe").addEventListener("click",e=>{const b=e.target.closest("[data-amt],[data-pack],[data-wt],[data-dlog],[data-best],[data-msr],#amtResetBtn,#logBrew");if(!b)return;const d=b.dataset;
   if(d.amt){const {c,w}=amounts(sm),up=+d.dir;
     if(d.amt==="t"){if(okNum(tempOf(sm)+up,75,100))offs(sm).temp+=up}
@@ -343,7 +351,9 @@ rx:[
  [/^Brew with (\d[\d.]* (?:g|ml|tablespoons?|teaspoons?)) of water, then add (\d[\d.]* (?:g|ml|tablespoons?|teaspoons?)) of hot water to the cup\.$/,(m,a,b)=>`Prepara com ${ptQ(a)} de água e depois junta ${ptQ(b)} de água quente à chávena.`,(m,a,b)=>`Zet het met ${nlQ(a)} water en doe daarna ${nlQ(b)} heet water in het kopje.`],
  [/^More than a (\d+)-cup basket usually holds \(about (\d[\d.]* (?:g|ml|tablespoons?|teaspoons?))\)\. Check the pot size above, and never press the coffee in\.$/,(m,a,b)=>`Mais do que o filtro de ${a} chávenas costuma levar (cerca de ${ptQ(b)}). Verifica o tamanho da cafeteira em cima e nunca comprimas o café.`,(m,a,b)=>`Meer dan er meestal in een filter voor ${a} kopjes past (ongeveer ${nlQ(b)}). Controleer de potmaat hierboven en druk de koffie nooit aan.`],
  [/^Less than a (\d+)-cup basket usually holds \(about (\d[\d.]* (?:g|ml|tablespoons?|teaspoons?))\)\. A half-full basket brews weak, so fill it level\.$/,(m,a,b)=>`Menos do que o filtro de ${a} chávenas costuma levar (cerca de ${ptQ(b)}). Um filtro meio vazio dá café fraco, por isso enche-o nivelado.`,(m,a,b)=>`Minder dan er meestal in een filter voor ${a} kopjes past (ongeveer ${nlQ(b)}). Een halfvol filter geeft slappe koffie, dus vul het vlak.`],
- [/^Fill the bottom with about (.+) of cold water, just below the valve\.$/,(m,a)=>`Enche a base com cerca de ${ptQ(a)} de água fria, mesmo abaixo da válvula.`,(m,a)=>`Vul de onderkant met ongeveer ${nlQ(a)} koud water, net onder het ventiel.`],
+ [/^Fill the base with (hot|cold) water to just below the safety valve, about (.+)\. Never cover the valve: it lets steam out if the pot gets blocked\.$/,(m,t,a)=>`Enche a base com água ${t==="hot"?"quente":"fria"} até mesmo abaixo da válvula de segurança, cerca de ${ptQ(a)}. Nunca tapes a válvula: ela deixa sair o vapor se a cafeteira entupir.`,(m,t,a)=>`Vul de onderkant met ${t==="hot"?"heet":"koud"} water tot net onder het veiligheidsventiel, ongeveer ${nlQ(a)}. Bedek het ventiel nooit: het laat stoom ontsnappen als het potje verstopt raakt.`],
+ [/^Pots differ\. A (\d+)-cup Moka Express takes about (\d+ (?:g|ml)) of water\. Yours takes more or less\? Change the number and Café Lab remembers it\.$/,(m,n,a)=>`As cafeteiras variam. Uma Moka Express de ${n} ${n==="1"?"chávena":"chávenas"} leva cerca de ${ptQ(a)} de água. A tua leva mais ou menos? Muda o número e o Café Lab lembra-se.`,(m,n,a)=>`Potjes verschillen. In een Moka Express voor ${n} ${n==="1"?"kopje":"kopjes"} past ongeveer ${nlQ(a)} water. Past er in die van jou meer of minder? Pas het getal aan en Café Lab onthoudt het.`],
+ [/^(\d+ (?:g|ml)) is more than most (\d+)-cup pots hold \(about (\d+ (?:g|ml))\)\. Is it a bigger pot\? Always stop below the safety valve\.$/,(m,a,n,b)=>`${ptQ(a)} é mais do que leva a maioria das cafeteiras de ${n} ${n==="1"?"chávena":"chávenas"} (cerca de ${ptQ(b)}). Será uma cafeteira maior? Fica sempre abaixo da válvula de segurança.`,(m,a,n,b)=>`${nlQ(a)} is meer dan er in de meeste potjes voor ${n} ${n==="1"?"kopje":"kopjes"} past (ongeveer ${nlQ(b)}). Is het een groter potje? Stop altijd onder het veiligheidsventiel.`],
  [/^Use (\d[\d.]* (?:g|ml|tablespoons?|teaspoons?)) of coffee instead of (\d[\d.]* (?:g|ml|tablespoons?|teaspoons?))$/,(m,a,b)=>`Usa ${ptQ(a)} de café em vez de ${ptQ(b)}`,(m,a,b)=>`Gebruik ${nlQ(a)} koffie in plaats van ${nlQ(b)}`],
  [/^Stop at (\d[\d.]* (?:g|ml|tablespoons?|teaspoons?)) in the cup instead of (\d[\d.]* (?:g|ml|tablespoons?|teaspoons?))$/,(m,a,b)=>`Para aos ${ptQ(a)} na chávena em vez de ${ptQ(b)}`,(m,a,b)=>`Stop bij ${nlQ(a)} in het kopje in plaats van ${nlQ(b)}`],
  [/^Grind at (\S+) instead of (.+)$/,"Mói em $1 em vez de $2","Maal op $1 in plaats van $2"],
@@ -354,3 +364,5 @@ rx:[
  [/^Cover and leave it in the fridge for about (\d+) hours\.$/,"Tapa e deixa no frigorífico cerca de $1 horas.","Dek af en zet het ongeveer $1 uur in de koelkast."]]};
 Object.assign(DIAL_TR.pt,{"Water means what you put in the base, not the coffee that came out.":"Água é a que puseste na base, não o café que saiu.","Water means what you put in the tank, not the coffee that came out.":"Água é a que puseste no depósito, não o café que saiu.","Water means the hot water you poured, without the ice.":"Água é a água quente que deitaste, sem o gelo.","Water means what you poured in, not the coffee that came out.":"Água é a que deitaste, não o café que saiu.","The app adds the water that stays in the wet coffee.":"A app soma a água que fica no café molhado.","I know how much water I put in":"Sei quanta água pus","I only know how much coffee came out":"Só sei quanto café saiu","Coffee that came out (g)":"Café que saiu (g)","Coffee that came out (ml)":"Café que saiu (ml)"});
 Object.assign(DIAL_TR.nl,{"Water means what you put in the base, not the coffee that came out.":"Water is wat je in de onderkant deed, niet de koffie die eruit kwam.","Water means what you put in the tank, not the coffee that came out.":"Water is wat je in het reservoir deed, niet de koffie die eruit kwam.","Water means the hot water you poured, without the ice.":"Water is het hete water dat je schonk, zonder het ijs.","Water means what you poured in, not the coffee that came out.":"Water is wat je erin schonk, niet de koffie die eruit kwam.","The app adds the water that stays in the wet coffee.":"De app telt het water erbij dat in de natte koffie blijft.","I know how much water I put in":"Ik weet hoeveel water ik erin deed","I only know how much coffee came out":"Ik weet alleen hoeveel koffie eruit kwam","Coffee that came out (g)":"Koffie die eruit kwam (g)","Coffee that came out (ml)":"Koffie die eruit kwam (ml)"});
+Object.assign(DIAL_TR.pt,{"Stop just below the safety valve, even if that is less.":"Enche só até logo abaixo da válvula de segurança, mesmo que leve menos.","The valve lets steam out if the pot gets blocked, so water must never cover it.":"A válvula deixa sair o vapor se a cafeteira entupir, por isso a água nunca a pode tapar."});
+Object.assign(DIAL_TR.nl,{"Stop just below the safety valve, even if that is less.":"Stop net onder het veiligheidsventiel, ook als dat minder is.","The valve lets steam out if the pot gets blocked, so water must never cover it.":"Het ventiel laat stoom ontsnappen als het potje verstopt raakt, dus het water mag het nooit bedekken."});
