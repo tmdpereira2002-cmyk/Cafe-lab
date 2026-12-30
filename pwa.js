@@ -1,6 +1,7 @@
-// Installed-app extras: service worker, install button, update notice.
-(()=>{if("serviceWorker" in navigator){const hadSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("./sw.js").then(reg=>{
-   reg.addEventListener("updatefound",()=>{const w=reg.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="activated"&&hadSW)try{toast("Café Lab updated. It will use the new version next time you open it.")}catch{}})})}).catch(()=>{})}
+// Installed-app extras: install button, and what update.js needs to know (it also registers sw.js).
+(()=>{
+ // a brew or a shot timer goes on; after an update the same tab opens again, at the same place
+ window.updateHooks={busy:()=>!!run||!!timer||!!localStorage.getItem("brewRun"),keep:()=>({tab:PAGES[page][1],y:isTab(page)?scrollY:0}),restore:x=>{if(!TABS.some(t=>t[0]===x.tab))return;if(x.tab!=="brew")show(x.tab);scrollTo({top:+x.y||0,behavior:"instant"})}};
  let deferred=null;const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1; // iPadOS says "Mac"
  function box(){let b=document.getElementById("installBox");if(b)return b;const f=document.querySelector("#setupDlg form button[type=submit]");if(!f)return null;b=document.createElement("div");b.id="installBox";b.className="installBox";f.parentNode.insertBefore(b,f);return b}

@@ -2921,7 +2921,7 @@ if($("eraseDevice"))$("eraseDevice").onclick=async()=>{if(!confirm(trText?.("Era
   const delDB=n=>new Promise(r=>{try{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>r()}catch{r()}});
   await done(window.cafeSync?.wipeLocal?.());   // signs out, stops Firestore, clears its offline cache
   try{for(const k of Object.keys(localStorage))if(!/^(cafeWork|clb|cafeLabBusiness)/.test(k))localStorage.removeItem(k)}catch{}
-  await done((async()=>{for(const k of await caches.keys())if(k.startsWith("bica-"))await caches.delete(k)})());
+  await done((async()=>{for(const k of await caches.keys())if(k.startsWith("bica-")&&!k.startsWith("bica-azul-"))await caches.delete(k)})());
   await done((async()=>{const dbs=await indexedDB.databases?.();for(const d of dbs||[])if(d.name&&d.name.startsWith("firestore/[DEFAULT]/"))await delDB(d.name)})());
   // the shared sign-in store keeps one entry per Firebase app: remove Café Lab's ([DEFAULT]) and leave Business's
   await done(new Promise(r=>{try{const o=indexedDB.open("firebaseLocalStorageDb");o.onerror=()=>r();o.onupgradeneeded=()=>{o.transaction.abort();r()};
