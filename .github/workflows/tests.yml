@@ -93,7 +93,7 @@ jobs:
           npm i --no-save playwright@1.63.0
           # this download sometimes hangs for ever: stop it after 2 minutes and try again
           if [ "$E2E_BROWSER" = webkit ]; then what="--with-deps webkit"; else what="--only-shell chromium"; fi
-          for n in 1 2 3; do if timeout -k 10 120 npx playwright install $what; then exit 0; fi; done; exit 1
+          for n in 1 2 3; do if timeout -k 10 120 npx playwright install $what; then exit 0; fi; sudo pkill -9 apt-get || true; sudo dpkg --configure -a || true; done; exit 1
         env:
           E2E_BROWSER: ${{ matrix.browser }}
       - name: Test
@@ -137,7 +137,7 @@ jobs:
           npm i --no-save playwright@1.63.0
           # this download sometimes hangs for ever: stop it after 2 minutes and try again
           if [ "$E2E_BROWSER" = webkit ]; then what="--with-deps webkit"; else what="--only-shell chromium"; fi
-          for n in 1 2 3; do if timeout -k 10 120 npx playwright install $what; then exit 0; fi; done; exit 1
+          for n in 1 2 3; do if timeout -k 10 120 npx playwright install $what; then exit 0; fi; sudo pkill -9 apt-get || true; sudo dpkg --configure -a || true; done; exit 1
         env:
           E2E_BROWSER: ${{ matrix.browser }}
       - name: Test
