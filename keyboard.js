@@ -23,10 +23,11 @@ html.kbTight .pkWrap .pkHead{display:none}html.kbTight .pkSearch{margin-top:8px}
  const NOKEYS=/^(button|checkbox|radio|range|file|color|submit|reset|image|hidden|date|time|month|week|datetime-local)$/;
  const field=()=>{const e=document.activeElement;return e&&(e.isContentEditable||(e.tagName==="TEXTAREA"||e.tagName==="INPUT"&&!NOKEYS.test(e.type))&&!e.readOnly&&!e.disabled)?e:null};
  const touch=()=>navigator.maxTouchPoints>0||matchMedia("(any-pointer:coarse)").matches; // a mouse-only computer has no on-screen keyboard
- let full=0,width=0,isOpen=false,raf=0;
+ let full=0,width=0,turned=0,isOpen=false,raf=0;
  const px=n=>Math.round(n)+"px";
  function measure(){
   const now=vv.height*vv.scale,w=root.clientWidth,typing=field();
+  if(w!==width&&width)turned=1;
   if(w!==width||!typing&&!isOpen){width=w;full=0} // turned, or no keyboard: this is the full height
   full=Math.max(full,now,root.clientHeight);
   const was=isOpen;isOpen=touch()&&full-now>120&&(was||!!typing); // 120: more than a browser's own bars
@@ -34,9 +35,10 @@ html.kbTight .pkWrap .pkHead{display:none}html.kbTight .pkSearch{margin-top:8px}
   if(isOpen){const s=root.style,H=root.clientHeight;s.setProperty("--kbT",px(vv.offsetTop));s.setProperty("--kbV",px(vv.height));s.setProperty("--kbH",px(Math.max(0,H-vv.height)));s.setProperty("--kbB",px(Math.max(0,H-vv.offsetTop-vv.height)))}
   return isOpen&&!was}
  // the part of the screen a field can be seen in: above the keyboard, and below a header that stays in place
- function room(e){let top=vv.offsetTop;const bottom=vv.offsetTop+vv.height,h=document.querySelector("header");
+ function room(e){let top=vv.offsetTop;let bottom=vv.offsetTop+vv.height;const h=document.querySelector("header"),nav=document.querySelector("body>nav");
+  if(!isOpen&&nav&&!e.closest("dialog,#loginGate")&&getComputedStyle(nav).position==="fixed"){const t=nav.getBoundingClientRect().top;if(t>bottom/2)bottom=Math.min(bottom,t)} // keyboard closed: the bar at the bottom is back
   if(h&&!e.closest("dialog,#loginGate")&&/sticky|fixed/.test(getComputedStyle(h).position))top=Math.max(top,Math.min(h.getBoundingClientRect().bottom,bottom-60));return {top:top+8,bottom:bottom-12}}
- function reveal(first){const e=field();if(!isOpen||!e)return;
+ function reveal(first){const e=field();if(!e||!isOpen&&!(first&&touch()))return;
   const lab=e.closest("label"),search=e.type==="search",box=!search&&lab&&lab.offsetHeight<140?lab:e;
   const off=()=>{const r=box.getBoundingClientRect(),v=room(e);if(search&&first)return r.top-v.top;if(r.height>v.bottom-v.top)return first?r.top-v.top:0;return r.top<v.top?r.top-v.top:r.bottom>v.bottom?r.bottom-v.bottom:0};
   for(let n=box.parentElement;n&&n!==document.body&&n!==root;n=n.parentElement){const d=off();if(Math.abs(d)<1)return;
@@ -46,10 +48,11 @@ html.kbTight .pkWrap .pkHead{display:none}html.kbTight .pkSearch{margin-top:8px}
  const soon=f=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(f)};
  // Phones don't always say when the keyboard has opened, and many scroll the page themselves a moment later. So while
  // someone types, look a few times a second; for the first moment put the field back in its place, unless a finger moved it.
- let timer=0,settle=0,size=0;
+ let timer=0,settle=0,spun=0,size=0; // spun: turning the device often closes the keyboard, but the field you were in stays in view
  function look(){const opened=measure(),h=Math.round(vv.height),grew=h!==size;size=h;
-  if(opened)settle=Date.now()+1500;
-  if(Date.now()<settle)reveal(true);else if(grew)reveal(false);
+  if(opened||turned)settle=Date.now()+1500;
+  if(turned){turned=0;spun=settle}
+  if(Date.now()<(isOpen?settle:Math.min(settle,spun)))reveal(true);else if(grew)reveal(false);
   if(!isOpen&&!field()){clearInterval(timer);timer=0}}
  vv.addEventListener("resize",()=>soon(look));
  vv.addEventListener("scroll",()=>{if(isOpen)measure()}); // the phone moved the visible part: windows move along

@@ -3,18 +3,20 @@
 // d: { name, eval(js), tapAt(deviceX, deviceY), type(text), shot(name), keyboardTop() in device pixels or null, turn(sideways), px: device pixels per page pixel }
 const LIMIT = 6, sleep = ms => new Promise(r => setTimeout(r, ms));
 export async function run(d, { base, apps = process.env.APP === "business" ? ["/biz/"] : process.env.APP === "home" ? ["/"] : ["/", "/biz/"] }) {
-  const bad = [], seen = []; let shots = 0, off = null, keyboards = 0;
+  const bad = [], seen = [], gone = []; let shots = 0, off = null, keyboards = 0;
   const E = (f, ...a) => d.eval(`return (${f})(${a.map(x => JSON.stringify(x)).join(",")})`);
   const tap = async i => { // finger on field i; the browser's own bars move, so learn from each tap where the page starts
     for (let n = 0; n < 4; n++) {
       const p = await E(i => KB.place(i), i); if (!p) return false; await sleep(150); await E(() => { KB.watch(); return 1; });
-      const x = p.x * d.px, y = (p.y - p.vt) * d.px + (off ?? d.guess); await d.tapAt(x, y); await sleep(350);
+      const x = p.x * d.px, y = Math.max(d.top || 0, (p.y - p.vt) * d.px + (off ?? d.guess)); // never on the browser's own buttons
+      await d.tapAt(x, y); await sleep(350);
       const t = await E(() => window.__tap); if (t) off = y - t.y * d.px; else off = (off ?? d.guess) + (n % 2 ? -40 : 25) * d.px / 2;
       if (n === 3 && !(t && +t.i === i)) console.log("tap", JSON.stringify({ p, x, y, t, off, px: d.px }));
       if (t && +t.i === i) return true; await E(() => { document.activeElement && document.activeElement.blur(); return 1; }); await sleep(300); }
     return false; };
   const about = () => E(() => { const v = visualViewport; return { js: !!document.getElementById("kbCss"), touch: navigator.maxTouchPoints, coarse: matchMedia("(any-pointer:coarse)").matches, inner: innerHeight, client: document.documentElement.clientHeight, w: document.documentElement.clientWidth, vv: v.height, vt: v.offsetTop, scale: v.scale, y: scrollY, cls: document.documentElement.className, ev: window.__ev, ua: navigator.userAgent }; });
-  const check = async (what, i) => { let s; for (let n = 0; n < 8; n++) { await sleep(250); s = await E(i => ({ ...KB.see(i), ok: KB.ok(KB.see(i)) }), i); if (s.ok && s.kbOpen) break; }
+  const check = async (what, i) => { let s; for (let n = 0; n < 8; n++) { await sleep(250); s = await E(i => ({ ...KB.see(i), ok: KB.ok(KB.see(i)) }), i); if (s.ok && s.kbOpen && n) break; }
+    if (s.gone) { gone.push(what); console.log("GONE", what); }
     // the keyboard itself, as the phone reports it: the field's lower edge must be above its top
     const top = await d.keyboardTop(), low = s.gone ? 0 : s.bottom * d.px + off, real = top == null || s.gone || low <= top + 3 * d.px; if (top != null) keyboards++;
     seen.push({ what, ...s, keyboardTop: top, fieldBottom: Math.round(low) });
@@ -26,12 +28,12 @@ export async function run(d, { base, apps = process.env.APP === "business" ? ["/
     for (const s of rest) { let fields; try { fields = await d.evalAsync(`KB.go(${JSON.stringify(s)})`); } catch (e) { console.log("could not open", label, s, String(e.message).slice(0, 200)); bad.push({ what: `${label}: ${s}`, error: "not opened" }); continue; }
       const step = Math.max(1, Math.ceil(fields.length / LIMIT)), pick = [...new Set([...Array(fields.length).keys()].filter(i => i % step === 0).concat(fields.length ? [fields.length - 1] : []))];
       for (const i of pick) try { const what = `${label}: ${s}: ${fields[i]}`; if (!(await tap(i))) { const gone = await E(i => !document.querySelector(`[data-kbt="${i}"]`), i); if (!gone) { bad.push({ what, error: "could not tap it" }); console.log("NOT TAPPED", what); await d.shot("untapped-" + what.replace(/\W+/g, "-").slice(0, 60)); } continue; }
-        await check(what, i); if (i === pick[0] && /beans|list|sign in|prices|moka|account|dial$|log/.test(s)) await d.shot(`${label}-${s.replace(/\W+/g, "-")}`);
+        await check(what, i); if (i === pick[0] && /beans|list|sign in|prices|moka|account|dial$|log/.test(s)) { await sleep(1200); await d.shot(`${label}-${s.replace(/\W+/g, "-")}`); }
         await E(() => { document.activeElement && document.activeElement.blur(); return 1; }); await sleep(450); } catch (e) { console.log("Error", label, s, String(e.message).slice(0, 300)); bad.push({ what: label + ": " + s, error: "stopped" }); await d.open(base + app); await sleep(2500); break; } }
     if (label === "home") { // typing for real, and turning the device while the keyboard is open
-      await d.evalAsync(`KB.go("beans")`); if (await tap(0)) { await d.type("lavazza"); await sleep(1200); await check("typing: lavazza", 0); await d.shot("typing"); const list = await E(() => { const e = document.querySelector("#fcOut .fcCard b"); if (!e) return false; const r = e.getBoundingClientRect(), v = visualViewport; return r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height; }); if (!list) bad.push({ what: "the coffees found are hidden" });
+      await d.evalAsync(`KB.go("beans")`); if (await tap(0)) { await E(() => { const q = document.activeElement; q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); return 1; }); await d.type("lavazza"); await sleep(1200); await check("typing: lavazza", 0); await d.shot("typing"); const list = await E(() => { const e = document.querySelector("#fcOut .fcCard b"); if (!e) return false; const r = e.getBoundingClientRect(), v = visualViewport; return r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height; }); if (!list) { bad.push({ what: "the coffees found are hidden" }); console.log("HIDDEN the coffees found"); }
         if (d.turn) for (const side of [true, false]) { await d.turn(side); await sleep(2500); const s = await E(() => ({ ...KB.see(0), ok: KB.ok(KB.see(0)) })); await d.shot(side ? "turned-sideways" : "turned-back"); console.log("turned", side, JSON.stringify(s)); if (!s.ok) bad.push({ what: "after turning " + (side ? "sideways" : "back"), ...s }); } } }
   }
-  console.log(`${d.name}: ${seen.length} fields tapped, keyboard seen ${keyboards} times, ${bad.length} problems`);
+  console.log(`${d.name}: ${seen.length} fields tapped, keyboard seen ${keyboards} times, ${gone.length} replaced while typing, ${bad.length} problems`);
   return { bad, seen, keyboards };
 }

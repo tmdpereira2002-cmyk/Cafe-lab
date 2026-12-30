@@ -6,7 +6,7 @@ sh("settings", "put", "secure", "show_ime_with_hard_keyboard", "1"); sh("setting
 const [dev] = await _android.devices(), ctx = await dev.launchBrowser(), page = ctx.pages()[0] || await ctx.newPage(); console.log("Chrome", ctx.browser()?.version());
 page.on("pageerror", e => console.log("page error:", e.message));
 await page.goto("http://127.0.0.1:8099/"); const px = await page.evaluate(() => devicePixelRatio);
-const d = { name, px, guess: 80 * px, open: u => page.goto(u), eval: js => page.evaluate(`(()=>{${js}})()`), evalAsync: js => page.evaluate(js),
+const d = { name, px, guess: 110 * px, top: 126 * px, open: async u => { for (let n = 0; ; n++) try { return await page.goto(u); } catch (e) { if (n > 2) throw e; await sleep(2000); } }, eval: js => page.evaluate(`(()=>{${js}})()`), evalAsync: js => page.evaluate(js),
   tapAt: async (x, y) => { sh("input", "tap", String(Math.round(x)), String(Math.round(y))); }, type: async t => { sh("input", "text", t); },
   shot: async n => writeFileSync(`${out}/${name}-${n}.png`, adb("exec-out", "screencap", "-p")),
   keyboardTop: async () => { const m = [...sh("dumpsys", "window").matchAll(/type=ime[^\n]*?frame=\[(-?\d+),(-?\d+)\]\[(\d+),(\d+)\][^\n]*?visible=true/g)].find(m => +m[4] > +m[2]); return m ? +m[2] : null; },
