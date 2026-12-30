@@ -6,7 +6,8 @@
 const GRIND_UM={cezve:130,espresso:280,moka:480,phin:480,aeropress:500,iced:500,v60:550,buna:550,drip:650,olla:850,kok:900,french:995,cold:1000};
 // published settings, as [microns, setting]: Baratza's own starting points, makers' ranges, and the middle of the
 // ranges on honestcoffeeguide.com (checked December 2026)
-const GRIND_AT={encore:[[550,15],[995,28]],virtuosoplus:[[550,15],[995,28]],encoreesp:[[280,8],[550,20],[995,32]],encoreesppro:[[280,8],[550,20],[995,32]],
+// Rommelsbacher EKM 500: filter 15, French press 35 (manual, via Coffeeness). Tchibo grinder: filter 6–16, French press 16–26 (Coffeeness).
+const GRIND_AT={rommelsekm500:[[650,15],[995,35]],tchibogrinder:[[650,11],[995,21]],encore:[[550,15],[995,28]],virtuosoplus:[[550,15],[995,28]],encoreesp:[[280,8],[550,20],[995,32]],encoreesppro:[[280,8],[550,20],[995,32]],
   sette30:[[280,9],[550,17]],sette270:[[280,"9E"],[550,"16E"]],sette270wi:[[280,"9E"],[550,"16E"]],varioplus:[[280,"2Q"],[550,"5M"]],forteap:[[280,"2Q"],[550,"5M"]],
   variowplus:[[550,"4M"],[995,"9M"]],fortebg:[[550,"4M"],[995,"9M"]],niche:[[280,18],[550,44]],bsgp:[[280,10],[550,34],[995,60]],sagedcpro:[[280,10],[550,34],[995,60]],
   comandante:[[280,9],[550,21],[995,30]],k6:[[280,42],[550,100],[995,140]],kultra:[[280,41],[550,84]],x1zzp6:[[550,35],[995,70]],
@@ -20,6 +21,9 @@ const ESP_RANGE=/spresso is about ([\d.]+[A-Z]?)(?: \([^)]*\))?–([\d.]+[A-Z]?)
 function grindPoints(g){
   const at=v=>parseGrind(String(v),g),ok=xs=>xs&&xs.every(p=>p[1]!=null)&&xs[0][1]!==xs[1][1]?xs:null;
   const known=hasKey(GRIND_AT,g.id)&&ok(GRIND_AT[g.id].map(([um,v])=>[um,at(v)]));if(known)return {pts:known,rough:false};
+  // blade grinders: the setting is seconds of grinding. Published times: about 5–10 s gives a coarse French press grind
+  // (Tasting Table, 2025); 14–21 s a drip grind (KitchenAid's BCG111 chart, by amount); 10–20 s (Hamilton Beach manual).
+  if(g.fam==="blade"){const pts=[[650,at(15)],[995,at(8)]];return pts.every(p=>p[1]!=null)?{pts,rough:true}:null}
   if(g.id==="hand"||plainCustom(g)||/Made for filter/.test(g.how||""))return null;
   const m=ESP_RANGE.exec(g.how||""),r=m&&ok([[180,Math.min(at(m[1])??NaN,at(m[2])??NaN)],[380,Math.max(at(m[1])??NaN,at(m[2])??NaN)]]);
   if(r&&r.every(p=>p[1]>=0))return {pts:r,rough:r[1][1]-r[0][1]<4};
