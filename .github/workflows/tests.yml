@@ -43,6 +43,7 @@ jobs:
             browser: chromium
             run: |
               npm run test:glitches
+              npm run test:keyboard
               npm run test:stress
               npm run test:guided
               npm run test:guest
@@ -56,6 +57,7 @@ jobs:
             browser: webkit
             run: |
               npm run test:find-ui
+              npm run test:keyboard
           - name: Two devices
             browser: chromium
             emulators: true
