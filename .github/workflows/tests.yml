@@ -47,6 +47,7 @@ jobs:
           npm run test:guided
           npm run test:guest
           npm run test:setups
+          npm run test:learn
       - name: Bag photos in the Safari engine (reading on the device)
         run: npm run test:find-ui
         env:

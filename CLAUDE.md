@@ -23,6 +23,7 @@ Café Lab is a public, offline-first PWA, and it is heading for the App Store. T
 - `npm run test:stress`: thousands of made-up cups through the advice, damaged saved shots, impossible numbers. An edited shot must get `_t:Date.now()`, or other devices never see the change.
 - `npm run test:guest`: without an account someone is a guest: nothing is asked, every screen works, and the device contacts nobody but the app's own website. No anonymous sign-in, and no new server call for guests.
 - `npm run test:guided`: the espresso shot in steps, the two first questions, care reminders (they count days, never cups), journal search, euro signs (`guided.js`).
+- `npm run test:learn`: every lesson has a short and a deep version in all three languages with sources; Learn puts lessons before tools; search, progress and hostile saved data (`school.js`, `lib/plant.js`, `lib/craft.js`, `lib/short.js`, `lib/origins.js`). New lessons need three short points first, then the full story, and only sources somebody has read.
 
 ## Legal and content
 - Pages: `privacy.html`, `terms.html`, `contact.html`, `licenses.html`. If the app starts collecting new data, using a new service or showing other people's content, update `privacy.html` (and the App Store privacy answers) in the same change.
