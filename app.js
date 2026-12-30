@@ -2578,7 +2578,7 @@ function setMode(m){if(m!=="simple"&&m!=="pro")m="simple";if(setup.mode!==m){set
 // espresso, two ways: the simple recipe with a timer, or logging shots to dial in
 document.addEventListener("click",e=>{const b=e.target.closest("[data-setmode]");if(!b)return;const m=b.dataset.setmode==="pro"?"pro":"simple";setup.mode=m;saveSetup();document.body.classList.toggle("simple",m==="simple");if(m==="simple")sm=null;openEspresso()});
 // the You page: account, gear and language, backups, legal
-function renderYou(){$("whoName").textContent=who?"Account and sync":"Sign in";$("youAcctLine").textContent=who?whoName:"Optional: keep your coffee in step on all your devices.";const p=allLearn().find(l=>l[0]==="phone");if(p){$("phoneT").textContent=p[1];$("phoneS").textContent=p[2]}}
+function renderYou(){$("whoName").textContent=who?"Account and sync":"You're a guest";$("youAcctLine").textContent=who?whoName:"No account needed. What you save stays on this device.";const p=allLearn().find(l=>l[0]==="phone");if(p){$("phoneT").textContent=p[1];$("phoneS").textContent=p[2]}}
 $("tourRow").onclick=()=>{show("brew");tourStep(0)};
 
 // ---------- Delight: face reactions, bean burst, haptics, scroll reveal ----------
@@ -2803,6 +2803,15 @@ function applyState(d){scrub(d);if(!isObj(d))d={};if(!isObj(d.setup))d.setup={};
   persistLocal();sm=null;fillBeans();{const last=shots[shots.length-1];if(last&&beans.some(b=>b.id==last.bean))$("bean").value=last.bean}
   applyDefaults();refreshSetup();setMode(setup.mode);applyLang();loading=false}
 // ----- account screens -----
+// Without an account you are a guest: no sign-in of any kind, not even an anonymous one, because that would create a record at Google.
+// A guest's device talks to nobody but the app's own website (tests/guest.mjs); keep it that way.
+for(const [en,pt,nl] of [["You're a guest","Estás como convidado","Je bent gast"],["No account needed. What you save stays on this device.","Não precisas de conta. O que guardas fica neste aparelho.","Geen account nodig. Wat je bewaart, blijft op dit apparaat."],
+  ["You don't need an account. We never ask a guest for a name, an email or a password.","Não precisas de conta. A um convidado nunca pedimos nome, email ou palavra-passe.","Je hebt geen account nodig. Een gast vragen we nooit om een naam, e-mailadres of wachtwoord."],
+  ["Your gear, bags and cups are saved on this device only. We never receive them, so nobody can steal them from us.","O teu equipamento, pacotes e cafés ficam guardados só neste aparelho. Nunca os recebemos, por isso ninguém no-los pode roubar.","Je apparatuur, zakken en kopjes staan alleen op dit apparaat. Wij krijgen ze nooit, dus niemand kan ze bij ons stelen."],
+  ["There is no password that could leak.","Não há palavra-passe que possa ser divulgada.","Er is geen wachtwoord dat kan uitlekken."],
+  ["If you remove the app or clear your browser, they are gone. Download a backup now and then.","Se apagares a app ou limpares o navegador, perdem-se. Descarrega uma cópia de vez em quando.","Verwijder je de app of wis je je browser, dan zijn ze weg. Download af en toe een back-up."],
+  ["Stay a guest","Continuar como convidado","Gast blijven"],["Use more than one device? Sync with a free account","Usas mais do que um aparelho? Sincroniza com uma conta gratuita","Meer dan één apparaat? Synchroniseer met een gratis account"],
+  ["A free account keeps your gear, bags and shots in sync between your phone and computer, and keeps a copy safe online. Only you can see your data.","Uma conta gratuita mantém o teu equipamento, pacotes e cafés sincronizados entre o telemóvel e o computador, e guarda uma cópia segura na internet. Só tu vês os teus dados.","Een gratis account houdt je apparatuur, zakken en shots gelijk op je telefoon en computer, en bewaart online een veilige kopie. Alleen jij kunt je gegevens zien."]]){PT[en]=pt;NL[en]=nl}
 const MIN_PW=8;
 function authMsg(e){const c=String(e?.code||"").replace(/^auth\//,"");
   if(!navigator.onLine||c==="network-request-failed"||e?.code==="offline")return "You're offline. Try again when you have internet; your shots stay saved on this device.";
@@ -2843,7 +2852,7 @@ function acctForm(kind){const n=shots.length;
   </form>`}
 function acctBusy(on){const b=$("acctGo");if(b){b.disabled=on;b.setAttribute("aria-busy",on?"true":"false")}}
 function acctErr(m){const e=$("acctErr");if(e){e.textContent=m;e.hidden=!m;trTree(e)}}
-function openWho(){const body=$("whoBody");let moved=false;try{moved=localStorage.getItem("acctMoved")==="1"}catch{}
+function openWho(sign=false){const body=$("whoBody");$("whoTitle").textContent=who?"Account and sync":"You're a guest";let moved=false;try{moved=localStorage.getItem("acctMoved")==="1"}catch{}
   if(who){body.innerHTML=`<p>Signed in as <b id="acctWho"></b></p>
     <p class="hint">Your gear, bags, shots and learning progress sync between the devices where you're signed in. Only you can see them.</p>
     <div class="acctActions"><button type="button" class="ghost" id="acctSync">Sync now</button>
@@ -2863,12 +2872,17 @@ function openWho(){const body=$("whoBody");let moved=false;try{moved=localStorag
       try{await ensureDB();for(let i=0;syncing&&i<200;i++)await new Promise(r=>setTimeout(r,100));held=syncing=true;await DB.deleteAccount(pw);acctForget();$("whoDlg").close();toast("Account deleted. This device still has its copy.")}
       catch(e){acctErr(authMsg(e))}finally{if(held)syncing=false;b.disabled=false}}}
   else{body.innerHTML=`${moved?`<p class="panel suggest acctNote">Signing in with just a name has ended, because anyone could open anyone's profile. Your shots are still on this device. Create a free account to sync them again.</p>`:""}
-    <p>Café Lab works fully on this device without an account. A free account keeps your gear, bags and shots in sync between your phone and computer, and keeps a copy safe online. Only you can see your data.</p>
+    <p>You don't need an account. We never ask a guest for a name, an email or a password.</p>
+    <ul class="guestFacts"><li>Your gear, bags and cups are saved on this device only. We never receive them, so nobody can steal them from us.</li><li>There is no password that could leak.</li><li>If you remove the app or clear your browser, they are gone. Download a backup now and then.</li></ul>
+    <div class="acctActions"><button type="button" id="guestStay">Stay a guest</button><button type="button" class="ghost" id="guestBackup">Download backup</button><button type="button" class="ghost danger" id="guestErase">Erase all Café Lab data on this device</button></div>
+    <details class="guestSync" id="guestSync"${sign||moved?" open":""}><summary>Use more than one device? Sync with a free account</summary>
+    <p class="hint">A free account keeps your gear, bags and shots in sync between your phone and computer, and keeps a copy safe online. Only you can see your data.</p>
     <div class="seg acctSeg" role="group" aria-label="Account"><button type="button" id="acctUp" aria-pressed="true">Create account</button><button type="button" id="acctIn" aria-pressed="false">Sign in</button></div>
-    <div id="acctBox"></div>
+    <div id="acctBox"></div></details>
     <p class="hint legalLinks"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>`;
     const pick=k=>{$("acctUp").setAttribute("aria-pressed",k==="up");$("acctIn").setAttribute("aria-pressed",k==="in");$("acctBox").innerHTML=acctForm(k);trTree($("acctBox"));wireForm(k)};
-    $("acctUp").onclick=()=>pick("up");$("acctIn").onclick=()=>pick("in");pick("up")}
+    $("acctUp").onclick=()=>pick("up");$("acctIn").onclick=()=>pick("in");pick("up");
+    $("guestStay").onclick=()=>$("whoDlg").close();$("guestBackup").onclick=downloadData;$("guestErase").onclick=()=>$("eraseDevice").click()}
   trTree(body);
   try{$("whoDlg").showModal()}catch{$("whoDlg").setAttribute("open","")}}
 function wireForm(kind){
@@ -2889,7 +2903,7 @@ function downloadData(){const data={app:"bica-lab",v:1,at:new Date().toISOString
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}));
   a.download=`cafe-lab-data-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   toast("Downloaded. You can restore it from this file under You.")}
-$("whoBtn").onclick=openWho;$("closeWho").onclick=()=>$("whoDlg").close();
+$("whoBtn").onclick=()=>openWho();$("closeWho").onclick=()=>$("whoDlg").close();
 if($("backupFile"))$("backupFile").onclick=downloadData;
 if($("eraseDevice"))$("eraseDevice").onclick=async()=>{if(!confirm(trText?.("Erase every shot, bag and setting saved on this device? This can't be undone. Data synced to your account isn't touched.")||"Erase every shot, bag and setting saved on this device? This can't be undone. Data synced to your account isn't touched."))return;
   // Only Café Lab's own data: Café Lab Business may share this web address (its keys start with cafeWork, clb or
