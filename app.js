@@ -2832,7 +2832,7 @@ function acctRemember(u){who=u.uid;whoName=u.email||"";try{localStorage.setItem(
 function acctForget(){if(unsub){unsub();unsub=null}who=null;whoName="";lastWritten="";try{localStorage.removeItem("acctUid");localStorage.removeItem("acctEmail")}catch{}updateWhoBtn();setWhoState("local")}
 // the sync library (fb.js, ~700 kB) loads only when an account is used
 function loadSync(){if(window.cafeSync)return Promise.resolve(true);if(loadSync.p)return loadSync.p;
-  loadSync.p=new Promise(r=>{const el=document.createElement("script");el.src="fb.js";el.onload=()=>r(!!window.cafeSync);el.onerror=()=>{loadSync.p=null;r(false)};document.head.appendChild(el)});return loadSync.p}
+  loadSync.p=new Promise(r=>{const el=document.createElement("script");{const v=document.documentElement.dataset.release;el.src="fb.js"+(v?"?v="+v:"")}el.onload=()=>r(!!window.cafeSync);el.onerror=()=>{loadSync.p=null;r(false)};document.head.appendChild(el)});return loadSync.p}
 async function ensureDB(){if(DB)return DB;if(!(await loadSync()))throw Object.assign(new Error("no sync"),{code:navigator.onLine?"no-config":"offline"});
   if(!(await window.cafeSync.start()))throw Object.assign(new Error("no sync"),{code:navigator.onLine?"no-config":"offline"});DB=window.cafeSync;return DB}
 // after sign-up or sign-in: either add this device's data to the account, or take the account's copy

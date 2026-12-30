@@ -13,7 +13,7 @@
  let had=!!SW.controller;                   // a service worker gave us this page
  const whole=!!root.dataset.release;        // sw.js writes the version into the page it hands out
  const store={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v);return sessionStorage.getItem(k)===v}catch(e){return false}},del(k){try{sessionStorage.removeItem(k)}catch(e){}}};
- const TRY="updTry",KEEP="updKeep",FRESH=30000,AWAY=30*60000;
+ const TRY="updTry",KEEP="updKeep",SEEN="updSeen",FRESH=30000,AWAY=30*60000;
  const lang=()=>{let l="";if(document.readyState==="complete")l=root.lang;else try{l=JSON.parse(localStorage.getItem(me.store==="cafeWork"?"cafeWork:"+(localStorage.getItem("clbActive")||"guest"):me.store)||"{}").lang}catch(e){}
   l=String(l||navigator.language||"en").slice(0,2).toLowerCase();return l==="pt"||l==="nl"?l:"en"};
  const say=(en,pt,nl)=>({pt,nl})[lang()]||en;
@@ -29,7 +29,12 @@
  const done=w=>new Promise(ok=>{const f=()=>{if(/installed|activated|redundant/.test(w.state)){w.removeEventListener("statechange",f);ok(w.state)}};w.addEventListener("statechange",f);f()});
  async function watch(w){if(await done(w)==="redundant"){if(!next&&++fails<=6){await wait(fails<3?2000:20000*fails);check(true)}return} // the download broke off: again later
   fails=0;if(reg.active&&reg.waiting)next=true;decide()}
- async function check(force){if(!reg||!force&&Date.now()-lastCheck<60000)return;lastCheck=Date.now();try{await reg.update()}catch(e){/* offline */}}
+ async function check(force){if(!reg||!force&&Date.now()-lastCheck<60000)return;lastCheck=Date.now();try{await reg.update();await wait(1500);await unseen()}catch(e){/* offline */}}
+ // Safari sometimes has the new version saved but never shows it to a page that was just opening. Its saved files give it away.
+ // A reloaded page does see it. Once per version, so this can never go round in circles.
+ async function unseen(){const mine=root.dataset.release;if(!mine||next||reg.installing||reg.waiting)return;
+  const ks=await caches.keys(),own=ks.find(k=>k.endsWith("-"+mine)),other=own&&ks.find(k=>k!==own&&k.startsWith(own.slice(0,-mine.length)+"azul"));
+  if(other&&store.get(SEEN)!==other&&store.set(SEEN,other)){next=true;decide()}}
  SW.addEventListener("controllerchange",()=>{if(wants)reload();else if(had){next=true;decide()}had=true}); // had, not wants: another window switched, so this page is the old one
  function switchNow(){if(wants)return;wants=true;cover();const k=hook("keep");if(k!=null)store.set(KEEP,JSON.stringify(k));
   if(reg&&reg.waiting){reg.waiting.postMessage("skipWaiting");setTimeout(reload,5000)}else reload()}
@@ -39,16 +44,20 @@
   if(r.installing)watch(r.installing);if(r.waiting&&r.active){next=true;decide()}if(whole)wait(2500).then(()=>{if(!r.installing&&!r.waiting)check(true)});return r});started.catch(()=>{});
 
  const soon=p=>Promise.race([p,wait(8000).then(()=>{throw new Error("slow")})]); // nobody waits behind the cover for ever
- // the new version, downloaded as a whole, or null when there is none. A download that breaks off gets two more tries.
- async function newest(r){for(let n=0;n<3;n++){for(let i=0;i<8&&!r.installing&&!r.waiting;i++)await wait(300);
-   if(!r.installing&&!r.waiting)await soon(r.update());const w=r.installing||r.waiting;if(!w)return null;if(await done(w)==="installed")return w}return null}
+ // The new version, downloaded as a whole, or null when there is none. A download that breaks off gets more tries.
+ // Safari can say "checked" a moment before it shows the new version, so look a little longer. sure: there is one, keep asking.
+ async function newest(r,sure){const seen=async()=>{for(let i=0;i<8&&!r.installing&&!r.waiting;i++)await wait(300);return r.installing||r.waiting};
+  for(let n=0,bad=0;n<8&&bad<3;n++){let w=await seen();if(!w){try{await soon(r.update())}catch(e){if(!sure)throw e}w=await seen()}
+   if(w){if(await done(w)!=="redundant")return w;bad++}else if(!sure)return null}
+  return null}
 
  // ---------- a page from a service worker that still mixed files (before azul-55 and azul62): wait for the whole version, then open it
  if(whole)store.del(TRY);
- else if(had&&navigator.onLine!==false&&!store.get(TRY)&&store.set(TRY,"1")){
+ else if(had&&mixed())return;
+ function mixed(){if(navigator.onLine===false||store.get(TRY)||!store.set(TRY,"1"))return false;
   window.stop();cover();wants=true;
-  (async()=>{try{const r=await soon(started),w=await Promise.race([newest(r),wait(45000)]);if(w){w.postMessage("skipWaiting");await wait(5000)}}catch(e){/* no connection: open what there is */}
-   reload()})();return}
+  (async()=>{try{const r=await soon(started),w=await Promise.race([newest(r,true),wait(45000)]);if(w){w.postMessage("skipWaiting");await wait(5000)}}catch(e){/* no connection: open what there is */}
+   reload()})();return true}
 
  // ---------- is this a good moment?
  let typed=false,tapped=false,down=0,since=Date.now(),hiddenAt=0;
@@ -76,7 +85,8 @@
   if(Date.now()-down<8000)return;const busy=occupied();
   if(!busy&&!typed&&!tapped&&(document.hidden||Date.now()-since<FRESH))return switchNow();
   offer(!busy);if(bar&&bar.hidden)bar.style.display="none"}
- setInterval(decide,1000);setInterval(()=>{if(!document.hidden)check()},3600000);
+ setInterval(decide,1000);setInterval(()=>{if(!document.hidden&&!next)check()},300000);
+ setTimeout(()=>{if(!next&&reg&&!reg.installing)check(true)},20000); // Safari can drop a finished download: ask once more
  addEventListener("online",()=>check());
  document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();decide();return}
   since=Date.now();if(hiddenAt&&since-hiddenAt>AWAY)tapped=false;check();decide()}); // back after half an hour: only what was typed still counts
