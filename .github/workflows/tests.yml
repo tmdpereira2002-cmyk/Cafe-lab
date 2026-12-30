@@ -65,6 +65,22 @@ jobs:
               npm run test:update
               npm run test:find-ui
               npm run test:keyboard
+          - name: Repeat A
+            browser: webkit
+            run: |
+              for n in $(seq 1 25); do for m in 1 2 3; do node tests/update.mjs 2 || echo LOOPBAD & done; wait; done
+          - name: Repeat B
+            browser: webkit
+            run: |
+              for n in $(seq 1 25); do for m in 1 2 3; do node tests/update.mjs 2 || echo LOOPBAD & done; wait; done
+          - name: Repeat C
+            browser: webkit
+            run: |
+              for n in $(seq 1 25); do for m in 1 2 3; do node tests/update.mjs 2 || echo LOOPBAD & done; wait; done
+          - name: Repeat D
+            browser: webkit
+            run: |
+              for n in $(seq 1 25); do for m in 1 2 3; do node tests/update.mjs 2 || echo LOOPBAD & done; wait; done
           - name: Two devices
             browser: chromium
             emulators: true
