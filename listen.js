@@ -5,12 +5,12 @@
 const S=window.speechSynthesis;
 if(typeof setup==="undefined"||typeof libOpen!=="function"||!S||typeof SpeechSynthesisUtterance!=="function")return;
 const lang=()=>LANGS[setup.lang]?setup.lang:"en";
-const U=(en,pt,nl)=>({pt,nl})[lang()]||en;
+const U=(en,pt,nl)=>({pt,nl})[lang()]||XL.tx(lang(),en);
 const IC={play:'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',pause:'<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/>',next:'<path d="M5 5.5v13l9-6.5zM15.5 5H19v14h-3.5z" fill="currentColor"/>',x:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${IC[k]}</svg>`;
 
 // ---------- voices on this device
-const WANT={en:["en-gb","en-us"],pt:["pt-pt","pt-br"],nl:["nl-nl","nl-be"]};
+const WANT={en:["en-gb","en-us"],pt:["pt-pt","pt-br"],nl:["nl-nl","nl-be"],it:["it-it","it-ch"]};
 const code=v=>String(v.lang||"").replace("_","-").toLowerCase();
 const BAD=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|kathy|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
 const rank=(v,l)=>{const i=WANT[l].indexOf(code(v));return (i<0?0:20-i*8)+(/premium|enhanced|natural|neural|siri/i.test(v.name)?6:0)+(v.default?1:0)-(BAD.test(v.name)?30:0)};

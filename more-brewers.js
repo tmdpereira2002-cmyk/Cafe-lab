@@ -117,7 +117,7 @@ const FIT_AS={chemex:"v60",kalita:"v60",switch:"v60",siphon:"v60",percolator:"fr
 const MORE_BUY={chemex:X("filter grind, on the coarse side if you can choose","moagem de filtro, de preferência mais grossa","filtermaling, liefst aan de grove kant"),kalita:"filter or pour-over grind",switch:"filter or pour-over grind",siphon:"medium or filter grind",percolator:X("coarse grind, labelled percolator or cafetière","moagem grossa, para percolador ou prensa francesa","grove maling, voor percolator of cafetière"),
  cowboy:"coarse grind, labelled cafetière or boiling coffee",napoletana:"medium or filter grind",nel:X("coarse grind, dark roast if you like it the Japanese way","moagem grossa, torra escura se gostas à maneira japonesa","grove maling, donkere branding als je het op z'n Japans wilt"),kyoto:"medium or filter grind"};
 // one thing to change when it was sour or bitter: [with a grinder, with ground coffee]; translations in MORE_P
-const P_=(en,pt,nl)=>{MORE_P.pt[en]=pt;MORE_P.nl[en]=nl;return en},MORE_P={pt:{},nl:{}};
+const P_=(en,pt,nl)=>{MORE_P.pt[en]=pt;MORE_P.nl[en]=nl;return XL.reg(en)},MORE_P={pt:{},nl:{}};
 const POUR_S=["grind a little finer, or use water a few degrees hotter","pour more slowly, or use water a few degrees hotter"],POUR_B=["grind a little coarser, or use water a few degrees cooler","pour a bit faster, or use water a few degrees cooler"];
 const MORE_FIX={
  chemex:[POUR_S,POUR_B],kalita:[POUR_S,POUR_B],nel:[POUR_S,POUR_B],

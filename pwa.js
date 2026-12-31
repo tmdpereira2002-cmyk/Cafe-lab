@@ -22,7 +22,7 @@
    const close=()=>{el.hidden=true;try{localStorage.setItem("cafeLabInstallHide","1")}catch(e){}};
    function paint(){const d=o.getDeferred();let h="";
      if(d)h=`<div class="ibTxt"><b>${o.t("Install","Installeer")} ${o.name}</b><span>${o.t("Adds it to your home screen. Works without internet.","Zet het op je beginscherm. Werkt zonder internet.")}</span></div><button type="button" class="ibGo">${o.t("Install","Installeren")}</button>`;
-     else if(android)h=`<div class="ibTxt"><b>${o.t("Install","Installeer")} ${o.name}</b><span>${o.t("No Install button? This page is probably open inside another app. Open it in Chrome, then tap Install here. Already installed? Open it from your home screen.","Geen installeerknop? Deze pagina staat waarschijnlijk open in een andere app. Open hem in Chrome en tik hier op Installeren. Al geïnstalleerd? Open hem vanaf je beginscherm.")}</span></div><a class="ibGo" href="${intent}">${o.t("Open in Chrome","Open in Chrome")}</a>`;
+     else if(android)h=`<div class="ibTxt"><b>${o.t("Install","Installeer")} ${o.name}</b><span>${o.t("No Install button? This page is probably open inside another app. Open it in Chrome, then tap Install here. Already installed? Open it from your home screen.","Geen installeerknop? Deze pagina staat waarschijnlijk open in een andere app. Open hem in Chrome en tik hier op Installeer. Al geïnstalleerd? Open hem vanaf je beginscherm.")}</span></div><a class="ibGo" href="${intent}">${o.t("Open in Chrome","Open in Chrome")}</a>`;
      else if(ios)h=`<div class="ibTxt"><b>${o.t("Install","Installeer")} ${o.name}</b><span>${o.t("In Safari, tap Share, then Add to Home Screen. Your data is safer there: Safari can clear data from websites you haven't opened for a while.","Tik in Safari op Delen en dan op Zet op beginscherm. Daar zijn je gegevens veiliger: Safari kan gegevens wissen van websites die je een tijd niet hebt geopend.")}</span></div>`;
      else{el.hidden=true;return}
      el.innerHTML=h+`<button type="button" class="ibX" aria-label="${o.t("Close","Sluiten")}">✕</button>`;el.hidden=false;shown=true;
@@ -34,7 +34,7 @@
    return paint;
  }
  
- installBar({name:"Café Lab",url:"https://tmdpereira2002-cmyk.github.io/Cafe-lab/",getDeferred:()=>deferred,clearDeferred:()=>{deferred=null},t:(en,nl)=>{const l=typeof setup!=="undefined"?setup.lang:"en";return l==="nl"?nl:l==="pt"&&typeof PT!=="undefined"&&PT[en]?PT[en]:en},place:el=>{const m=document.querySelector("main");m?m.prepend(el):document.body.prepend(el)}});
+ installBar({name:"Café Lab",url:"https://tmdpereira2002-cmyk.github.io/Cafe-lab/",getDeferred:()=>deferred,clearDeferred:()=>{deferred=null},t:(en,nl)=>{const l=typeof setup!=="undefined"?setup.lang:"en";return l==="nl"?nl:l==="pt"&&typeof PT!=="undefined"&&PT[en]?PT[en]:XL.tx(l,en)},place:el=>{const m=document.querySelector("main");m?m.prepend(el):document.body.prepend(el)}});
  // offline badge
  // shows for 4 s when the connection drops (or the app opens offline), then again for 4 s every 3 min while still offline
  const bar=document.createElement("div");bar.className="offlineBar";bar.setAttribute("role","status");bar.textContent="Offline. Everything still works and saves on this phone.";bar.hidden=true;document.body.appendChild(bar);

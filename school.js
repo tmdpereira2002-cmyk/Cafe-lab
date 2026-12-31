@@ -4,9 +4,9 @@
 "use strict";
 if(typeof pathDone==="undefined"||!window.LIB_NEED)return;
 const lang=()=>LANGS[setup.lang]?setup.lang:"en";
-const L=x=>x==null?"":typeof x==="object"?(x[lang()]||x.en||""):String(x);
+const L=x=>x==null?"":typeof x==="object"?(x[lang()]||XL.tx(lang(),x.en)||""):String(x);
 const t=x=>escH(L(x));
-const U=(en,pt,nl)=>({pt,nl})[lang()]||en;
+const U=(en,pt,nl)=>({pt,nl})[lang()]||XL.tx(lang(),en);
 const T=window.CLART.topics;
 const K=window.CLART.kit;
 const FARM=()=>`<svg viewBox="0 0 96 96" class="kpic" aria-hidden="true">${K.ci(70,24,10,"#F2BE4A")}<path d="M4 62C20 40 34 38 48 50C60 40 76 38 92 56V84H4Z" fill="#8DB57A"/><path d="M4 84V68C28 54 62 54 92 70V84Z" fill="#5F9159"/>${[[14,70],[32,65],[51,64],[70,68]].map(([x,y])=>`<path d="M${x} ${y+13}v-5" stroke="#6B4A2C" stroke-width="2.4" stroke-linecap="round"/>${K.el(x,y,8,9,K.m("Leaf"))}${K.ci(x-3,y+1,1.7,"#C8322B")}${K.ci(x+3,y-2,1.7,"#C8322B")}${K.ci(x+1,y+4,1.7,"#C8322B")}`).join("")}</svg>`;
@@ -18,7 +18,7 @@ const CH=[
  ["trade",()=>T[7],["Trade and price","Comércio e preço","Handel en prijs"],["Who earns what, and what labels mean","Quem ganha o quê e o que dizem os selos","Wie verdient wat, en wat keurmerken zeggen"],["plant:trade-journey","learn:price-value","learn:certifications","learn:buying-beans"]],
  ["roast",()=>T[3],["Roasting","A torra","Branden"],["What heat does to a bean","O que o calor faz ao grão","Wat hitte met een boon doet"],["craft:roast-levels","learn:roast-chemistry","craft:roast-faults","craft:blends","learn:resting-degassing","learn:storage-freezing","craft:instant","learn:home-roasting"]],
  ["taste",()=>T[4],["Taste and aroma","Sabor e aroma","Smaak en aroma"],["Train your nose and your tongue","Treina o nariz e a língua","Train je neus en je tong"],["craft:how-we-taste","craft:cup-chemistry","learn:lexicon","craft:off-flavours","learn:cupping-home","learn:triangle-test","learn:cupping-sca"]],
- ["espresso",()=>window.CLART.lessons.crema,["Espresso","Espresso","Espresso"],["Pressure, crema, machines","Pressão, creme, máquinas","Druk, crema, machines"],["craft:espresso-how","craft:crema","craft:machine-inside","learn:espresso-recipes","learn:espresso-profiling"]],
+ ["espresso",()=>window.CLART.lessons.crema,["Espresso","Espresso","Espresso"],["Pressure, crema, machines","Pressão, crema, máquinas","Druk, crema, machines"],["craft:espresso-how","craft:crema","craft:machine-inside","learn:espresso-recipes","learn:espresso-profiling"]],
  ["brew",()=>T[5],["Brewing science","A ciência da preparação","De wetenschap van zetten"],["Extraction, grind, water, pouring","Extração, moagem, água, técnica","Extractie, maling, water, schenken"],["craft:extraction-science","learn:grind-distribution","learn:water-chemistry","learn:brewing-chart","craft:immersion-percolation","craft:pour-technique","learn:cold-brew-science","learn:pre-ground","learn:travel-brewing"]],
  ["milk",()=>window.CLART.lessons.milk,["Milk","Leite","Melk"],["Foam and latte art","Espuma e latte art","Schuim en latte art"],["learn:milk-science","learn:latte-art-patterns"]],
  ["body",()=>T[6],["Coffee and your body","O café e o teu corpo","Koffie en je lichaam"],["Caffeine, sleep, health","Cafeína, sono, saúde","Cafeïne, slaap, gezondheid"],["craft:coffee-body","learn:caffeine-health","learn:coffee-cholesterol-acrylamide"]]];
@@ -60,7 +60,7 @@ const pic=ref=>{const P=window.LIB?.pics;return PIC[ref]?PIC[ref]():P&&Object.pr
 function lessonHTML(ref){const it=item(ref),c=chOf(ref),i=c[4].indexOf(ref),nx=c[4].slice(i+1).find(r=>!read(r)),pts=short(ref);
  return `<div class="lb lbArt sch" data-lesson-ref="${escH(ref)}"><p class="lbMeta">${nm(c[2])} · ${i+1}/${c[4].length}</p><h2 id="sheetTitle" class="lbTitle">${t(it.title)}</h2><p class="lbLead">${t(it.sub)}</p>${pic(ref)}
  <div class="schShort"><h3>${escH(U("In short","Em resumo","In het kort"))}</h3><ul>${pts.map(p=>`<li>${t(p)}</li>`).join("")}</ul></div>
- <button type="button" class="schDeepBtn" data-deep aria-expanded="false" aria-controls="schDeep">${escH(U("Go deeper","Saber mais","Meer weten"))}<small>${escH(U("The whole story, a try-it and a quick quiz","A história toda, uma experiência e um mini teste","Het hele verhaal, een proefje en een korte quiz"))}</small></button>
+ <button type="button" class="schDeepBtn" data-deep aria-expanded="false" aria-controls="schDeep">${escH(U("Go deeper","Saber mais","Meer weten"))}<small>${escH(U("The whole story, a try-it and a quick quiz","A história toda, uma experiência e um miniteste","Het hele verhaal, een proefje en een korte quiz"))}</small></button>
  <div id="schDeep" class="schDeep" hidden tabindex="-1">${LIB_REST(lang(),it)}</div>
  <button type="button" class="schDone ghost" data-got="${escH(ref)}">${nx&&item(nx)?`${escH(U("Got it. Next:","Percebi. A seguir:","Snap ik. Volgende:"))} ${t(item(nx).title)}`:escH(U("Got it","Percebi","Snap ik"))}</button></div>`}
 let wanted="";
@@ -87,7 +87,7 @@ const row=(attr,pic,a,b,done)=>`<button type="button" class="lrow${done?" isRead
 function chapter(k,host){if(k==="ch:world"&&window.GLOBE)return GLOBE.mount(host);window.GLOBE?.stop();const c=chBy(k);if(!c)return false;
  const draw=()=>{host.innerHTML=`<p class="lbLead">${nm(c[3])}</p>${window.LISTEN?`<button type="button" class="ghost lsCh" data-listen-ch="${k}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>${escH(U("Listen to this chapter","Ouvir este capítulo","Luister naar dit hoofdstuk"))}</button>`:""}`+c[4].map((r,i)=>{const it=item(r);return row(`data-lesson-open="${r}"`,`<span class="schNo">${i+1}</span>`,it?t(it.title):"…",it?t(it.sub):"",read(r))}).join("")};
  draw();if(!ready)load().then(()=>{if(learnTopic===k)draw()},()=>{if(learnTopic===k)host.innerHTML=failed()});return true}
-const WORLD=()=>U("Coffee around the world","O café pelo mundo","Koffie over de wereld");
+const WORLD=()=>U("Coffee around the world","O café pelo mundo","Koffie over de hele wereld");
 const title=k=>{if(k==="ch:world")return window.GLOBE?WORLD():"";const c=chBy(k);return c?U(c[2][0],c[2][1],c[2][2]):""};
 function refresh(){brewCard();if(page==="learn")home();else if(page==="topic"&&title(learnTopic)){$("pageTitle").textContent=title(learnTopic);chapter(learnTopic,$("topicCards"))}}
 
