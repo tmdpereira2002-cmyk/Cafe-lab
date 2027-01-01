@@ -4,8 +4,8 @@
 "use strict";
 if(typeof setup==="undefined"||!window.LIB_NEED)return;
 const lang=()=>LANGS[setup.lang]?setup.lang:"en";
-const L=x=>x==null?"":typeof x==="object"?(x[lang()]||x.en||""):String(x);
-const U=(en,pt,nl)=>({pt,nl})[lang()]||en;
+const L=x=>x==null?"":typeof x==="object"?(x[lang()]||XL.tx(lang(),x.en)||""):String(x);
+const U=(en,pt,nl)=>({pt,nl})[lang()]||XL.tx(lang(),en);
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 // where the pin stands: [longitude, latitude], in the coffee area where there is one

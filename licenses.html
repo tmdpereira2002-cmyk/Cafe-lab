@@ -73,7 +73,7 @@ dl.toms dd{margin:.2em 0 0 0}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="back" href="./">← Café Lab</a><nav class="langs" aria-label="Language / Taal / Língua"><a href="#en" hreflang="en" lang="en">English</a><a href="#nl" hreflang="nl" lang="nl">Nederlands</a><a href="#pt" hreflang="pt" lang="pt">Português</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="back" href="./">← Café Lab</a><nav class="langs" aria-label="Language / Taal / Língua / Lingua"><a href="#en" hreflang="en" lang="en">English</a><a href="#nl" hreflang="nl" lang="nl">Nederlands</a><a href="#pt" hreflang="pt" lang="pt">Português</a><a href="#it" hreflang="it" lang="it">Italiano</a></nav></div></header>
 <main class="wrap">
 <section id="en" lang="en">
 <h1>Licences</h1>
@@ -199,6 +199,48 @@ dl.toms dd{margin:.2em 0 0 0}
 <h2 id="pt-trademarks">Marcas</h2>
 <p>O Café Lab refere nomes de marcas de café, máquinas, moinhos e métodos de preparação (por exemplo AeroPress®, Breville, Sage, Baratza, De’Longhi, Gaggia, La Marzocco, Lavazza e Delta Cafés) apenas para dizer o que algo é ou com que é compatível. Estes nomes e marcas pertencem aos seus donos. O Café Lab é independente e não tem ligação a nenhum deles, nem é patrocinado ou aprovado por eles.</p>
 <p>Apple, App Store e iPhone são marcas da Apple Inc. Google, Firebase e Google Cloud são marcas da Google LLC.</p>
+</section>
+<hr class="lang-sep">
+<section id="it" lang="it">
+<h1>Licenze</h1>
+<p class="updated">Café Lab · Ultimo aggiornamento: <time datetime="2026-12-11">11 dicembre 2026</time></p>
+<p>Café Lab è costruita con il software e i caratteri open source elencati qui sotto. Ringraziamo i loro autori. Ognuno è usato secondo la propria licenza; i testi completi delle licenze sono collegati qui e inclusi nell'app.</p>
+
+<h2 id="it-software">Software</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Componente</th><th scope="col">Copyright</th><th scope="col">Licenza</th></tr></thead>
+<tbody>
+<tr><td><strong>Firebase JavaScript SDK</strong> 13.5.0<br><span class="small">@firebase/app, auth, firestore, util, logger, component e webchannel-wrapper. Usato per account e sincronizzazione, in <code>fb.js</code>.</span></td><td>Copyright Google LLC. Include la Closure Library, copyright The Closure Library Authors. Alcuni file contengono altre note, conservate in <code>fb.js</code>.</td><td><a href="licenses/Apache-2.0.txt">Apache License 2.0</a></td></tr>
+<tr><td><strong>re2js</strong> 2.11.0<br><span class="small">Motore di espressioni regolari, incluso nell'SDK Firebase.</span></td><td>Copyright (c) 2023 Oleksii Vasyliev</td><td><a href="licenses/MIT-re2js.txt">MIT License</a></td></tr>
+<tr><td><strong>idb</strong> 7.1.1<br><span class="small">Supporto per IndexedDB, incluso nell'SDK Firebase.</span></td><td>Copyright (c) 2016, Jake Archibald</td><td><a href="licenses/ISC-idb.txt">ISC License</a></td></tr>
+<tr><td><strong>tslib</strong> 2.9.1<br><span class="small">Funzioni di supporto di TypeScript, incluse nell'SDK Firebase.</span></td><td>Copyright (c) Microsoft Corporation</td><td>0BSD (nessuna nota richiesta; indicato per completezza)</td></tr>
+<tr><td><strong>ONNX Runtime Web</strong> 1.31.1<br><span class="small">Fa funzionare sul dispositivo il lettore di testo per le foto delle confezioni, in <code>reader/</code>.</span></td><td>Copyright (c) Microsoft Corporation. <a href="https://github.com/microsoft/onnxruntime/blob/v1.31.1/ThirdPartyNotices.txt">Note sulle parti incluse</a></td><td><a href="licenses/MIT-onnxruntime.txt">MIT License</a></td></tr>
+<tr><td><strong>PP-OCR</strong> (PP-OCRv3, PP-OCRv5 mobile)<br><span class="small">Modelli che trovano e leggono le parole su una confezione. Modificati da Café Lab: il modello di lettura mantiene solo lettere latine, cifre e segni.</span></td><td>Copyright (c) PaddlePaddle Authors</td><td><a href="licenses/Apache-2.0.txt">Apache License 2.0</a></td></tr>
+<tr><td><strong>zxing-cpp</strong> (in zxing-wasm 3.1.9)<br><span class="small">Legge codici a barre e codici QR sul dispositivo, in <code>scan/</code>.</span></td><td>Copyright (c) ZXing authors, Axel Waggershauser e altri. zxing-wasm: Copyright (c) 2023 Ze-Zheng Wu</td><td><a href="licenses/Apache-2.0.txt">Apache License 2.0</a>, <a href="licenses/MIT-zxing-wasm.txt">MIT License</a></td></tr>
+<tr><td><strong>Open Food Facts</strong><br><span class="small">Quale codice a barre corrisponde a quale caffè, in <a href="scan/off.json"><code>scan/off.json</code></a>. Contiene informazioni di Open Food Facts, rese disponibili con la Open Database License. Il file è una selezione di quel database; puoi usarlo con la stessa licenza.</span></td><td><a href="https://world.openfoodfacts.org">Open Food Facts</a>, i suoi collaboratori</td><td><a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0</a></td></tr>
+<tr><td><strong>Capacitor</strong> 9.2.0<br><span class="small">Solo app iOS: fa funzionare l'app dentro l'app per iPhone.</span></td><td>Copyright (c) 2017-present Drifty Co.</td><td><a href="licenses/MIT-Capacitor.txt">MIT License</a></td></tr>
+<tr><td><strong>Natural Earth</strong> (via world-atlas 2)<br><span class="small">Forme dei paesi sul globo del caffè, in <code>lib/world.js</code>. I confini sono semplificati e non prendono posizione sulle aree contese.</span></td><td>Dati Natural Earth: pubblico dominio. world-atlas: Copyright 2013-2019 Michael Bostock</td><td>Pubblico dominio, <a href="licenses/ISC-world-atlas.txt">ISC License</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="it-fonts">Caratteri</h2>
+<p>Café Lab include il set di caratteri latini di questi font come file WOFF2, quindi non viene contattato alcun servizio di caratteri.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Carattere</th><th scope="col">Copyright</th><th scope="col">Licenza</th></tr></thead>
+<tbody>
+<tr><td><strong>Bricolage Grotesque</strong> (pesi da 200 a 800, variabile)</td><td>Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)</td><td><a href="licenses/OFL-BricolageGrotesque.txt">SIL Open Font License 1.1</a></td></tr>
+<tr><td><strong>Instrument Sans</strong> (pesi da 400 a 700, variabile)</td><td>Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)</td><td><a href="licenses/OFL-InstrumentSans.txt">SIL Open Font License 1.1</a></td></tr>
+<tr><td><strong>Geist Mono</strong> (peso variabile)</td><td>Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)</td><td><a href="licenses/OFL-GeistMono.txt">SIL Open Font License 1.1</a></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="it-trademarks">Marchi</h2>
+<p>Café Lab cita nomi di marche di caffè, macchine, macinacaffè e caffettiere (per esempio AeroPress®, Breville, Sage, Baratza, De’Longhi, Gaggia, La Marzocco, Lavazza e Delta Cafés) solo per dire che cosa è un prodotto o con che cosa è compatibile. Questi nomi e marchi appartengono ai rispettivi proprietari. Café Lab è indipendente e non è affiliata a nessuno di loro, né sponsorizzata o approvata da loro.</p>
+<p>Apple, App Store e iPhone sono marchi di Apple Inc. Google, Firebase e Google Cloud sono marchi di Google LLC.</p>
 </section>
 </main>
 <footer class="foot"><div class="wrap"><div>Café Lab</div><nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms / Voorwaarden</a><a href="contact.html">Contact</a><a href="licenses.html">Licences / Licenties</a></nav></div></footer>

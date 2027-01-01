@@ -4,12 +4,13 @@
 (() => {
   const KEEP = /^(cafeWork|clb|cafeLabBusiness)/; // Café Lab Business may share this web address: leave its data alone
   let lang = "en";
-  try { const s = JSON.parse(localStorage.getItem("setup") || "{}"); if (["en", "pt", "nl"].includes(s && s.lang)) lang = s.lang; } catch (e) { /* damaged setup */ }
-  if (lang === "en") { const n = String(navigator.language || "").slice(0, 2).toLowerCase(); if (n === "pt" || n === "nl") lang = n; }
+  try { const s = JSON.parse(localStorage.getItem("setup") || "{}"); if (["en", "pt", "nl", "it"].includes(s && s.lang)) lang = s.lang; } catch (e) { /* damaged setup */ }
+  if (lang === "en") { const n = String(navigator.language || "").slice(0, 2).toLowerCase(); if (n === "pt" || n === "nl" || n === "it") lang = n; }
   const T = {
     en: ["Café Lab couldn't start", "Something in the data saved on this device stops the app from starting. Save a copy of your data first, then start fresh. If you use an account, your synced data comes back when you sign in.", "Save a copy of my data", "Start fresh on this device", "Delete everything Café Lab saved on this device and start again?"],
     pt: ["O Café Lab não conseguiu abrir", "Algo nos dados guardados neste dispositivo impede a app de abrir. Guarda primeiro uma cópia dos teus dados e depois começa de novo. Se usas uma conta, os dados sincronizados voltam quando iniciares sessão.", "Guardar uma cópia dos meus dados", "Começar de novo neste dispositivo", "Apagar tudo o que o Café Lab guardou neste dispositivo e começar de novo?"],
-    nl: ["Café Lab kon niet starten", "Iets in de gegevens op dit apparaat houdt de app tegen. Bewaar eerst een kopie van je gegevens en begin dan opnieuw. Gebruik je een account, dan komen je gesynchroniseerde gegevens terug zodra je inlogt.", "Bewaar een kopie van mijn gegevens", "Opnieuw beginnen op dit apparaat", "Alles wissen wat Café Lab op dit apparaat heeft bewaard en opnieuw beginnen?"]
+    nl: ["Café Lab kon niet starten", "Iets in de gegevens op dit apparaat houdt de app tegen. Bewaar eerst een kopie van je gegevens en begin dan opnieuw. Gebruik je een account, dan komen je gesynchroniseerde gegevens terug zodra je inlogt.", "Bewaar een kopie van mijn gegevens", "Opnieuw beginnen op dit apparaat", "Alles wissen wat Café Lab op dit apparaat heeft bewaard en opnieuw beginnen?"],
+    it: ["Café Lab non è riuscito ad avviarsi", "Qualcosa nei dati salvati su questo dispositivo impedisce all'app di avviarsi. Prima salva una copia dei tuoi dati, poi ricomincia da capo. Se usi un account, i dati sincronizzati tornano quando accedi.", "Salva una copia dei miei dati", "Ricomincia da capo su questo dispositivo", "Eliminare tutto quello che Café Lab ha salvato su questo dispositivo e ricominciare?"]
   }[lang];
   function save() {
     const out = { app: "bica-lab-rescue", at: new Date().toISOString(), localStorage: {} };

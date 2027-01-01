@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const PER_DAY = 15;                 // lookups per person per day
 const MAX_PHOTO = 2 * 1024 * 1024;  // bytes; the app sends about 0.3 MB
 const KEEP_DAYS = 90;               // how long a typed search is remembered
-const LANGS = { en: 'English', pt: 'European Portuguese', nl: 'Dutch' };
+const LANGS = { en: 'English', pt: 'European Portuguese', nl: 'Dutch', it: 'Italian' };
 const ROASTS = ['light', 'medium', 'medium-dark', 'dark'];
 const GRINDS = ['xfine', 'fine', 'medium', 'coarse'];
 

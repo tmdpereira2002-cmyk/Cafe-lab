@@ -1,13 +1,13 @@
 // Café Lab library: history, traditions, brew methods, decaf, pre-ground, lessons, glossary, myths.
-// The texts live in lib/*.js (English, Portuguese, Dutch) and load the first time a section is opened.
+// The texts live in lib/*.js (English, Portuguese, Dutch; other languages: lang.js) and load the first time a section is opened.
 (function(){
 "use strict";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const url=u=>/^https:\/\//i.test(String(u||""))?String(u):"";
 let LANG="en";
-const L=x=>x==null?"":typeof x==="object"?(x[LANG]||x.en||""):String(x);
+const L=x=>x==null?"":typeof x==="object"?(x[LANG]||XL.tx(LANG,x.en)||""):String(x);
 const t=x=>esc(L(x));
-const U=(en,pt,nl)=>esc(LANG==="pt"?pt:LANG==="nl"?nl:en);
+const U=(en,pt,nl)=>esc(LANG==="pt"?pt:LANG==="nl"?nl:XL.tx(LANG,en));
 const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${(window.IC||{})[n]||""}</svg>`;
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 
@@ -22,7 +22,7 @@ const K=()=>window.KNOW||{topics:[],origins:[],world:[],facts:[],icons:[]};
 const SECS=[
  {id:"basics",ic:"book",name:["The basics","O essencial","De basis"],sub:["Plant, processing, roasting, freshness","Planta, processamento, torra, frescura","Plant, verwerking, branden, versheid"]},
  {id:"origins",ic:"bean",files:["origins","world"],name:["Growing countries","Países produtores","Koffielanden"],sub:["24 countries: taste, harvest, story","24 países: sabor, colheita, história","24 landen: smaak, oogst, verhaal"]},
- {id:"methods",ic:"dripper",files:["methods"],name:["Brew and dial in","Preparar e afinar","Zetten en afstellen"],sub:["Every brewer: recipe, levers, fixes","Cada método: receita, ajustes, soluções","Elke methode: recept, knoppen, oplossingen"]},
+ {id:"methods",ic:"dripper",files:["methods"],name:["Brew and dial in","Preparar e afinar","Zetten en instellen"],sub:["Every brewer: recipe, levers, fixes","Cada método: receita, ajustes, soluções","Elke methode: recept, knoppen, oplossingen"]},
  {id:"trad",ic:"globe",files:["trad"],name:["Coffee traditions","Tradições do café","Koffietradities"],sub:["How the world makes and orders coffee","Como o mundo prepara e pede café","Hoe de wereld koffie zet en bestelt"]},
  {id:"history",ic:"clock",files:["history"],name:["History","História","Geschiedenis"],sub:["From Ethiopian forests to your cup","Das florestas da Etiópia à tua chávena","Van Ethiopische bossen tot je kopje"]},
  {id:"decaf",ic:"leaf",files:["decaf"],name:["Decaf","Descafeinado","Cafeïnevrij"],sub:["How each process works and what to buy","Como funciona cada processo e o que comprar","Hoe elk proces werkt en wat je koopt"]},
@@ -44,7 +44,7 @@ const factsHTML=xs=>xs&&xs.length?`<div class="lbFacts">${xs.map(([k,v])=>`<div>
 const h3=s=>`<h3 class="lbH">${s}</h3>`;
 const head=(title,sub,extra)=>`<h2 id="sheetTitle" class="lbTitle">${title}</h2>${sub?`<p class="lbLead">${sub}</p>`:""}${extra||""}`;
 const tags=xs=>xs&&xs.length?`<div class="lbTags">${xs.map(x=>`<span class="pill">${t(x)}</span>`).join("")}</div>`:"";
-const FIXN={sour:["Sour, sharp, thin","Azedo, agudo, ralo","Zuur, scherp, dun"],bitter:["Bitter, dry","Amargo, seco","Bitter, droog"],weak:["Weak, watery","Fraco, aguado","Slap, waterig"],strong:["Too strong, heavy","Forte demais, pesado","Te sterk, zwaar"],muddy:["Muddy, gritty","Turvo, com borra","Troebel, korrelig"],harsh:["Harsh, burnt","Áspero, queimado","Wrang, verbrand"]};
+const FIXN={sour:["Sour, sharp, thin","Azedo, acre, ralo","Zuur, scherp, dun"],bitter:["Bitter, dry","Amargo, seco","Bitter, droog"],weak:["Weak, watery","Fraco, aguado","Slap, waterig"],strong:["Too strong, heavy","Forte demais, pesado","Te sterk, zwaar"],muddy:["Muddy, gritty","Turvo, com borra","Troebel, korrelig"],harsh:["Harsh, burnt","Áspero, queimado","Wrang, verbrand"]};
 
 // ---------- articles
 const articleB=it=>head(t(it.title),t(it.sub),tags(it.tags))+rest(it);
@@ -63,7 +63,7 @@ function articleTrad(it){const r=it.recipe||{},canBrew=it.method&&typeof window.
  if(r.approx)h+=`<p class="lbNote">${U("These are traditional household measures, not an official standard. Treat them as a starting point.","São medidas tradicionais de casa, não uma norma oficial. Usa-as como ponto de partida.","Dit zijn traditionele huishoudmaten, geen officiële norm. Gebruik ze als startpunt.")}</p>`;
  h+=list(r.steps,"ol");
  if(canBrew)h+=`<button type="button" class="lbBrew" data-brew="${esc(it.method)}">${ico("play")}<span>${U("Brew it with the step timer","Prepara com o temporizador passo a passo","Zet het met de stappentimer")}</span></button>`;
- if(it.dial&&it.dial.length)h+=h3(U("Dial it in","Afina","Stel het af"))+pairs(it.dial);
+ if(it.dial&&it.dial.length)h+=h3(U("Dial it in","Afina","Stel het in"))+pairs(it.dial);
  if(it.order&&it.order.length)h+=h3(U("How to order and drink it","Como pedir e beber","Zo bestel en drink je het"))+list(it.order);
  if(it.facts&&it.facts.length)h+=h3(U("Good to know","Vale a pena saber","Goed om te weten"))+list(it.facts);
  if(it.mistakes&&it.mistakes.length)h+=h3(U("Common mistakes","Erros comuns","Veelgemaakte fouten"))+list(it.mistakes);
@@ -75,7 +75,7 @@ function articleMethod(it){const canBrew=it.method&&typeof window.LIB_BREW==="fu
  if(canBrew)h+=`<button type="button" class="lbBrew" data-brew="${esc(it.method)}">${ico("play")}<span>${U("Brew it with the step timer","Prepara com o temporizador passo a passo","Zet het met de stappentimer")}</span></button>`;
  if(it.levers&&it.levers.length)h+=h3(U("What you can change","O que podes mudar","Wat je kunt veranderen"))+pairs(it.levers);
  const fx=Object.keys(FIXN).filter(k=>it.fix&&it.fix[k]&&it.fix[k].length);
- if(fx.length)h+=h3(U("Dial it in: fix by taste","Afina: corrige pelo sabor","Afstellen: los op naar smaak"))+fx.map(k=>`<div class="lbFix"><b>${nm(FIXN[k])}</b>${list(it.fix[k])}</div>`).join("");
+ if(fx.length)h+=h3(U("Dial it in: fix by taste","Afina: corrige pelo sabor","Instellen: los op naar smaak"))+fx.map(k=>`<div class="lbFix"><b>${nm(FIXN[k])}</b>${list(it.fix[k])}</div>`).join("");
  if(it.preground&&it.preground.length)h+=h3(U("With pre-ground coffee","Com café já moído","Met gemalen koffie"))+list(it.preground);
  if(it.mistakes&&it.mistakes.length)h+=h3(U("Common mistakes","Erros comuns","Veelgemaakte fouten"))+list(it.mistakes);
  if(it.safety&&it.safety.length)h+=h3(U("Safety","Segurança","Veiligheid"))+`<div class="lbWarn">${list(it.safety)}</div>`;
@@ -85,7 +85,7 @@ function articleRare(it){return head(t(it.title),t(it.sub))+h3(U("What it is","O
 const mon=(n,w)=>new Intl.DateTimeFormat(LANG,{month:w||"long",timeZone:"UTC"}).format(new Date(Date.UTC(2026,n-1,15)));
 const pickingNow=o=>{const m=new Date().getMonth()+1;return (o.hv||[]).some(([a,b])=>a<=b?m>=a&&m<=b:m>=a||m<=b)};
 function articleOrigin(o){const to=U("to","a","tot"),hv=(o.hv||[]).map(([a,b])=>`${mon(a)} ${to} ${mon(b)}`).join(", ");
- return head(`${esc(o.f)} ${t(o.title)}`,t(o.sub),(window.GLOBE?.mini(o.id)||"")+(pickingNow(o)?`<div class="lbTags"><span class="pill good">${U("Being harvested now","Em colheita agora","Wordt nu geoogst")}</span></div>`:""))+factsHTML([[{en:"Grows",pt:"Cultiva",nl:"Teelt"},o.kind],[{en:"Known regions",pt:"Regiões conhecidas",nl:"Bekende streken"},o.where],[{en:"Main harvest",pt:"Colheita principal",nl:"Grote oogst"},hv],[{en:"Crop 2026/27, forecast",pt:"Produção 2026/27, previsão",nl:"Oogst 2026/27, prognose"},o.bags?new Intl.NumberFormat(LANG).format(o.bags)+" "+(LANG==="pt"?"milhões de sacos":LANG==="nl"?"miljoen zakken":"million bags"):""]].filter(x=>x[1]))
+ return head(`${esc(o.f)} ${t(o.title)}`,t(o.sub),(window.GLOBE?.mini(o.id)||"")+(pickingNow(o)?`<div class="lbTags"><span class="pill good">${U("Being harvested now","Em colheita agora","Wordt nu geoogst")}</span></div>`:""))+factsHTML([[{en:"Grows",pt:"Cultiva",nl:"Teelt"},o.kind],[{en:"Known regions",pt:"Regiões conhecidas",nl:"Bekende streken"},o.where],[{en:"Main harvest",pt:"Colheita principal",nl:"Grote oogst"},hv],[{en:"Crop 2026/27, forecast",pt:"Produção 2026/27, previsão",nl:"Oogst 2026/27, prognose"},o.bags?new Intl.NumberFormat(LANG).format(o.bags)+" "+(LANG==="pt"?"milhões de sacos":LANG==="nl"?"miljoen zakken":XL.tx(LANG,"million bags")):""]].filter(x=>x[1]))
  +h3(U("The story","A história","Het verhaal"))+`<p>${t(o.story)}</p>`+h3(U("How to enjoy it","Como aproveitar","Zo geniet je ervan"))+`<p>${t(o.look)}</p>`+srcHTML(o.src)}
 function articleTopic(i){const k=K(),tp=k.topics[i];if(!tp)return "";return head(t(tp[0]),t(tp[1]))+list(tp[2])+`<div class="ksay"><b>${U("Say it like an expert","Diz como um especialista","Zeg het als een expert")}</b><br>${t(tp[3])}</div>`}
 
@@ -95,7 +95,7 @@ const chips=(name,opts,cur)=>`<div class="kchips">${opts.map(([k,l])=>`<button t
 const searchBox=(q,ph)=>`<label class="lbSearch">${ico("search")}<input type="search" data-lbq value="${esc(q||"")}" placeholder="${ph}" autocomplete="off" enterkeyhint="search"></label>`;
 const REG=[["all",["All","Tudo","Alles"]],["europe",["Europe","Europa","Europa"]],["middleeast",["Middle East","Médio Oriente","Midden-Oosten"]],["africa",["Africa","África","Afrika"]],["asia",["Asia","Ásia","Azië"]],["americas",["Americas","Américas","Amerika"]],["oceania",["Oceania","Oceânia","Oceanië"]]];
 const TAGS=[["all",["All","Tudo","Alles"]],["origin",["Origins","Origens","Oorsprong"]],["trade",["Trade","Comércio","Handel"]],["culture",["Culture","Cultura","Cultuur"]],["technology",["Inventions","Invenções","Uitvindingen"]],["science",["Science","Ciência","Wetenschap"]],["ethics",["Ethics","Ética","Ethiek"]]];
-const hay=(...xs)=>norm(xs.map(x=>x&&typeof x==="object"?[x.en,x.pt,x.nl].join(" "):x||"").join(" "));
+const hay=(...xs)=>norm(xs.map(x=>x&&typeof x==="object"?[x.en,x.pt,x.nl,XL.tx(LANG,x.en)].join(" "):x||"").join(" "));
 const none=()=>`<p class="hint">${U("Nothing matches. Try another word.","Nada corresponde. Tenta outra palavra.","Niets gevonden. Probeer een ander woord.")}</p>`;
 const myths=xs=>`<div class="lbMyths">${xs.map(m=>`<div class="lbMyth"><p class="lbM"><span class="pill">${U("Myth","Mito","Fabel")}</span>${t(m.m)}</p><p class="lbT"><span class="pill good">${U("Fact","Facto","Feit")}</span>${t(m.t)}</p></div>`).join("")}</div>`;
 
@@ -140,7 +140,7 @@ function draw(host){const st=host._lb,s=secById(st.sec);
   Promise.all(files.map(f=>need(f).then(()=>{got[f]._done=true}))).then(()=>{if(host._lb===st&&st.sec===s.id)draw(host)},()=>{if(host._lb===st)host.innerHTML=top+`<p class="hint">${U("This part could not be loaded. Check your connection and try again.","Não foi possível carregar esta parte. Verifica a ligação e tenta outra vez.","Dit deel kon niet laden. Controleer je verbinding en probeer opnieuw.")}</p><button type="button" class="ghost" data-sec="${s.id}">${U("Try again","Tentar outra vez","Opnieuw proberen")}</button>`});return}
  host.innerHTML=top+`<div data-body>${body(st)}</div>`}
 
-window.renderLibrary=function(host,lang,open,sec){LANG=lang==="pt"||lang==="nl"?lang:"en";host._lb={sec:sec||host._lb?.sec||"",q:"",open};host.classList.add("lb");draw(host);
+window.renderLibrary=function(host,lang,open,sec){LANG=window.XL&&XL.known(lang)?lang:"en";host._lb={sec:sec||host._lb?.sec||"",q:"",open};host.classList.add("lb");draw(host);
  if(host._lbWired)return;host._lbWired=true;
  host.addEventListener("click",e=>{const a=e.target.closest("[data-sec],[data-art],[data-reg],[data-tab],[data-tag],[data-grp]");if(!a||!host.contains(a))return;const st=host._lb,d=a.dataset;
   if("sec" in d){host._lb={sec:d.sec,q:"",open:st.open};draw(host);host.scrollIntoView({block:"start",behavior:"auto"});return}
@@ -148,12 +148,12 @@ window.renderLibrary=function(host,lang,open,sec){LANG=lang==="pt"||lang==="nl"?
   if(d.reg)st.reg=d.reg;if(d.tab)st.tab=d.tab;if(d.tag)st.tag=d.tag;if(d.grp)st.grp=d.grp;draw(host)});
  host.addEventListener("input",e=>{if(!e.target.matches("[data-lbq]"))return;const st=host._lb;st.q=e.target.value;const tmp=document.createElement("div");tmp.innerHTML=body(st);const a=host.querySelector("[data-res]"),b=tmp.querySelector("[data-res]");if(a&&b)a.innerHTML=b.innerHTML})};
 // open one article straight away (used by hints elsewhere in the app)
-window.LIB_OPEN=function(lang,file,ref,open){LANG=lang==="pt"||lang==="nl"?lang:"en";return Promise.all([need(file),file==="origins"?need("world").catch(()=>{}):0]).then(()=>{got[file]._done=true;const h=article(ref);if(h)open(`<div class="lb lbArt">${h}</div>`)}).catch(()=>{})};
+window.LIB_OPEN=function(lang,file,ref,open){LANG=window.XL&&XL.known(lang)?lang:"en";return Promise.all([need(file),file==="origins"?need("world").catch(()=>{}):0]).then(()=>{got[file]._done=true;const h=article(ref);if(h)open(`<div class="lb lbArt">${h}</div>`)}).catch(()=>{})};
 // fixes for one brewer and one complaint, in the current language (used after a brew is rated)
-window.LIB_FIX=function(lang,method,kind,noGrind){const it=(D().methods?.items||[]).find(x=>x.method===method&&x.fix&&x.fix[kind]&&x.fix[kind].length);if(!it)return [];const l=lang==="pt"||lang==="nl"?lang:"en";return it.fix[kind].filter(x=>!noGrind||!/\bgrind|\bground\b/i.test(x.en)).map(x=>x[l]||x.en)};
+window.LIB_FIX=function(lang,method,kind,noGrind){const it=(D().methods?.items||[]).find(x=>x.method===method&&x.fix&&x.fix[kind]&&x.fix[kind].length);if(!it)return [];const l=window.XL&&XL.known(lang)?lang:"en";return it.fix[kind].filter(x=>!noGrind||!/\bgrind|\bground\b/i.test(x.en)).map(x=>x[l]||XL.tx(l,x.en))};
 // for the lessons in school.js: the full text of a lesson, and the tiles of the library
-window.LIB_REST=(lang,it)=>{LANG=lang==="pt"||lang==="nl"?lang:"en";return rest(it)};
-window.LIB_HUB=lang=>{LANG=lang==="pt"||lang==="nl"?lang:"en";return hub()};
+window.LIB_REST=(lang,it)=>{LANG=window.XL&&XL.known(lang)?lang:"en";return rest(it)};
+window.LIB_HUB=lang=>{LANG=window.XL&&XL.known(lang)?lang:"en";return hub()};
 window.LIB_GUIDE=function(method){const it=(D().methods?.items||[]).find(x=>x.method===method);return it?it.id:""};
 window.LIB_NEED=f=>need(f).then(()=>{got[f]._done=true});
 // quiz answers and the "brew it" button work wherever an article is shown
