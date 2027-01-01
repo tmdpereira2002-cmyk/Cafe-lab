@@ -23,6 +23,8 @@ await new Promise(r => setTimeout(r, 800));
 const URL0 = "http://127.0.0.1:8765/index.html";
 const PAYLOAD = `"'><img src=x onerror="window.__pwned=(window.__pwned||0)+1">`;
 
+// the You page, once its cards have slid into place: a tap on a card that still moves lands beside it
+const openYou = page => page.evaluate(() => { show("you"); return Promise.all(document.getAnimations().filter(a => Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished.catch(() => 0))).then(() => 0); });
 const problems = [], open = [];
 async function device(name, seed, prep) {
   const ctx = await engine.launchPersistentContext("", { serviceWorkers: "block", ...(BROWSER === "webkit" ? PHONE : {}) });
@@ -30,6 +32,7 @@ async function device(name, seed, prep) {
   if (prep) await prep(ctx);
   await ctx.addInitScript(s => {
     window.__csp = [];
+    document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.scrollBehavior = "auto"; }); // the page glides to a button; a test would press while it still moves, and the tap lands beside it
     document.addEventListener("securitypolicyviolation", e => window.__csp.push(e.violatedDirective + " " + e.blockedURI));
     // seed once per tab (sessionStorage survives reloads, and "Erase this device" doesn't touch it)
     if (!sessionStorage.getItem("__seeded")) {
@@ -127,7 +130,7 @@ try {
   console.log("✔ hostile local data is inert; no network use without an account");
 
   // 2. Create an account on device A
-  await A.page.evaluate(() => show("you")); await A.page.click("#whoBtn");
+  await openYou(A.page); await A.page.click("#whoBtn");
   assert.equal(await A.page.isVisible("#acctEmail"), false, "a guest is not asked for anything"); await A.page.click("#guestSync summary");
   await A.page.fill("#acctEmail", "barista@example.com");
   await A.page.fill("#acctPw", "short");
@@ -143,7 +146,7 @@ try {
 
   // 3. Device B signs in and receives A's data
   const B = await device("B", { setup });
-  await B.page.evaluate(() => show("you")); await B.page.click("#whoBtn");
+  await openYou(B.page); await B.page.click("#whoBtn");
   await B.page.click("#guestSync summary"); await B.page.click("#acctIn");
   await B.page.fill("#acctEmail", "barista@example.com");
   await B.page.fill("#acctPw", "wrong password!!");
@@ -190,7 +193,7 @@ try {
   console.log("✔ erasing a device removes all its Café Lab data, offline copy and sign-in, and keeps Business data");
 
   // 6. Account screen, download, then delete the account from A
-  await A.page.evaluate(() => show("you")); await A.page.click("#whoBtn");
+  await openYou(A.page); await A.page.click("#whoBtn");
   const [dl] = await Promise.all([A.page.waitForEvent("download"), A.page.click("#acctDownload")]);
   const exported = JSON.parse(readFileSync(await dl.path(), "utf8"));
   assert.equal(exported.shots.length, 2);
@@ -209,7 +212,7 @@ try {
   const C = await device("C", { setup, who: "ana", whoName: "Ana" });
   await C.page.waitForTimeout(1500);
   assert.equal(await C.page.evaluate(() => localStorage.getItem("who")), null);
-  await C.page.evaluate(() => show("you")); await C.page.click("#whoBtn");
+  await openYou(C.page); await C.page.click("#whoBtn");
   await C.page.waitForFunction(() => document.getElementById("whoBody").textContent.trim(), null, { timeout: 15000 }); // drawn once the account code has loaded
   assert.match(await C.page.textContent("#whoBody"), /Signing in with just a name has ended/);
   console.log("✔ old name-only devices see the move notice");
@@ -223,7 +226,7 @@ try {
   writeFileSync(bad, JSON.stringify({ app: "bica-lab", v: 1, at: 5, setup: { drink: "toString", lang: "constructor", myG: [1] },
     shots: [{ id: 7, at: {}, bean: "b1", style: "constructor", dose: 18, yield: 36, time: 28, temp: 93, grind: "12", taste: 0 }],
     beans: [{ id: "b1", roaster: "R", name: "hasOwnProperty", roast: "medium", src: "see website", robusta: null, startTemp: 92 }, null] }));
-  await D.page.evaluate(() => show("you"));
+  await openYou(D.page);
   await D.page.evaluate(() => { $("backupPanel").open = true; });
   await D.page.setInputFiles("#restoreFile", bad);
   await D.page.waitForTimeout(400);
@@ -237,7 +240,7 @@ try {
     body: JSON.stringify({ fields: { v: { integerValue: "1" }, name: { stringValue: "" }, updatedAt: { stringValue: "2026-12-12T00:00:00.000Z" }, json: { stringValue: json } } }) });
   assert.equal(put.status, 200);
   const E = await device("E", { setup });
-  await E.page.evaluate(() => show("you")); await E.page.click("#whoBtn");
+  await openYou(E.page); await E.page.click("#whoBtn");
   await E.page.click("#guestSync summary"); await E.page.click("#acctIn");
   await E.page.fill("#acctEmail", "damaged@example.com");
   await E.page.fill("#acctPw", "a long enough password");

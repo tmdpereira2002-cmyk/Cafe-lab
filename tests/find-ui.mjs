@@ -15,6 +15,7 @@ const FN = "https://europe-west1-cafe-lab-6fd23.cloudfunctions.net/findCoffee", 
 const problems = [];
 async function open({ on = true, signedIn = true, lang = "en" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1, serviceWorkers: "block" }), page = await ctx.newPage(), sent = [], kept = [], shared = { at: 1, coffees: [] };
+  await ctx.addInitScript(() => { document.addEventListener("DOMContentLoaded", () => { document.documentElement.style.scrollBehavior = "auto"; }); }); // the page glides to a button; a test would press while it still moves, and the tap lands beside it
   let answer = { result: { coffees: [] } };
   await page.route("**/config.js", r => r.fulfill({ contentType: "text/javascript", body: `window.BICA_FIREBASE={projectId:"demo"};window.CAFE_FIND={on:${on},url:"${FN}"}` }));
   await page.route("**/fb.js", r => r.fulfill({ contentType: "text/javascript", body: `window.cafeSync={configured:true,start:async()=>true,user:async()=>({uid:"u1",email:"ana@example.com",verified:true}),token:async()=>"tok",sendConfirmation:async()=>{},doc:()=>({get:async()=>({exists:false,data:()=>({})}),set:async()=>{},onSnapshot:()=>()=>{}}),cleanupLegacy:async()=>{}}` }));
