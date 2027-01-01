@@ -54,7 +54,7 @@ const claude = () => new Anthropic({ apiKey: ANTHROPIC_API_KEY.value().trim(), t
 
 exports.findCoffee = onCall({
   region: 'europe-west1', maxInstances: 3, memory: '512MiB', timeoutSeconds: 180, secrets: [ANTHROPIC_API_KEY],
-  cors: ['https://tmdpereira2002-cmyk.github.io', 'capacitor://localhost'],
+  cors: ['https://cafe-lab-6fd23.web.app', 'https://tmdpereira2002-cmyk.github.io', 'capacitor://localhost'],
 }, async req => {
   const user = req.auth ? { uid: req.auth.uid, verified: req.auth.token.email_verified === true } : null;
   try {

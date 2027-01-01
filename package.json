@@ -24,6 +24,9 @@
     "test:setups": "node tests/setups.mjs",
     "test:stress": "node tests/stress.mjs",
     "test:native": "npm run ios:www && node tests/native.mjs",
+    "old-address": "node scripts/build-old-address.mjs",
+    "test:moved": "node tests/moved.mjs",
+    "check:rules": "cmp firestore.rules ../cafe-lab-business/firestore.rules",
     "ios:www": "node scripts/build-www.mjs",
     "ios:sync": "npm run ios:www && cap sync ios",
     "ios:open": "cap open ios"

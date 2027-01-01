@@ -34,7 +34,7 @@
    return paint;
  }
  
- installBar({name:"Café Lab",url:"https://tmdpereira2002-cmyk.github.io/Cafe-lab/",getDeferred:()=>deferred,clearDeferred:()=>{deferred=null},t:(en,nl)=>{const l=typeof setup!=="undefined"?setup.lang:"en";return l==="nl"?nl:l==="pt"&&typeof PT!=="undefined"&&PT[en]?PT[en]:XL.tx(l,en)},place:el=>{const m=document.querySelector("main");m?m.prepend(el):document.body.prepend(el)}});
+ installBar({name:"Café Lab",url:"https://cafe-lab-6fd23.web.app/",getDeferred:()=>deferred,clearDeferred:()=>{deferred=null},t:(en,nl)=>{const l=typeof setup!=="undefined"?setup.lang:"en";return l==="nl"?nl:l==="pt"&&typeof PT!=="undefined"&&PT[en]?PT[en]:XL.tx(l,en)},place:el=>{const m=document.querySelector("main");m?m.prepend(el):document.body.prepend(el)}});
  // offline badge
  // shows for 4 s when the connection drops (or the app opens offline), then again for 4 s every 3 min while still offline
  const bar=document.createElement("div");bar.className="offlineBar";bar.setAttribute("role","status");bar.textContent="Offline. Everything still works and saves on this phone.";bar.hidden=true;document.body.appendChild(bar);

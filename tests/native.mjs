@@ -128,14 +128,14 @@ try {
   //    Offline, the copy inside the app opens if there is one (a stand-in page here), else the site.
   await A.page.evaluate(() => document.querySelector('a[href="privacy.html"]').click());
   await A.page.waitForTimeout(300);
-  assert.deepEqual(await A.calls(), [["Browser.open", { url: "https://tmdpereira2002-cmyk.github.io/Cafe-lab/privacy.html" }]]);
+  assert.deepEqual(await A.calls(), [["Browser.open", { url: "https://cafe-lab-6fd23.web.app/privacy.html#pt" }]]);
   assert.equal(A.page.url(), URL0);
   const csp = await A.page.evaluate(() => window.__csp);
   assert.deepEqual(csp, [], "no CSP violations");
   await A.page.evaluate(() => Object.defineProperty(navigator, "onLine", { get: () => false, configurable: true })); // offline, but the app's own files still load
   await A.page.evaluate(() => { const a = document.createElement("a"); a.href = "no-such-page.html"; document.body.append(a); a.click(); });
   await A.page.waitForTimeout(300);
-  assert.deepEqual(await A.calls(), [["Browser.open", { url: "https://tmdpereira2002-cmyk.github.io/Cafe-lab/no-such-page.html" }]]);
+  assert.deepEqual(await A.calls(), [["Browser.open", { url: "https://cafe-lab-6fd23.web.app/no-such-page.html" }]]);
   writeFileSync(www + "native-test-page.html", "<!doctype html><title>local</title><p>local copy</p>");
   await A.page.evaluate(() => { const a = document.createElement("a"); a.href = "native-test-page.html"; document.body.append(a); a.click(); });
   await A.page.waitForURL(/native-test-page\.html$/, { timeout: 5000 });

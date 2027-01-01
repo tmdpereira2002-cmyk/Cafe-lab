@@ -2,9 +2,12 @@
 # Actions are pinned to exact commits, as in tests.yml.
 # Results: the "ios-simulator" artifact (screenshots, app console, build logs) and the job's annotations.
 name: ios
+# Only when the iPhone part itself changes, or by hand: a Mac costs ten times as much as a normal machine (about 1 dollar of the
+# 12 free dollars a month per run). Run it by hand before every TestFlight upload.
 on:
   push:
-    branches: [ios-app, launch-hardening, main]
+    branches: [main]
+    paths: ["ios/**", native.js, capacitor.config.json, scripts/build-www.mjs, ".github/ios-selftest/**", .github/workflows/ios.yml]
   workflow_dispatch:
     inputs:
       check_firebase:

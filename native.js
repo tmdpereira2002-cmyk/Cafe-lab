@@ -8,7 +8,7 @@ const C=window.Capacitor;
 if(!C||typeof C.isNativePlatform!=="function"||!C.isNativePlatform())return;
 const P=C.Plugins||{};
 // The published web app: same pages, used for the legal pages (they always open with a Done button).
-const SITE="https://tmdpereira2002-cmyk.github.io/Cafe-lab/";
+const SITE="https://cafe-lab-6fd23.web.app/";
 const has=(plugin,method)=>!!(P[plugin]&&typeof P[plugin][method]==="function");
 // Every native call is optional: if a plugin is missing or fails, the web behaviour stays.
 const call=(plugin,method,arg)=>{try{return has(plugin,method)?Promise.resolve(P[plugin][method](arg)):Promise.reject(new Error(plugin+"."+method+" is not available"))}catch(e){return Promise.reject(e)}};
