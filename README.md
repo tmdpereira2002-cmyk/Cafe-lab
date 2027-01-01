@@ -84,3 +84,7 @@ The iPhone app is this web app inside a small native shell ([Capacitor](https://
   4. Check: run the ios workflow by hand with **check_firebase** ticked; the "Self-test" notice should say `firebase auth answer auth/invalid-credential` (a wrong password, which is the right answer), not "refused".
   An unrestricted-by-site key is normal for apps and safe here: the Firestore rules decide what each account can read and write, and the key's API restrictions stop it being used for anything else. Leave the website's key as it is.
 - **Real-iPhone checks** that the simulator can't do: haptics, saving a backup to Files and restoring it, sign-in and sync with the website, offline use, Dynamic Island and the home indicator in portrait and landscape.
+
+## Rights
+
+All rights reserved, see [LICENSE](LICENSE). The code is readable here, but it is not open source.
