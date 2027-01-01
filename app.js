@@ -1,4 +1,4 @@
-// Clickjacking guard: GitHub Pages can't send frame-ancestors, so refuse to run inside another site's frame.
+// Clickjacking guard: the website also sends frame-ancestors (firebase.json); refuse to run inside another site's frame.
 if(window.top!==window.self){const k=()=>{document.body.textContent="";const a=document.createElement("a");a.href=location.href;a.target="_top";a.rel="noopener noreferrer";a.textContent="Open Café Lab";document.body.append(a)};k();addEventListener("DOMContentLoaded",k);addEventListener("load",k);throw new Error("Café Lab does not run inside a frame")}
 // ---------- Safety: everything below treats stored and synced data as untrusted ----------
 // escH: escape text before it goes into innerHTML. scrub: clean data in place when it is loaded,
@@ -1873,7 +1873,7 @@ function checkBackup(txt){let d;try{d=scrub(JSON.parse(txt))}catch{toast("That i
   pending=d;const c=$("restoreConfirm");c.hidden=false;
   c.innerHTML=`<b>Replace what's on this device?</b><p>This device has ${shots.length} shots and ${beans.length} bags. The backup${isNaN(Date.parse(d.at))?"":` from ${new Date(d.at).toLocaleDateString(dateLang())}`} has ${d.shots.length} shots and ${d.beans.length} bags.</p><div class="row"><button type="button" id="restoreYes">Replace with backup</button><button type="button" class="ghost" id="restoreNo">Cancel</button></div>`;
   $("restoreNo").onclick=()=>{pending=null;c.hidden=true};
-  $("restoreYes").onclick=()=>{shots=pending.shots;beans=pending.beans.length?pending.beans:beans;if(pending.setup){setup=Object.assign(setup,pending.setup);saneSetup(setup)}pending=null;c.hidden=true;save();saveSetup();document.body.classList.toggle("simple",setup.mode!=="pro");mergeMine();fillBeans();applyDefaults();refreshSetup();renderHist();applyLang();toast("Backup restored")}}
+  $("restoreYes").onclick=()=>{shots=pending.shots;beans=pending.beans.length?pending.beans:beans;if(pending.setup){setup=Object.assign(setup,pending.setup);saneSetup(setup)}if(isObj(pending.path)){pathDone={...pathDone,...pending.path};pathRev=Date.now();try{localStorage.setItem("path",JSON.stringify(pathDone))}catch{}}pending=null;c.hidden=true;save();saveSetup();document.body.classList.toggle("simple",setup.mode!=="pro");mergeMine();fillBeans();applyDefaults();refreshSetup();renderHist();applyLang();toast("Backup restored")}}
 $("restoreFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>checkBackup(r.result);r.readAsText(f);e.target.value=""};
 $("restorePaste").onclick=()=>checkBackup($("restoreText").value);
 
@@ -2665,7 +2665,7 @@ function startTour(){if(document.querySelector("dialog[open]")){setTimeout(start
 try{if(localStorage.getItem("tourDone")!=="2"&&!navigator.webdriver)setTimeout(startTour,1200)}catch{}
 document.addEventListener("pointerdown",e=>{if(tourI>=0&&!$("tour").hidden&&!e.target.closest("#tour"))tourStep(-1)});
 
-$("suSec").addEventListener("input",()=>$("suSec").dataset.touched=1);if(!/github\.io$/.test(location.hostname))document.querySelectorAll(".appLink").forEach(e=>e.hidden=false);$("replayTour").onclick=()=>{$("setupDlg").close();setTimeout(()=>tourStep(0),300)};
+$("suSec").addEventListener("input",()=>$("suSec").dataset.touched=1);if(!/\.web\.app$/.test(location.hostname))document.querySelectorAll(".appLink").forEach(e=>e.hidden=false);$("replayTour").onclick=()=>{$("setupDlg").close();setTimeout(()=>tourStep(0),300)};
 // ---------- Share a brew as a picture card (like a "brew print") ----------
 function shotSummary(s){const meth=s.simple&&Object.keys(METHODS).find(k=>METHODS[k].style===s.style),title=meth?METHODS[meth].name:(STYLES[s.style]?.name||"Espresso").replace(/,.*$/,""),bag=s.bean!=null&&s.bean!==""?beanName(s.bean):"";
  const ratio=s.dose&&s.yield?`1:${(s.yield/s.dose).toFixed(1)}`:"",stats=[[meth&&setup.noScale?coffeeLabel():"Coffee",meth&&setup.noScale?spoonN(s.dose):`${s.dose??"–"} g`],[meth&&meth!=="espresso"?"Water":"Out",meth?waterQ(s.yield??"–"):`${s.yield??"–"} g`],["Ratio",ratio]];

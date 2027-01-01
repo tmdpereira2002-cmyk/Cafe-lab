@@ -8,7 +8,7 @@ Espresso dial-in and brew guide that works offline. Install it from your browser
 - `firestore.rules` is shared with Café Lab Business (same Firebase project). Test with `npm run test:rules`; deploy with `firebase deploy --only firestore:rules`.
 - `npm run e2e` runs the browser tests against the Firebase emulators.
 - Read `CLAUDE.md` before changing anything: it lists the security rules (escaping, no inline scripts, CSP).
-- **Café Lab Business** lives in its own repository and address: https://tmdpereira2002-cmyk.github.io/cafe-lab-business/ (the old `business/` folder forwards there).
+- **Café Lab Business** lives in its own repository and address: https://cafe-lab-business.web.app/.
 
 ## Find your coffee (search and bag photos)
 
@@ -29,13 +29,22 @@ Espresso dial-in and brew guide that works offline. Install it from your browser
 - **Corrections:** how the reader read a name is kept with the bag (`reads`), so the same misreading finds the corrected bag next time. **Later:** a bag saved without internet gets `later`, and the app offers a search by name when there is internet. No photo is kept.
 - Tests without a key: `npm run test:scan` (barcodes), `npm run test:read` (words to bag), `npm run test:find` (server logic) and `npm run test:find-ui` (in a browser).
 
+## Putting the app online
+
+The app is on Firebase Hosting, project `cafe-lab-6fd23`, site `cafe-lab-6fd23`: https://cafe-lab-6fd23.web.app/. A merge to `main` puts it online by itself (`.github/workflows/deploy.yml`).
+
+- **No key is stored at GitHub.** Google trusts runs of exactly these two repositories on branch `main` (Workload Identity Federation: pool `github`, provider `github`) and lets them act as `website-deploy@cafe-lab-6fd23.iam.gserviceaccount.com`, which can only publish websites.
+- **By hand** (for example when GitHub's free minutes are used up): `npx firebase login`, `node scripts/build-www.mjs`, `npx firebase-tools deploy --only hosting --project cafe-lab-6fd23`.
+- **Back to an older version:** Firebase console, Hosting, the site, Release history, the three dots, Roll back. Phones only take it when its `VERSION` differs from theirs, which it does.
+- **Own domain later:** Firebase console, Hosting, the site, Add custom domain. Then follow "Web address" in `CLAUDE.md`.
+
 ## iPhone app
 
 The iPhone app is this web app inside a small native shell ([Capacitor](https://capacitorjs.com) 9, Swift Package Manager). Nothing is downloaded at run time: the web files ship inside the app.
 
 - `ios/` is the Xcode project. `www/` (not committed) is the copy of the web files that goes into it; `scripts/build-www.mjs` makes it from an allowlist, so tests, sources, rules and docs never ship.
 - `native.js` adds what the website can't do: haptics when the shot timer starts and stops and when a shot is saved, the share sheet for "Download backup" and "Download my data" (Save to Files, iCloud Drive, AirDrop), a status bar that follows light and dark mode, and the legal pages in an in-app Safari sheet. On the web it does nothing. `npm run test:native` checks it in a browser with a stand-in for the native side.
-- `.github/workflows/ios.yml` builds the app on a Mac on every push to `main`, `launch-hardening` and `ios-app`, runs it in the iOS Simulator and keeps screenshots (the `ios-simulator` artifact of each run).
+- `.github/workflows/ios.yml` builds the app on a Mac (by hand, and when the iPhone part changes on `main`), runs it in the iOS Simulator and keeps screenshots (the `ios-simulator` artifact of each run).
 
 ### Build and upload from a Mac
 
@@ -77,7 +86,7 @@ The iPhone app is this web app inside a small native shell ([Capacitor](https://
 - **App Privacy answers** that match `PrivacyInfo.xcprivacy`: Email Address, User ID and Other User Content, linked to the user; Photos and Search History (coffee finder), not linked to the user; all used for App Functionality, none for tracking. (Apple asks whether data is collected at all, so say yes even though it only happens with an account.) Privacy Policy URL: the published `privacy.html`.
 - **Screenshots:** 6.9-inch iPhone (for example 1320 × 2868), from the iPhone 17 Pro Max simulator or a real phone. The CI screenshots are only a check, not store-ready.
 - **Demo account for App Review:** create an account with a few shots in it and put the email and password under App Review Information, with a note that the account is optional and that "Delete account" is in the account screen.
-- **Firebase sign-in from the app (the 403):** the cause is the API key. Google only accepts the website's key (`apiKey` in `config.js`) from the website's own addresses (its *Application restrictions* are *Websites*: the GitHub Pages site and `cafe-lab-6fd23.firebaseapp.com`). Requests from the app (`capacitor://localhost`), with no referrer, or from any other site get `403 PERMISSION_DENIED`, "Permission denied on the service", reason `ACCESS_DENIED` (checked in December 2026 with Identity Toolkit's public `GET /v1/projects` call: allowed with the website as referrer, refused otherwise). Identity Toolkit itself is enabled and working. The fix is a second key just for the app:
+- **Firebase sign-in from the app (the 403):** the cause is the API key. Google only accepts the website's key (`apiKey` in `config.js`) from the website's own addresses (its *Application restrictions* are *Websites*: the addresses of the two apps, the old GitHub Pages address and `cafe-lab-6fd23.firebaseapp.com`). Requests from the app (`capacitor://localhost`), with no referrer, or from any other site get `403 PERMISSION_DENIED`, "Permission denied on the service", reason `ACCESS_DENIED` (checked in December 2026 with Identity Toolkit's public `GET /v1/projects` call: allowed with the website as referrer, refused otherwise). Identity Toolkit itself is enabled and working. The fix is a second key just for the app:
   1. Google Cloud console → project **cafe-lab-6fd23** → **APIs & Services → Credentials → + Create credentials → API key**. Rename it "Café Lab iPhone app".
   2. *Application restrictions*: **None** (the app's web view can't send an iOS bundle ID, and `capacitor://` isn't a website address). *API restrictions*: **Restrict key** → tick **Identity Toolkit API**, **Token Service API** and **Cloud Firestore API**. Save.
   3. Put the new key in `config.js` as `BICA_FIREBASE_APP_KEY`. Only the app (`capacitor:` pages) uses it; the website keeps its own key. Then `npm run ios:sync`.

@@ -1,4 +1,4 @@
-// Copies the web app into www/ for the iPhone app (Capacitor's webDir).
+// Copies the web app into www/, for the website (Firebase Hosting) and for the iPhone app (Capacitor's webDir).
 // Allowlist only: tests, sources, build files, rules, docs and the repo's own config never ship.
 // Run: npm run ios:www   (npm run ios:sync also copies www/ into the Xcode project)
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
@@ -10,7 +10,7 @@ const out = join(root, "www");
 
 // Every file the app needs at run time. A missing one stops the build.
 const REQUIRED = [
-  "index.html", "update.js", "lang.js", "lang", "rescue.js", "art.js", "dialin.js", "grind.js", "cups.js", "chart.js", "brewers.js", "pourover.js", "more-brewers.js", "beep.js", "app.js", "capsule.js", "guided.js", "setups.js", "read-bag.js", "reader", "scan.js", "scan", "find-coffee.js", "effects.js", "globe.js", "school.js", "listen.js", "native.js", "pwa.js", "compat.js", "keyboard.js", "chips.js", "dots.js",
+  "index.html", "update.js", "lang.js", "lang", "rescue.js", "art.js", "dialin.js", "grind.js", "cups.js", "chart.js", "brewers.js", "pourover.js", "more-brewers.js", "beep.js", "app.js", "capsule.js", "guided.js", "setups.js", "read-bag.js", "reader", "scan.js", "scan", "find-coffee.js", "effects.js", "globe.js", "school.js", "listen.js", "native.js", "bring.js", "pwa.js", "compat.js", "keyboard.js", "chips.js", "dots.js",
   "knowledge.js", "library.js", "lib", "milk.js", "ui-kit.js", "config.js", "fb.js", "sw.js",
   "fonts.css", "fonts", "manifest.webmanifest",
   "theme.css", "icons.js", "ground.js", "logo.svg",
