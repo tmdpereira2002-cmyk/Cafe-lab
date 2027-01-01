@@ -1,6 +1,7 @@
 {
   "name": "cafe-lab",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Café Lab: espresso dial-in and brew guide (PWA). Only the sync bundle is built; everything else is plain files.",
   "scripts": {
     "build": "esbuild src/sync.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=fb.js",
