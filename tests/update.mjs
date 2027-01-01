@@ -57,7 +57,9 @@ async () => { // the same without a working download: it still opens
   const t = await open({ old: true }); await t.reopen(); t.v.old = false; t.v.missing = "ui-kit.js"; await t.reopen(); await t.p.waitForFunction(k => window[k] && !document.getElementById("updCover"), APP.ready, { timeout: 60000 }); await t.ctx.close(); t.stop(); console.log("ok old version, download fails"); },
 async () => { // opened: the new version comes by itself, on the same tab and at the same place
   const t = await open(); t.v.rel = "B"; t.v.slow = 5000; await t.reopen(); await t.p.waitForFunction(k => window[k], APP.ready); await closeWindows(t.p);
-  if (HOME) { await t.p.tap('nav [data-g="learn"]'); await t.p.evaluate(() => scrollTo(0, 300)); }
+  if (HOME) { await t.p.tap('nav [data-g="learn"]');
+    // the page may still be filling up, or be let go by a window that just closed: scroll until it stays there, as a person would
+    await t.p.waitForFunction(async () => { scrollTo(0, 300); await new Promise(r => setTimeout(r, 300)); return page === "learn" && Math.abs(scrollY - 300) < 5; }); assert.equal(await t.p.evaluate(() => window.__rel["app.js"]), "A", "the update came before the scrolling"); }
   await t.is("B"); if (HOME) { await t.p.waitForFunction(() => page === "learn" && Math.abs(scrollY - 300) < 5).catch(async e => { console.error(await t.p.evaluate(() => [page, scrollY, document.documentElement.scrollHeight].join(" "))); return why(t.p, [t.seen, t.log], e); }); }
   assert.equal(await bar(t.p).count(), 0); await t.end("opened: arrives by itself"); },
 async () => { // a running timer is left alone; when it stops the bar is there, and one tap updates
