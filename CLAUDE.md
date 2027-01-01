@@ -14,7 +14,7 @@ Café Lab is a public, offline-first PWA, and it is heading for the App Store. T
 - **Firestore rules** (`firestore.rules`) are shared with Café Lab Business (same Firebase project, same file in both repos: keep them identical). Any rules change needs tests: `npm run test:rules`. Deploy with `firebase deploy --only firestore:rules` from the owner's machine.
 - Never commit secrets, personal data, real users' data or `.env` files. The Firebase web config in `config.js` is public by design.
 
-## Tests (Node 24+, Java for the emulators, `npm i -g firebase-tools`)
+## Tests (Node 24+, Java 25+ for the emulators, `npm i -g firebase-tools@16`)
 - **GitHub runs the tests by itself** (`.github/workflows/tests.yml`): on a pull request in groups side by side, about 3 minutes, one result called `test`; the two-device test in the Safari engine runs only after the merge to `main`. A branch without a pull request isn't tested. Locally, run only the tests your change touches. After a merge, check the `tests` run on `main` and fix what fails there first. A new test script must be added to a group in that file.
 - `npm run test:rules`: Firestore rules tests in the emulator.
 - `npm run test:update`: updates arrive complete and by themselves, never mix two releases, and never disturb a timer or typing (`update.js`).
