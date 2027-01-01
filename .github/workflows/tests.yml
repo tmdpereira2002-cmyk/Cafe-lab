@@ -33,8 +33,10 @@ jobs:
           - name: Repeat moved
             browser: webkit
             run: |
-              set +e
-              for i in 1 2 3 4 5 6; do echo "OLD $i"; timeout 120 node tests/moved-old.mjs 2>&1 | grep -E "HANG|Exceeded|exceeded|Error|moved.mjs|all good"; echo "NEW $i"; timeout 120 node tests/moved.mjs 2>&1 | grep -E "exceeded|Error|moved.mjs|all good"; done; true
+              git fetch -q --depth 1 https://github.com/$GITHUB_REPOSITORY main && git worktree add -q /tmp/main FETCH_HEAD
+              node tests/tmp-reload.mjs $PWD early 40
+              node tests/tmp-reload.mjs /tmp/main early 40
+              node tests/tmp-reload.mjs $PWD settled 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
