@@ -46,14 +46,14 @@ const state = p => p.evaluate(() => ({ shots: shots.map(s => s.id), beans: beans
   const [n] = await Promise.all([c.waitForEvent("page"), p.click("#go")]); await n.waitForSelector("#bringDlg[open]"); await snap(n, "new-address-question");
   assert.equal(new URL(n.url()).hash, "", "the address is clean again"); assert.match(await n.innerText("#bringDlg"), /cups 2, bags 1/); assert.deepEqual((await state(n)).shots, [], "nothing is saved before the answer");
   await p.waitForFunction(() => /^Done/.test(document.getElementById("p").textContent));
-  await n.reload(); await n.waitForSelector("#bringDlg[open]"); // a reload before the answer loses nothing
-  await Promise.all([n.waitForEvent("load"), n.click("#bringYes")]); await ready(n); const s = await state(n);
+  await n.reload({ waitUntil: "commit" }); await ready(n); await n.waitForSelector("#bringDlg[open]"); // a reload before the answer loses nothing
+  await Promise.all([n.waitForEvent("domcontentloaded"), n.click("#bringYes")]); await ready(n); const s = await state(n);
   assert.deepEqual(s, { shots: [1, 2], beans: [s.beans[0]], done: true, grinder: "encore", path: ["l1"] }); assert.match(s.beans[0], /My/); assert.doesNotMatch(s.beans[0], /<b>/, "cleaned like a backup");
   await n.evaluate(() => show("journal")); await snap(n, "new-address-after");
   assert.equal(await p.evaluate(() => JSON.stringify(localStorage)), before, "the old address keeps its copy"); assert.deepEqual(await p.evaluate(() => caches.keys()), ["bica-azul-moved"]);
   // again, with something new at the new address: added, never doubled or replaced
   await n.evaluate(() => { shots.push({ id: 9, at: "2026-12-25T09:00", bean: "mine", style: "espresso", dose: 18, yield: 36, time: 25, temp: 93, grind: "12", taste: 0, notes: "" }); setup.grinder = "niche"; save(); saveSetup(); });
-  const [m] = await Promise.all([c.waitForEvent("page"), p.click("#go")]); await m.waitForSelector("#bringDlg[open]"); await Promise.all([m.waitForEvent("load"), m.click("#bringYes")]); await ready(m); const t = await state(m);
+  const [m] = await Promise.all([c.waitForEvent("page"), p.click("#go")]); await m.waitForSelector("#bringDlg[open]"); await Promise.all([m.waitForEvent("domcontentloaded"), m.click("#bringYes")]); await ready(m); const t = await state(m);
   assert.deepEqual([t.shots, t.beans.length, t.grinder], [[1, 2, 9], 1, "niche"]); await c.close(); }
 
 // 3. another website can't put data into the app, and without an opener nothing happens
