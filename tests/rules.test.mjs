@@ -94,3 +94,25 @@ test("a Café Lab account can't read or change Café Lab Business data", async (
   // an Apple sign-in (home app only) can't start a café
   await assertFails(setDoc(doc(as("alice", apple), "bizCafes/alice"), { owner: "alice", members: ["alice"], updatedAt: 1, v: 3 }));
 });
+
+test("the coffee finder's own data is for the server only", async () => {
+  // findCoffee (functions/) reads and writes these with its admin access; no app, account or visitor may touch them
+  await env.withSecurityRulesDisabled(async c => {
+    const f = c.firestore();
+    await setDoc(doc(f, "coffeeFinds/k1"), { at: 1, coffees: [] });
+    await setDoc(doc(f, "coffeeUse/now"), { month: "2026-12", n: 1, days: {} });
+    await setDoc(doc(f, "coffeeNew/0123456789abcdef01234567"), { name: "Test", source: "https://example.com/a" });
+    await setDoc(doc(f, "coffeeShared/0"), { list: [] });
+  });
+  const apple = { firebase: { sign_in_provider: "apple.com" }, email: "alice@example.com", email_verified: true };
+  const verified = { ...pw("alice"), email_verified: true };
+  for (const db of [as("alice", verified), as("alice", apple), as("anon1", anon), env.unauthenticatedContext().firestore()]) {
+    for (const p of ["coffeeFinds/k1", "coffeeUse/now", "coffeeNew/0123456789abcdef01234567", "coffeeShared/0"]) {
+      await assertFails(getDoc(doc(db, p)));
+      await assertFails(setDoc(doc(db, p), { x: 1 }));
+      await assertFails(deleteDoc(doc(db, p)));
+    }
+    for (const c of ["coffeeFinds", "coffeeUse", "coffeeNew", "coffeeShared"]) await assertFails(getDocs(collection(db, c)));
+    await assertFails(setDoc(doc(db, "coffeeShared/1"), { list: [{ name: "<b>" }] }));
+  }
+});

@@ -35,6 +35,13 @@ jobs:
               git diff --exit-code fb.js
               # no inline scripts or event handlers (blocked by the CSP)
               if grep -nE '<script>|<script [^>]*>[^<]|\son[a-z]+="' index.html; then exit 1; fi
+              # firestore.rules must match Café Lab Business's copy. A warning, not a failure:
+              # a rules change lands in both repos one after the other.
+              if curl -fsSL https://raw.githubusercontent.com/tmdpereira2002-cmyk/cafe-lab-business/main/firestore.rules -o /tmp/biz.rules; then
+                diff -u /tmp/biz.rules firestore.rules || echo "::warning file=firestore.rules::firestore.rules differs from Café Lab Business's copy. Keep the two identical."
+              else
+                echo "::warning::Could not fetch Café Lab Business's firestore.rules to compare."
+              fi
               npm run test:rules
               npm run test:find
               npm run test:read
@@ -83,12 +90,12 @@ jobs:
         if: matrix.emulators
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Install
         run: npm ci
       - name: Install the Firebase emulators
         if: matrix.emulators
-        run: npm i -g firebase-tools@13.35.1
+        run: npm i -g firebase-tools@16.0.1
       - name: Install the browser
         run: |
           npm i --no-save playwright@1.63.0
@@ -127,12 +134,12 @@ jobs:
         if: matrix.emulators
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Install
         run: npm ci
       - name: Install the Firebase emulators
         if: matrix.emulators
-        run: npm i -g firebase-tools@13.35.1
+        run: npm i -g firebase-tools@16.0.1
       - name: Install the browser
         run: |
           npm i --no-save playwright@1.63.0

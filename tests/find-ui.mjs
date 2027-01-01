@@ -65,8 +65,9 @@ const B = { roaster: "Example Roasters", name: "Night", roast: null, robusta: nu
 }
 { // hostile answers and refusals
   const t = await open({ lang: "nl" }), p = t.page, X = `"'><img src=x onerror="window.__pwned=1">`;
-  t.reply({ result: { coffees: [null, 5, { ...A, roaster: X, name: X, notes: X, origin: X, roast: X, robusta: X, grind: "constructor", form: X, source: "javascript:alert(1)" }] } });
-  await p.evaluate(() => { setup.aiOk = "2026-12-24"; }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("[data-fc=have]"); await p.click("[data-fc=have]"); await p.waitForTimeout(200);
+  t.reply({ result: { coffees: [null, 5, { ...A, roaster: X, name: X, notes: X, origin: X, roast: X, robusta: X, grind: "constructor", form: X, source: "javascript:alert(1)" }, { ...A, name: "Odd link", source: "https://[x" }] } });
+  await p.evaluate(() => { setup.aiOk = "2026-12-24"; }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("[data-fc=have]");
+  assert.equal(await p.locator("[data-fc=have]").count(), 2, "an odd source address does not stop the list"); await p.click("[data-fc=have]"); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => window.__pwned || document.querySelectorAll("#fcOut img").length), 0); assert.equal(t.sent[0].lang, "nl");
   for (const [m, rx] of [["day-limit", /laatste online/], ["unverified", /Bevestig/], ["constructor", /werkt nu niet/]]) { t.reply({ error: { message: m, status: "X" } }); await p.fill("#fcQ", "zzqqxx"); await p.click("[data-fc=web]"); await p.waitForSelector("[role=alert]"); assert.match(await p.innerText("#fcOut"), rx); }
   // every text of this screen has a Dutch version
