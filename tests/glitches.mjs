@@ -105,4 +105,20 @@ for (const [way, close] of Object.entries(WAYS)) { // every kind of window, ever
       P.fillText = f; return { said: [...said], colours: colours.size }; });
     assert.equal(r.colours, 3, "sour, right and bitter have their own colour"); assert.deepEqual(r.said.filter(t => /\b(taste|time|out|ratio|grind|sour|balanced|machine|single|weak|strong|with|by|fruity|pre-ground|\d\.\d)\b/i.test(t)), [], `shared picture in ${lang}`); await done(); }
 }
+{ // a bag whose cups were saved by an older version, without a grind setting: nothing says "undefined"
+  const { p, done } = await open({ mode: "pro" });
+  for (const taste of [0, 2]) assert.doesNotMatch(await p.evaluate(taste => { beans = [{ id: "o", name: "Old", roast: "medium", robusta: null }]; shots = [{ id: 1, at: localAt(), bean: "o", style: "espresso", drink: "espresso", dose: 18, yield: 36, time: 28, taste }]; show("beans"); fillBeans(); return $("beanList").innerText; }, taste), /undefined|NaN|null/);
+  await done();
+}
+{ // your own grinder with a very long name: the gear window stays as wide as the phone
+  const { p, done } = await open({ mode: "pro", grinder: "cmyg", myG: { cmyg: { name: "a".repeat(200), brand: "", short: "aaa", type: "num", min: 1, max: 20, step: 1, start: 9 } } });
+  await p.evaluate(() => openSetup()); await p.waitForTimeout(300); assert.ok(await p.evaluate(() => $("suGrinder").value === "cmyg" && $("setupDlg").scrollWidth <= $("setupDlg").clientWidth), "gear window too wide");
+  await done();
+}
+{ // from the drinks back to Brew: the page never gets wider than the phone while it slides in
+  const { p, done } = await open({ mode: "simple" });
+  await p.evaluate(() => show("drinks")); await p.waitForTimeout(500);
+  const wide = await p.evaluate(() => new Promise(res => { let m = 0; const t = performance.now(); show("brew"); const f = () => { m = Math.max(m, document.documentElement.scrollWidth - innerWidth); performance.now() - t < 700 ? requestAnimationFrame(f) : res(m); }; f(); })); assert.ok(wide <= 0, `the page is ${wide} px too wide on the way from the drinks to Brew`);
+  await done();
+}
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("glitches: all good");
