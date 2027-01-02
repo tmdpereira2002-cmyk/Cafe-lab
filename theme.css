@@ -469,3 +469,4 @@ body:has(>.runBar:not([hidden])) main::after,body:has(>.lsBar:not([hidden])) mai
 @media (max-width:340px){.seg3 button{padding:10px 1px;font-size:13px}.rq{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}#rate .rq{grid-template-columns:1fr}}
 .seg3 button,.rq .rbtn{overflow-wrap:anywhere;hyphens:auto;white-space:normal}
 .bInfo b,.bInfo span,.nextMain p,.nextMain b,.gsSum b{overflow-wrap:anywhere;min-width:0}
+main p,dialog p{overflow-wrap:anywhere}
