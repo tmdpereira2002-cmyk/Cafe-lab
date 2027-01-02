@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-const { find, check, count, readRequest, cleanCoffees, PER_DAY } = createRequire(import.meta.url)("../functions/find.js");
+const { find, check, count, readRequest, cleanCoffees, PER_DAY, ALL_DAY } = createRequire(import.meta.url)("../functions/find.js");
 
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400)]).toString("base64");
 const COFFEE = { roaster: "Example Roasters", name: "Morning", roast: "light", robusta: 0, hasRobusta: "no", decaf: "no", form: "whole", grind: "unknown", origin: "Ethiopia", notes: "Peach", source: "https://example.com/morning", sure: true };
@@ -50,6 +50,12 @@ test("limits per person and for everyone", async () => {
   assert.equal(w.calls.length, PER_DAY);
   assert.deepEqual(count(w.use, "ana", "2027-01-01", "2027-01", 5, 5).next, { month: "2027-01", total: 1, day: "2027-01-01", by: { ana: 1 } });
   assert.equal(count({ month: "m", total: 1, day: "d", by: {} }, "constructor", "d", "m", 5, 5).next.by.constructor, 1);
+});
+test("a few throwaway accounts can't use up the month in a day", () => {
+  let use = null, n = 0;
+  for (let a = 0; a < 40; a++) for (let i = 0; i < PER_DAY; i++) { const c = count(use, "acc" + a, "2027-01-02", "2027-01", PER_DAY, 500); if (c.next) { use = c.next; n++; } else if (a > 10) assert.equal(c.why, "busy-today"); }
+  assert.equal(n, ALL_DAY);
+  assert.ok(count(use, "ana", "2027-01-03", "2027-01", PER_DAY, 500).next, "the next day it works again");
 });
 test("answers are cleaned: wrong types, made-up sources, HTML", () => {
   const [c] = cleanCoffees({ coffees: [{ ...COFFEE, name: "<img src=x>A", roast: "toString", robusta: 400, hasRobusta: "yes", form: "whole", grind: "fine", source: "https://invented.example/x", sure: "yes" }, null, 5, {}] }, new Set());

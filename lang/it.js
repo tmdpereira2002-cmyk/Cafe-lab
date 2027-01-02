@@ -9499,6 +9499,7 @@ D:{
 "Describe it yourself":"Descrivilo tu",
 "That one isn't in the app yet.":"Questo non è ancora nell'app.",
 "That was your last online search for today. Tomorrow you can search again.":"Era la tua ultima ricerca online per oggi. Domani puoi cercare di nuovo.",
+"Online search is very busy today. Tomorrow it works again. Searching by name inside the app still works.":"La ricerca online è molto richiesta oggi. Domani funziona di nuovo. La ricerca per nome nell'app funziona ancora.",
 "Online search has reached its limit for this month. Searching by name inside the app still works.":"La ricerca online ha raggiunto il limite di questo mese. La ricerca per nome nell'app funziona ancora.",
 "That photo can't be used. Try another one.":"Questa foto non si può usare. Provane un'altra.",
 "No coffee found. Try a sharper photo of the front of the bag, or type the full name.":"Nessun caffè trovato. Prova con una foto più nitida del fronte del pacco, o scrivi il nome completo.",

@@ -48,7 +48,7 @@ function why(e) {
   if (e instanceof Anthropic.APIError) return /credit balance/i.test(e.message) ? 'claude-credit' : e.status ? `claude-${e.status}` : 'claude-connection';
   return e && Number.isInteger(e.code) ? `data-${e.code}` : 'other';
 }
-const CODES = { 'sign-in': 'unauthenticated', unverified: 'failed-precondition', 'bad-request': 'invalid-argument', 'bad-photo': 'invalid-argument', 'day-limit': 'resource-exhausted', 'month-limit': 'resource-exhausted' };
+const CODES = { 'sign-in': 'unauthenticated', unverified: 'failed-precondition', 'bad-request': 'invalid-argument', 'bad-photo': 'invalid-argument', 'day-limit': 'resource-exhausted', 'month-limit': 'resource-exhausted', 'busy-today': 'resource-exhausted' };
 
 const claude = () => new Anthropic({ apiKey: ANTHROPIC_API_KEY.value().trim(), timeout: 80_000, maxRetries: 1 });
 

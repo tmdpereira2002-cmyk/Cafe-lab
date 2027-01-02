@@ -1794,7 +1794,10 @@ $("addBean").onclick=()=>{if($("nbDate").value>localAt().slice(0,10)){toast(ROAS
 const tasteColor=t=>t<0?"var(--sour)":t>0?"var(--bitter)":"var(--good)";
 // the chart itself is in chart.js
 $("chStyle").onchange=e=>{chSel.style=e.target.value;renderHist()};$("chBean").onchange=e=>{chSel.bean=e.target.value;renderHist()};
-$("exportBtn").onclick=async()=>{const csv="date,bean,style,grind,dose,yield,time,preinfusion,temp,taste,notes\n"+shots.map(s=>[s.at,beanName(s.bean),s.style,s.grind,s.dose,s.yield,s.time,s.pre,s.temp,s.taste,JSON.stringify(s.notes||"")].join(",")).join("\n");try{await navigator.clipboard.writeText(csv);toast("Copied as CSV")}catch{toast("Your browser blocked copying")}};
+// A spreadsheet runs a cell that starts with = + - or @ as a formula, and a coffee's name can come from someone else (the shared list,
+// a backup file): an apostrophe in front keeps it text. Quotes, commas and new lines stay inside their own cell.
+const csvCell=v=>{let t=v==null?"":String(v);if(/^[\s'"]*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]/.test(t)&&!/^[+-]?\d+([.,]\d+)?$/.test(t))t="'"+t;return /[",;\r\n\t]/.test(t)||t!==t.trim()?`"${t.replace(/"/g,'""')}"`:t};
+$("exportBtn").onclick=async()=>{const csv="date,bean,style,grind,dose,yield,time,preinfusion,temp,taste,notes\n"+shots.map(s=>[s.at,beanName(s.bean),s.style,s.grind,s.dose,s.yield,s.time,s.pre,s.temp,s.taste,s.notes].map(csvCell).join(",")).join("\n");try{await navigator.clipboard.writeText(csv);toast("Copied as CSV")}catch{toast("Your browser blocked copying")}};
 
 // ---------- Troubleshooter ----------
 const SYMPTOMS=[
