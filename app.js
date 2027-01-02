@@ -1420,13 +1420,13 @@ function dialSVG(from,to,g=G()){
   const g0=parseGrind(from,g)??0,g1=parseGrind(to,g)??g0,span=Math.max(1,Math.min(maxIdx(g),Math.max(major*4,Math.abs(g1-g0)+major*2))),mid=Math.max(span/2,Math.min(maxIdx(g)-span/2,(g0+g1)/2));
   const ang=i=>-120+240*(i-(mid-span/2))/span,pt=(a,r)=>[60+r*Math.sin(a*Math.PI/180),60-r*Math.cos(a*Math.PI/180)];
   const every=Math.max(1,Math.ceil(span/48));
-  let t="";for(let i=Math.ceil(mid-span/2);i<=Math.floor(mid+span/2);i++){const maj=i%major===0;if(!maj&&i%every&&i!==g1)continue;const a=ang(i),[x1,y1]=pt(a,48),[x2,y2]=pt(a,maj?39:44);
+  let t="",nums="";for(let i=Math.ceil(mid-span/2);i<=Math.floor(mid+span/2);i++){const maj=i%major===0;if(!maj&&i%every&&i!==g1)continue;const a=ang(i),[x1,y1]=pt(a,48),[x2,y2]=pt(a,maj?39:44);
     t+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${i===g1?"var(--crema)":"var(--muted)"}" stroke-width="${maj?2:1}"/>`;
-    if(maj){const [lx,ly]=pt(a,30);t+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" style="font:600 13.5px var(--mono);fill:var(--ink)">${g.type==="mm"?i/L(g)+g.min:fmtGrind(i,g).replace(/\.0+$/,"")}</text>`}}
+    if(maj){const [lx,ly]=pt(a,30);nums+=`<text x="${lx}" y="${ly+4}" text-anchor="middle" style="font:600 13.5px var(--mono);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round">${g.type==="mm"?i/L(g)+g.min:fmtGrind(i,g).replace(/\.0+$/,"")}</text>`}}
   const a0=ang(g0),a1=ang(g1),[sx,sy]=pt(a0,53),[ex,ey]=pt(a1,53),sweep=a1>a0?1:0;
   return `<svg class="dial" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--surface)" stroke="var(--line)"/>${t}
   ${g0!==g1?`<path class="arrow" d="M${sx} ${sy}A53 53 0 0 ${sweep} ${ex} ${ey}" fill="none" stroke="var(--crema)" stroke-width="3" stroke-linecap="round"/>`:""}
-  <g class="needle" data-from="${a0}" data-to="${a1}" style="transform:rotate(${a0}deg)"><line x1="60" y1="64" x2="60" y2="16" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g><circle cx="60" cy="60" r="5" fill="var(--ink)"/>
+  <g class="needle" data-from="${a0}" data-to="${a1}" style="transform:rotate(${a0}deg)"><line x1="60" y1="64" x2="60" y2="16" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g><circle cx="60" cy="60" r="5" fill="var(--ink)"/>${nums}
   <text x="4" y="111" style="font-size:12.5px">finer</text><text x="116" y="111" text-anchor="end" style="font-size:12.5px">coarser</text></svg>`;
 }
 const thermoSVG=up=>`<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M15 21V8a3 3 0 0 1 6 0v13a6 6 0 1 1-6 0z" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="18" cy="26" r="3.5" fill="var(--heat)"/><path d="M${up?"28 14l3-4 3 4":"28 10l3 4 3-4"}" fill="none" stroke="var(--heat)" stroke-width="2" stroke-linecap="round"/></svg>`;
