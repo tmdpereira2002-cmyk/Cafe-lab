@@ -27,7 +27,7 @@ try{
     "Couldn't open the share sheet. Use Copy backup instead.":"Não foi possível abrir a partilha. Usa antes Copiar cópia de segurança.",
     "Keep your log safe":"Guarda o teu registo em segurança",
     "Where your shots are saved, and how to keep a copy.":"Onde ficam as tuas extrações e como guardar uma cópia.",
-    "Café Lab works without internet. Your shots, bags and settings are saved on this device.":"O Café Lab funciona sem internet. As tuas extrações, sacos e definições ficam guardados neste aparelho.",
+    "Café Lab works without internet. Your shots, bags and settings are saved on this device.":"O Café Lab funciona sem internet. As tuas extrações, pacotes e definições ficam guardados neste aparelho.",
     "If you delete the app, the data on this device goes with it.":"Se apagares a app, os dados deste aparelho vão com ela.",
     "To keep a copy, tap Download backup under You, then choose Save to Files.":"Para guardar uma cópia, toca em Descarregar cópia em Tu e escolhe Guardar em Ficheiros.",
     "A free account also keeps your log in sync between your devices. Only you can see it.":"Uma conta gratuita também mantém o teu registo sincronizado entre os teus aparelhos. Só tu o vês."});

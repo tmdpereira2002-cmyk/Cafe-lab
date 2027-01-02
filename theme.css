@@ -270,13 +270,13 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .tipMore{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px;margin-top:2px}
 .tipMore b{font:700 14px/1.3 var(--display)}
 .tipMore ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14.5px;line-height:1.45}
-.freshWhy .linkBtn{display:inline;padding:0}
+.freshWhy .linkBtn{display:inline;padding:6px 0}
 .big.word,.rstats b.tb,.rstats b.num.tb,.lb .num{word-spacing:normal}
 
 /* ---- narrow phones (320 px): nothing may be cut off ---- */
 .chosen b{min-width:0;overflow-wrap:break-word;line-height:1.2}
 .rstats b{hyphens:manual}
-.tipMore .linkBtn{text-align:left}
+.tipMore .linkBtn{text-align:left;padding:6px 0}
 @media (max-width:360px){
   .chosen{grid-template-columns:34px minmax(0,1fr) auto;gap:8px}.chosen svg{width:34px;height:34px}.chosen b{font-size:16px}
   #changeM{padding:8px 10px;font-size:13.5px;white-space:normal;max-width:8.5em;line-height:1.15;min-height:44px}
@@ -450,12 +450,14 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .glCard:empty,.glYear:empty{display:none}.glCard{background:var(--surface);border-radius:var(--r-l);box-shadow:var(--sh-1);padding:16px}
 .glC{display:flex;gap:12px;align-items:flex-start}.glC>div{min-width:0}.glC b{font:700 20px/1.2 var(--display)}.glC strong{font-weight:600}.glC p{margin:4px 0 0}.glF{font-size:32px;line-height:1.1}
 .glA{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.glA button{flex:1 1 130px;min-height:46px}
-.glList h3{margin:6px 0 10px}.glList .kchips{flex-wrap:wrap;overflow:visible}.glList .kchip{white-space:normal;text-align:left}
+.glList h3{margin:6px 0 10px}.glList .kchips{flex-wrap:wrap;overflow:visible}.glList .kchip{white-space:normal;text-align:left;flex:0 1 auto;max-width:100%}
 .glMini{display:block;width:150px;height:150px;margin:4px auto 12px}.glSea{fill:#5E8FE0}.glLand{fill:#F3EBDD;stroke:#CDBFA6;stroke-width:.4}.glOn{fill:#C98B48;stroke:#7A4520;stroke-width:.6}.glDot{fill:#D93A2B;stroke:#fff;stroke-width:1.6}.glRing{fill:none;stroke:#fff;stroke-width:1.6;opacity:.8}
 .lsBox{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.lsBox button{min-height:44px;padding:8px 16px}.lsGo{display:inline-flex;align-items:center;gap:6px}.lsBox select{min-height:44px;flex:1 1 120px;min-width:0;max-width:220px;width:auto;margin:0}
 .lsCh{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px}
 .isSaid{background:var(--crema-soft);box-shadow:0 0 0 5px var(--crema-soft);border-radius:6px}
 .lsBar{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;z-index:5;display:flex;gap:6px;align-items:center;background:var(--ink);color:var(--bg);border-radius:20px;padding:6px 8px;box-shadow:0 16px 34px -14px rgba(0,0,0,.6)}.lsBar[hidden]{display:none}.runBar:not([hidden])~.lsBar{bottom:calc(166px + env(safe-area-inset-bottom,0px))}
+/* room at the end of the page, so the last button can be scrolled out from under these bars */
+body:has(>.runBar:not([hidden])) main::after,body:has(>.lsBar:not([hidden])) main::after{content:"";height:72px;flex:none}body:has(>.runBar:not([hidden])):has(>.lsBar:not([hidden])) main::after{height:150px}
 .lsBar button{width:44px;height:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;display:grid;place-items:center;flex:none;box-shadow:none}
 .lsT{flex:1;min-width:0}.lsT b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lsT>i{display:block;height:4px;border-radius:4px;background:color-mix(in srgb,currentColor 25%,transparent);margin-top:5px;overflow:hidden}.lsT>i>i{display:block;height:100%;background:currentColor}
 .schCells ol{list-style:none;margin:0;padding:0;display:grid;gap:14px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}.schCells.c3 ol{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -463,3 +465,5 @@ ol.lbList li::marker{font:600 13px var(--mono);color:var(--crema)}
 .schCap{margin:0 0 12px;text-align:center;font-weight:600;font-size:14.5px;line-height:1.35}
 @media (min-width:600px){.schCells.c4 ol{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .valveHint{padding-bottom:12px}
+
+@media (max-width:340px){.seg3 button{padding:10px 1px;font-size:13px}.rq{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}#rate .rq{grid-template-columns:1fr}}

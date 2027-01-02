@@ -62,6 +62,8 @@ jobs:
             browser: chromium
             run: |
               npm run test:look
+              npm run test:press
+              npm run test:advice
           - name: Coffee finder
             browser: chromium
             run: |

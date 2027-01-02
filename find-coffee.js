@@ -44,7 +44,7 @@ function known(){const ids=new Set(),names=new Set(),key=b=>`${flat(title(b))}|$
   return [...app,...Object.values(pool.list).filter(e=>!names.has(key(e.b))).map(e=>({...e.b}))]}
 
 // ---------- Cards ----------
-const title=b=>`${b.roaster||""} ${b.name}`.trim();
+const title=fullName;
 const formOf=b=>b.ground?(hasKey(PACKS,b.gsize)?b.gsize:"ground"):b.form===null?"":"whole";
 function facts(b){const xs=[];if(b.roast)xs.push(hasKey(CAP,b.roast)?`${CAP[b.roast]} roast`:b.roast);else xs.push("Roast not known");
   if(b.robusta===0)xs.push("100% arabica");else if(typeof b.robusta==="number")xs.push(`${b.robusta}% robusta`);else if(b.withRobusta)xs.push("Some robusta");

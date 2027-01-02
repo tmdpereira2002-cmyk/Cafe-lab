@@ -247,7 +247,7 @@ const restRows=k=>amtRow(waterName(k),(waterIn(k)?`<small>${waterIn(k)}</small>`
 const VALVE_WHY="The valve lets steam out if the pot gets blocked, so water must never cover it.";
 const valveHint=()=>`<div class="valveHint"><p><b>Stop just below the safety valve, even if that is less.</b></p><p class="hint">${VALVE_WHY}</p><p class="hint">${inUnits(`Pots differ. A ${cups}-cup Moka Express takes about ${MOKA_POT[cups][1]} g of water. Yours takes more or less? Change the number and Café Lab remembers it.`)}</p></div>`;
 const planState=k=>{const s=dialSeries(k).pop();return !s?(mset(k).lrn>0?"Learned from your cups":"Starting formula"):!(+s.taste)&&!(+s.strength)?"Dialled in":"Improved by your last cup"};
-const unitOf=k=>{const M_=METHODS[k];return M_.sizes?"cup pot":cups>1?M_.unit+(/s$/.test(M_.unit)?"es":"s"):M_.unit};
+const unitOf=k=>{const M_=METHODS[k];return M_.sizes?(cups===1&&/^(pt|it)$/.test(setup.lang)?"cup":"cup pot"):cups>1?M_.unit+(/s$/.test(M_.unit)?"es":"s"):M_.unit};
 function paintAmts(){const el=$("amtC");if(!el||!sm)return;const {c,w}=amounts(sm),t=tempOf(sm),put=(e,g,s)=>{if(e.tagName!=="INPUT")e.textContent=s;else if(document.activeElement!==e)e.value=g},set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};
   put(el,c,String(spoonN(c)));put($("amtW"),w,`${w} ml`);set("amtAbout",setup.noScale?`about ${c} g`:"");set("amtRatio",`1:${(w/c).toFixed(1)}`);if(t!=null){set("amtT",fmtT(t));set("amtKettle",kettle(t))}
   set("planTakes",takes(sm));set("planState",planState(sm));$("amtReset").hidden=!adjusted(sm);

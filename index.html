@@ -405,7 +405,7 @@ nav button[aria-current="true"] svg{transform:translateY(-2px) scale(1.08)}
   .brand .logoSteam path{animation:steam 3s ease-in-out infinite}.brand .logoSteam path:last-child{animation-delay:.8s}@keyframes steam{50%{transform:translateY(-2px);opacity:.5}}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (max-width:420px){.nextGrid{grid-template-columns:96px minmax(0,1fr)}.dial{width:112px;height:112px}.big{font-size:36px}}
+@media (max-width:420px){.nextGrid{grid-template-columns:112px minmax(0,1fr);gap:12px}.dial{width:112px;height:112px}.big{font-size:36px}}
 </style>
 
 <style>
@@ -686,7 +686,7 @@ html[lang^="pt"] .sheetArt::after{content:"Toca para ampliar"}html[lang^="nl"] .
       <p class="hint">Your shots and bags are saved on this device, and in your account if you sync. Download a backup to keep a copy or to move it to another phone or computer.</p>
       <div class="row"><button type="button" id="backupFile"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.6v11M7.4 10.4l4.6 4.4 4.6-4.4M4.6 16.6v1.6a2.2 2.2 0 0 0 2.2 2.2h10.4a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></svg>Download backup</button><button type="button" class="ghost" id="backupBtn"><svg class="ico" viewBox="0 0 24 24"><rect class="t" x="8.4" y="8.4" width="12" height="12" rx="2.6"/><rect x="8.4" y="8.4" width="12" height="12" rx="2.6"/><path d="M15.6 5.2A2.2 2.2 0 0 0 13.6 3.6H5.8a2.2 2.2 0 0 0-2.2 2.2v7.800a2.2 2.2 0 0 0 1.600 2"/></svg>Copy backup</button><label class="chip" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:99px"><svg class="ico" viewBox="0 0 24 24"><path d="M12 14.8V3.8M7.4 8.2L12 3.8l4.6 4.4M4.6 16.6v1.6a2.2 2.2 0 0 0 2.2 2.2h10.4a2.2 2.2 0 0 0 2.2-2.2v-1.6"/></svg>Restore from file<input type="file" id="restoreFile" accept=".json,.txt,application/json,text/plain" hidden></label></div>
       <textarea id="backupOut" rows="3" readonly hidden aria-label="Backup text"></textarea>
-      <details><summary>Paste a backup instead</summary><textarea id="restoreText" rows="3" placeholder="Paste the backup text here" style="margin-top:8px"></textarea><button type="button" id="restorePaste" class="ghost" style="margin-top:8px;width:100%">Check backup</button></details>
+      <details><summary>Paste a backup instead</summary><textarea id="restoreText" rows="3" placeholder="Paste the backup text here" aria-label="Paste the backup text here" style="margin-top:8px"></textarea><button type="button" id="restorePaste" class="ghost" style="margin-top:8px;width:100%">Check backup</button></details>
       <div id="restoreConfirm" class="panel suggest" hidden></div>
     </details>
     <div class="panel youLegal"><h3>Privacy and legal</h3><p class="hint">No ads, no tracking, no analytics. Without an account, everything stays on this device.</p>
