@@ -5,6 +5,7 @@
 const crypto = require('node:crypto');
 
 const PER_DAY = 15;                 // lookups per person per day
+const ALL_DAY = 60;                 // lookups a day for everyone together, so a few throwaway accounts can't use up the month in an hour
 const MAX_PHOTO = 2 * 1024 * 1024;  // bytes; the app sends about 0.3 MB
 const KEEP_DAYS = 90;               // how long a typed search is remembered
 const LANGS = { en: 'English', pt: 'European Portuguese', nl: 'Dutch', it: 'Italian' };
@@ -155,10 +156,11 @@ function count(doc, uid, day, month, perDay, perMonth) {
   const d = doc || {}, total = d.month === month ? d.total || 0 : 0, by = d.day === day && d.by ? d.by : {}, n = Object.hasOwn(by, uid) ? by[uid] : 0;
   if (n >= perDay) return { why: 'day-limit' };
   if (total >= perMonth) return { why: 'month-limit' };
+  if (Object.values(by).reduce((a, x) => a + x, 0) >= ALL_DAY) return { why: 'busy-today' };
   return { next: { month, total: total + 1, day, by: { ...by, [uid]: n + 1 } } };
 }
 
 // The daily check: the smallest possible call. It fails the same way a search would when the key or the credit is gone.
 const check = (client, model) => client.messages.create({ model, max_tokens: 16, messages: [{ role: 'user', content: 'Say ok' }] });
 
-module.exports = { find, check, count, readRequest, cleanCoffees, SCHEMA, PER_DAY, KEEP_DAYS };
+module.exports = { find, check, count, readRequest, cleanCoffees, SCHEMA, PER_DAY, ALL_DAY, KEEP_DAYS };
