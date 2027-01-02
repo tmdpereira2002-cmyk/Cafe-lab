@@ -2680,26 +2680,30 @@ function shotSummary(s){const meth=s.simple&&Object.keys(METHODS).find(k=>METHOD
  const ratio=s.dose&&s.yield?`1:${(s.yield/s.dose).toFixed(1)}`:"",stats=[[meth&&setup.noScale?coffeeLabel():"Coffee",meth&&setup.noScale?spoonN(s.dose):`${s.dose??"–"} g`],[meth&&meth!=="espresso"?"Water":"Out",meth?waterQ(s.yield??"–"):`${s.yield??"–"} g`],["Ratio",ratio]];
  if(s.time)stats.push(["Time",(meth==="cold"||meth==="kyoto")&&s.time>=3600?`${Math.round(s.time/3600)} h`:meth&&meth!=="espresso"?mmss(s.time):`${s.time} s`]);if(s.temp!=null)stats.push(["Temperature",fmtT(s.temp)]);if(s.grind&&s.grind!=="pre-ground")stats.push(["Grind",s.grind]);else if(s.grind==="pre-ground")stats.push(["Grind",grindWord(s)]);
  const t=Math.max(-2,Math.min(2,s.taste||0)),taste=tasteWord(s);
- return {title,bag:bag==="Deleted bag"?"":bag,stats,taste,tc:tasteColor(t),strength:strengthWord(s).toLowerCase(),flav:s.flavours||[],date:s.at?.slice(0,10)||"",who:typeof whoName==="string"?whoName:""}}
+ // the picture and the shared words are never read by the translator, so they are translated here
+ const tr=v=>{v=String(v??"");const o=trText(v)||v;return setup.lang&&setup.lang!=="en"?o.replace(/(\d)\.(\d)/g,"$1,$2"):o};
+ return shareWords({title:meth?title:tr(STYLES[s.style]?.name||"Espresso").replace(/,.*$/,""),bag:bag==="Deleted bag"?"":bag,stats,taste,tc:tasteColor(t),strength:strengthWord(s).toLowerCase(),flav:s.flavours||[],date:s.at?new Date(s.at).toLocaleDateString((typeof LANGS!=="undefined"&&LANGS[setup.lang]?.html)||"en-GB",{day:"numeric",month:"short",year:"numeric"}):"",who:typeof whoName==="string"?whoName:""},tr)}
+function shareWords(d,tr){return {...d,title:tr(d.title),stats:d.stats.filter(x=>x[1]!=="").map(([k,v])=>[tr(k),tr(v)]),taste:tr(d.taste),strength:d.strength?tr(d.strength[0].toUpperCase()+d.strength.slice(1)).toLowerCase():"",flav:d.flav.map(tr)}}
 function drawCard(s){const d=shotSummary(s),W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d"),cs=getComputedStyle(document.body);
  const serif='Georgia, "Times New Roman", serif',sans='system-ui, -apple-system, "Segoe UI", sans-serif',ink="#2a1d16",muted="#7b6a5e",crema="#b8732f";
  x.fillStyle="#f6efe6";x.fillRect(0,0,W,H);x.fillStyle="#fffaf3";const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};rr(60,60,W-120,H-120,48);x.fill();
  // crema ring logo
  x.fillStyle=crema;x.beginPath();x.arc(150,160,34,0,Math.PI*2);x.fill();x.fillStyle="#fffaf3";x.beginPath();x.arc(150,160,22,0,Math.PI*2);x.fill();
  x.fillStyle=ink;x.font=`600 40px ${serif}`;x.fillText("Café Lab",205,174);x.fillStyle=muted;x.font=`32px ${sans}`;x.textAlign="right";x.fillText(d.date,W-120,172);x.textAlign="left";
- x.fillStyle=ink;x.font=`700 96px ${serif}`;x.fillText(d.title,120,330);x.fillStyle=muted;x.font=`38px ${sans}`;if(d.bag)x.fillText(d.bag.slice(0,44),120,392);
+ x.fillStyle=ink;x.font=`700 96px ${serif}`;x.fillText(d.title,120,330,W-240);x.fillStyle=muted;x.font=`38px ${sans}`;if(d.bag)x.fillText(d.bag.slice(0,44),120,392);
  // stats grid
- const cols=3,cw=(W-240-2*28)/3,ch=170;d.stats.slice(0,6).forEach(([k,v],i)=>{const cx=120+(i%cols)*(cw+28),cy=450+Math.floor(i/cols)*(ch+28);x.fillStyle="#f1e6d8";rr(cx,cy,cw,ch,28);x.fill();x.fillStyle=muted;x.font=`30px ${sans}`;x.fillText(k,cx+30,cy+52);x.fillStyle=ink;x.font=`600 ${String(v).length>8?44:58}px ui-monospace, Menlo, monospace`;x.fillText(v,cx+30,cy+128)});
+ const cols=3,cw=(W-240-2*28)/3,ch=170;d.stats.slice(0,6).forEach(([k,v],i)=>{const cx=120+(i%cols)*(cw+28),cy=450+Math.floor(i/cols)*(ch+28);x.fillStyle="#f1e6d8";rr(cx,cy,cw,ch,28);x.fill();x.fillStyle=muted;x.font=`30px ${sans}`;x.fillText(k,cx+30,cy+52,cw-48);x.fillStyle=ink;x.font=`600 ${String(v).length>8?44:58}px ui-monospace, Menlo, monospace`;x.fillText(v,cx+30,cy+128,cw-48)});
  // taste
- const ty=450+2*(ch+28)+40;x.fillStyle=d.tc;rr(120,ty,W-240,150,36);x.fill();x.fillStyle="#fff";x.font=`600 30px ${sans}`;x.fillText("Taste",160,ty+56);x.font=`700 56px ${serif}`;x.fillText(d.taste+(d.strength?`, ${d.strength}`:""),160,ty+118);
- if(d.flav.length){x.fillStyle=ink;x.font=`34px ${sans}`;x.fillText(d.flav.join(" · ").slice(0,52),120,ty+230)}
- x.fillStyle=muted;x.font=`30px ${sans}`;x.fillText(d.who?`Brewed by ${d.who} · Café Lab`:"Logged with Café Lab",120,H-130);
+ const ty=450+2*(ch+28)+40;x.fillStyle=d.tc.includes("sour")?"#7a5f00":d.tc.includes("bitter")?"#8a3324":"#2f6b3f";rr(120,ty,W-240,150,36);x.fill();x.fillStyle="#fff";x.font=`600 30px ${sans}`;x.fillText(trText("Taste")||"Taste",160,ty+56);x.font=`700 56px ${serif}`;x.fillText(d.taste+(d.strength?`, ${d.strength}`:""),160,ty+118,W-320);
+ if(d.flav.length){x.fillStyle=ink;x.font=`34px ${sans}`;x.fillText(d.flav.join(" · ").slice(0,70),120,ty+230,W-240)}
+ x.fillStyle=muted;x.font=`30px ${sans}`;x.fillText(d.who?`${({pt:"Feito por",nl:"Gezet door",it:"Preparato da"})[setup.lang]||"Brewed by"} ${d.who} · Café Lab`:trText("Logged with Café Lab")||"Logged with Café Lab",120,H-130);
  return cv}
-async function shareShot(id){const s=shots.find(x=>x.id==id)||id;if(!s||typeof s!=="object")return;const cv=drawCard(s),d=shotSummary(s);
- const text=`${d.title}${d.bag?` with ${d.bag}`:""}: ${d.stats.map(([k,v])=>`${k} ${v}`).join(", ")}. Taste: ${d.taste}.`;
+async function shareShot(id){const s=shots.find(x=>x.id==id)||id;if(!s||typeof s!=="object")return;const open0=!!document.querySelector("dialog[open]"),cv=drawCard(s),d=shotSummary(s);
+ const text=`${d.title}${d.bag?` (${d.bag})`:""}: ${d.stats.map(([k,v])=>`${k} ${v}`).join(", ")}. ${trText("Taste")||"Taste"}: ${d.taste}.`;
  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
- try{const file=new File([blob],"cafe-lab-brew.png",{type:"image/png"});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"My brew",text});return}}catch(e){if(e?.name==="AbortError")return}
- const url=URL.createObjectURL(blob);$("zoomArt").innerHTML=`<img src="${url}" alt="Brew card: ${text.replace(/"/g,"&quot;")}" style="width:100%;height:auto;border-radius:16px">`;
+ try{const file=new File([blob],"cafe-lab-brew.png",{type:"image/png"});if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:"Café Lab",text});return}}catch(e){if(e?.name==="AbortError")return}
+ if(document.querySelector("dialog[open]")&&!open0)return; // another window was opened while the picture was being made
+ const url=URL.createObjectURL(blob);$("zoomArt").innerHTML=`<img src="${url}" alt="${escH(text)}" style="width:100%;height:auto;border-radius:16px">`;
  const hint=$("zoomDlg").querySelector(".hint"),old=hint.textContent;hint.textContent="Press and hold the picture to save or share it";try{$("zoomDlg").showModal()}catch{$("zoomDlg").setAttribute("open","")}
  $("zoomDlg").addEventListener("close",()=>{hint.textContent=old;URL.revokeObjectURL(url)},{once:true});try{await navigator.clipboard?.writeText(text)}catch{}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-share]");if(!b)return;e.stopPropagation();shareShot(b.dataset.share)});

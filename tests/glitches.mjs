@@ -98,4 +98,11 @@ for (const [way, close] of Object.entries(WAYS)) { // every kind of window, ever
   for (const k of await p.evaluate(() => Object.keys(STYLES))) for (const simple of [true, false]) { const r = await p.evaluate(async ([k, simple]) => { shots = [{ id: 1, at: localAt(), bean: "", style: k, drink: k, grind: "10", dose: 18, yield: isBrew(STYLES[k]) ? 250 : 36, time: 30, taste: 0, flavours: [], notes: "", ...(simple ? { simple } : {}) }]; show("brew"); renderHome(); const b = document.querySelector("#nextCup .go"); if (!b) return "no card"; b.click(); await new Promise(r => setTimeout(r, 20)); return page === "recipe" || page === "log" && document.querySelector("#style").value !== "" ? "" : page; }, [k, simple]); assert.equal(r, "", `${k} ${simple}`); }
   await done();
 }
+{ // the picture of a cup that people share: in their own language, with the colour of the taste, and the text beside it too
+  for (const lang of ["pt", "nl", "it"]) { const { p, done } = await open({ mode: "pro", lang }); await p.waitForFunction(() => trText("Taste"));
+    const r = await p.evaluate(() => { const said = new Set(), P = CanvasRenderingContext2D.prototype, f = P.fillText; P.fillText = function (t, ...a) { said.add(String(t)); return f.call(this, t, ...a); };
+      const colours = new Set(); for (const style of Object.keys(STYLES)) for (const simple of [true, false]) for (const taste of [-2, -1, 0, 1, 2]) { const c = drawCard({ id: 1, at: localAt(), bean: "", style, simple, taste, strength: taste / 2, dose: 18, yield: 36.5, time: 28, temp: 93, grind: "pre-ground", flavours: ["Fruity"] }); colours.add([...c.getContext("2d").getImageData(900, 1000, 1, 1).data].join()); }
+      P.fillText = f; return { said: [...said], colours: colours.size }; });
+    assert.equal(r.colours, 3, "sour, right and bitter have their own colour"); assert.deepEqual(r.said.filter(t => /\b(taste|time|out|ratio|grind|sour|balanced|machine|single|weak|strong|with|by|fruity|pre-ground|\d\.\d)\b/i.test(t)), [], `shared picture in ${lang}`); await done(); }
+}
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("glitches: all good");
