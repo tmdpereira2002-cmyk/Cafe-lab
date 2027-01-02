@@ -21,6 +21,8 @@
     "test:guest": "node tests/guest.mjs",
     "test:learn": "node tests/learn.mjs",
     "test:lang": "node tests/lang.mjs",
+    "test:advice": "node tests/advice-lang.mjs",
+    "test:press": "node tests/press.mjs",
     "test:setups": "node tests/setups.mjs",
     "test:stress": "node tests/stress.mjs",
     "test:native": "npm run ios:www && node tests/native.mjs",

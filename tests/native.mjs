@@ -128,7 +128,7 @@ try {
   //    Offline, the copy inside the app opens if there is one (a stand-in page here), else the site.
   await A.page.evaluate(() => document.querySelector('a[href="privacy.html"]').click());
   await A.page.waitForTimeout(300);
-  assert.deepEqual(await A.calls(), [["Browser.open", { url: "https://tmdpereira2002-cmyk.github.io/Cafe-lab/privacy.html" }]]);
+  assert.deepEqual(await A.calls(), [["Browser.open", { url: "https://tmdpereira2002-cmyk.github.io/Cafe-lab/privacy.html#pt" }]]);
   assert.equal(A.page.url(), URL0);
   const csp = await A.page.evaluate(() => window.__csp);
   assert.deepEqual(csp, [], "no CSP violations");

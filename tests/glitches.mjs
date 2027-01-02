@@ -74,4 +74,28 @@ for (const [way, close] of Object.entries(WAYS)) { // every kind of window, ever
     await p.fill("#fcQ", "zzqqxx"); await p.tap("[data-fc=self]"); await p.waitForTimeout(700); for (const y of [150, 420, 650]) await swipe("the new bag form, at " + y, y); await p.tap("#addBean"); await swipe("bag added"); }
   await done();
 }
+{ // a field still in use when the recipe is drawn again (the browser then tells the app half-way that the field is gone)
+  const { p, done } = await open({ mode: "pro" }); await p.evaluate(() => pickMethod("espresso"));
+  for (const id of await p.evaluate(() => [...document.querySelectorAll("#recipe input")].filter(e => e.checkVisibility() && !/checkbox|radio/.test(e.type)).map(e => e.id).filter(Boolean))) { const f = p.locator("#" + id); if (!(await f.count()) || !(await f.isVisible())) continue;
+    await f.focus(); await p.keyboard.press("End"); await p.keyboard.type("1"); await p.evaluate(() => renderRecipe()); assert.ok(await p.evaluate(() => !!document.querySelector("#recipe #startBrew,#recipe button")), `the recipe is whole after typing in ${id}`); }
+  await done();
+}
+{ // the bar of a running brew never lies over the last button of a page, and the list of countries fits
+  const { p, done } = await open({ mode: "pro" }); await p.evaluate(() => pickMethod("french")); await p.tap("#startBrew");
+  for (const k of ["brew", "tools", "beans", "journal", "hist", "learn", "you"]) { const r = await p.evaluate(k => { show(k); scrollTo({ top: 1e6, behavior: "instant" }); const last = [...document.querySelectorAll("main button,main a,main summary")].filter(e => e.checkVisibility()).map(e => e.getBoundingClientRect().bottom), b = document.getElementById("runBar"); return b.hidden ? null : [Math.round(Math.max(...last)), Math.round(b.getBoundingClientRect().top)]; }, k); if (r) assert.ok(r[0] <= r[1], `${k}: the last button is under the bar of the running brew (${r})`); }
+  await done();
+}
+{ // the menu at the bottom is always on top and can be pressed, on every page, also during the tour and on a small phone
+  const { p, done } = await open({ mode: "pro" }); await p.setViewportSize({ width: 320, height: 568 });
+  const hidden = () => p.evaluate(() => [0, .3, .6, 1].flatMap(f => { scrollTo({ top: f * document.documentElement.scrollHeight, behavior: "instant" }); return [...document.querySelectorAll("nav#nav button")].filter(e => { const q = e.getBoundingClientRect(), h = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return !e.contains(h); }).map(e => e.innerText); }));
+  for (const k of ["brew", "drinks", "tools", "beans", "journal", "hist", "learn", "taste", "know", "you", "log", "dial"]) { await p.evaluate(k => show(k), k); await p.waitForTimeout(60); assert.deepEqual(await hidden(), [], `menu on ${k}`); }
+  await p.evaluate(() => { show("you"); document.querySelector("#langBtn").click(); }); assert.deepEqual(await hidden(), [], "menu while the languages are open"); await p.keyboard.press("Escape");
+  await p.tap("#tourRow"); await p.waitForTimeout(400); assert.deepEqual(await hidden(), [], "menu during the tour");
+  await done();
+}
+{ // "make it again" works for every kind of cup in the journal, also the ones an older version saved
+  const { p, done } = await open({ mode: "pro" });
+  for (const k of await p.evaluate(() => Object.keys(STYLES))) for (const simple of [true, false]) { const r = await p.evaluate(async ([k, simple]) => { shots = [{ id: 1, at: localAt(), bean: "", style: k, drink: k, grind: "10", dose: 18, yield: isBrew(STYLES[k]) ? 250 : 36, time: 30, taste: 0, flavours: [], notes: "", ...(simple ? { simple } : {}) }]; show("brew"); renderHome(); const b = document.querySelector("#nextCup .go"); if (!b) return "no card"; b.click(); await new Promise(r => setTimeout(r, 20)); return page === "recipe" || page === "log" && document.querySelector("#style").value !== "" ? "" : page; }, [k, simple]); assert.equal(r, "", `${k} ${simple}`); }
+  await done();
+}
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("glitches: all good");
