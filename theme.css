@@ -473,3 +473,4 @@ main p,dialog p{overflow-wrap:anywhere}
 dialog :is(div,span,b,small,h2,h3,label,dd,li,button){overflow-wrap:break-word}
 @media (max-width:345px){.toolRow button{padding-left:8px;padding-right:8px;gap:7px;font-size:13.5px;overflow-wrap:anywhere}}
 .toast button{flex:none;white-space:nowrap}
+html,body{overflow-x:clip}

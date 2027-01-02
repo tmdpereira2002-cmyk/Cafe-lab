@@ -115,4 +115,10 @@ for (const [way, close] of Object.entries(WAYS)) { // every kind of window, ever
   await p.evaluate(() => openSetup()); await p.waitForTimeout(300); assert.ok(await p.evaluate(() => $("suGrinder").value === "cmyg" && $("setupDlg").scrollWidth <= $("setupDlg").clientWidth), "gear window too wide");
   await done();
 }
+{ // from the drinks back to Brew: the page never gets wider than the phone while it slides in
+  const { p, done } = await open({ mode: "simple" });
+  await p.evaluate(() => show("drinks")); await p.waitForTimeout(500);
+  const wide = await p.evaluate(() => new Promise(res => { let m = 0; const t = performance.now(); show("brew"); const f = () => { m = Math.max(m, document.documentElement.scrollWidth - innerWidth); performance.now() - t < 700 ? requestAnimationFrame(f) : res(m); }; f(); })); assert.ok(wide <= 0, `the page is ${wide} px too wide on the way from the drinks to Brew`);
+  await done();
+}
 assert.deepEqual(problems, []); await browser.close(); server.close(); console.log("glitches: all good");
