@@ -206,7 +206,7 @@ function openSheet(){if(sheet.open)return;$("bagBox").append(out);try{sheet.show
 function leave(){stop();goal=null;items=[];out.replaceChildren();later.before(out)}
 function shut(){leave();if(sheet.open)sheet.close()}
 sheet.addEventListener("close",()=>{if(out.parentNode===$("bagBox"))leave()});$("bagClose").onclick=shut;sheet.addEventListener("click",e=>{if(e.target===sheet)shut()});
-function bagPhoto(sel){goal={sel,k:sel==="bean"?"espresso":sm};code=null;reads=[];items=[];camera()}
+function bagPhoto(sel){goal={sel,k:sel==="bean"?"espresso":sm};code=null;reads=[];items=[];out.replaceChildren();camera()}
 window.UIKIT_PHOTO=s=>bagPhoto(s.id);
 document.addEventListener("click",e=>{const t=e.target.closest("[data-bagphoto]");if(t){e.preventDefault();bagPhoto(t.dataset.bagphoto)}else if(e.target.closest("[data-notthis]")){e.preventDefault();notThis()}});
 function take(b){const g=goal,all=JSON.stringify(beans),was={bean:$(g.sel).value,ground:setup.ground},back={nodes:[...out.childNodes],items,reads,code,fromPhoto};
@@ -337,6 +337,7 @@ const brewers=id=>`<b>How do you brew it?</b><div class="packs">${Object.entries
 
 out.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const el=t.closest("[data-i]"),b=el&&items[+el.dataset.i],a=t.dataset.fc;
   if(t.dataset.brew){brewWith(t.dataset.brew,t.dataset.bag);return}
+  if(el&&!b&&(a==="have"||a==="past"||a==="wrong")){out.replaceChildren();return} // an old answer whose coffees are gone
   if(a==="have"||a==="past"){readCard(el,b);if(!title(b))b.name=freeName();if(goal){take(b);share(b);return}const id=keep(b,a==="past");share(b);
     if(a==="past"){el.innerHTML=`<b>${escH(title(b))}</b><span class="hint">Saved with your past coffees.</span>`;toast("Bag added");return}
     if(back){choose(back,id);return}

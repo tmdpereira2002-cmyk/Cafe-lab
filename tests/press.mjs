@@ -19,7 +19,8 @@ async function open(setup = {}, width = 390) {
   await p.route("**/*", r => new URL(r.request().url()).hostname === "127.0.0.1" ? r.continue() : r.abort());
   await p.addInitScript(s => { if (localStorage.getItem("setup")) return; localStorage.setItem("tourDone", "2"); localStorage.setItem("setup", JSON.stringify(s));
     localStorage.setItem("beans", JSON.stringify([{ id: "mine", roaster: "", name: "My beans", roast: "medium", robusta: null, startTemp: 92 }, { id: "b2", roaster: "Example", name: "Two", roast: "dark", robusta: 30, startTemp: 90, roastDate: "2026-12-15" }]));
-    localStorage.setItem("shots", JSON.stringify([-1, 0, 1, 0].map((_, i) => ({ beanId: "mine", dose: 18, time: 24 + i * 2, yield: 36, grind: "10", taste: ["sour", "balanced", "bitter", "balanced"][i], at: 1766e9 + i * 864e5, id: "s" + i, _t: 1766e9 }))));
+    const at = d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 16);
+    localStorage.setItem("shots", JSON.stringify(["espresso", "espresso", "espresso", "espresso", "ristretto", "drip", "moka", "espresso"].map((k, i) => ({ id: 1766e9 + i, at: at(8 - i), bean: i % 4 ? "mine" : "b2", style: k, drink: k, grinder: "encore", machine: "bambino", grind: "10", dose: 18, yield: k === "drip" ? 250 : 36, time: 26 + i % 3, temp: 93, pre: 3, taste: [0, 0, 1, 0, -1, 0, 0, 0][i], strength: 0, flavours: [], notes: "", _t: 1766e9, ...(k === "drip" || k === "moka" ? { simple: true } : {}) }))));
   }, { grinder: "encore", machine: "bambino", drink: "espresso", dose: 18, done: true, mode: "pro", units: "C", lang: "en", langSet: true, ground: "whole", ...setup });
   const start = async () => { await p.goto(`http://127.0.0.1:${port}/index.html`); await p.waitForFunction(() => window.cafeLabReady === true); };
   await start(); p.start = start; p.saved = await p.evaluate(() => JSON.stringify(localStorage)); return p;

@@ -1498,7 +1498,7 @@ $("taste").addEventListener("pointerdown",resetHelper);$("taste").addEventListen
 $("helpBtn").onclick=()=>{const h=$("helper");h.hidden=!h.hidden;$("helpBtn").setAttribute("aria-expanded",!h.hidden);if(!h.hidden)h.classList.add("enter"),[...h.children].forEach((c,i)=>c.style?.setProperty?.("--i",i))};
 $("helper").onclick=e=>{const b=e.target.closest("button[data-v]");if(!b)return;const grp=b.parentElement,q=+grp.dataset.q;grp.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));answers[q]=+b.dataset.v;
   const got=answers.filter(v=>v!==null);if(got.length<2){live();return}const x=got.reduce((a,v)=>a+v,0)/got.length*4;$("taste").value=Math.max(-2,Math.min(2,Math.sign(x)*Math.round(Math.abs(x))/2));live()};
-function fillFrom(s,quiet){if(!s)return;const a=advise(s),toast=quiet===true?()=>{}:window.toast;if(s.grinder&&s.grinder!==setup.grinder&&s.grind!=="pre-ground"){toast(`That shot was on the ${a.g.short}. Switch grinder in Setup first.`);return}$("bean").value=s.bean;$("style").value=s.style;if(s.grind!=="pre-ground"||G().none)$("grind").value=a.next||s.grind;const dose=a.nextDose??s.dose,tgt=a.nextYield??(a.nextDose?Math.round(dose*(a.st.lo+a.st.hi)/2):a.target);$("dose").value=dose;if(s.pre!=null)$("pre").value=s.pre;$("temp").value=a.nextTemp;$("yield").value=tgt;$("taste").value=0;$("time").value="";resetHelper();live();toast(a.lever?`Set for ${dose} g of coffee, stop at ${tgt} g`:a.next==null?`Stop at ${tgt} g`:a.m.temp?`Set for ${a.next} at ${fmtT(a.nextTemp)}, stop at ${tgt} g`:`Set for ${a.next}, stop at ${tgt} g`)}
+function fillFrom(s,quiet){if(!s)return;const a=advise(s),toast=quiet===true?()=>{}:window.toast;if(s.grinder&&s.grinder!==setup.grinder&&s.grind!=="pre-ground"){toast(`That shot was on the ${a.g.short}. Switch grinder in Setup first.`);return}$("bean").value=s.bean;$("style").value=inForm(s.style)?s.style:$("style").options[0].value;if(s.grind!=="pre-ground"||G().none)$("grind").value=a.next||s.grind;const dose=a.nextDose??s.dose,tgt=a.nextYield??(a.nextDose?Math.round(dose*(a.st.lo+a.st.hi)/2):a.target);$("dose").value=dose;if(s.pre!=null)$("pre").value=s.pre;$("temp").value=a.nextTemp;$("yield").value=tgt;$("taste").value=0;$("time").value="";resetHelper();live();toast(a.lever?`Set for ${dose} g of coffee, stop at ${tgt} g`:a.next==null?`Stop at ${tgt} g`:a.m.temp?`Set for ${a.next} at ${fmtT(a.nextTemp)}, stop at ${tgt} g`:`Set for ${a.next}, stop at ${tgt} g`)}
 $("copyLast").onclick=()=>fillFrom(espShots().pop());
 $("shotForm").onsubmit=e=>{e.preventDefault();if($("saveBtn").classList.contains("saved"))return;showPred(null);const s={id:Date.now(),at:localAt(),...readForm()};
   if(timer)$("timerBtn").click(); // saving stops a running shot timer
@@ -1586,7 +1586,7 @@ function renderDial(id,opts={}){
     ${a.m.pre&&s.pre!=null?`<li><label><input type="checkbox"><span>Keep pre-infusion at ${s.pre} s</span></label></li>`:""}
     <li><label><input type="checkbox"><span>${isBrew(a.st)?"Use about":"Stop the shot at"} <b class="num">${a.nextYield??a.target} g</b>${isBrew(a.st)?" of water":""}${a.st.cups>1?`, about ${Math.round((a.nextYield??a.target)/2)} g in each cup`:""}</span></label></li>
   </ul><button type="button" id="goLog"><svg class="ico" viewBox="0 0 24 24"><path d="M4.600 12h14.800M13.400 5.800l6.200 6.200-6.200 6.200"/></svg>Log the next shot</button></div>`+sweetHTML(s)+editHTML(s);
-  $("goLog").onclick=()=>{if(s.simple&&methodOf(s)){pickMethod(methodOf(s),1);return}fillFrom(s);show("log")};wireEdit(s,opts);
+  $("goLog").onclick=()=>{makeAgain(s)};wireEdit(s,opts);
   stagger($("dialMain"));animateAdvice($("dialMain"),{flip:true});
 }
 $("dialShot").onchange=e=>renderDial(e.target.value);
@@ -2440,6 +2440,9 @@ const brewerOf=k=>{const B=BREWERS[k];if(!B)return null;const id=mset(k).model;r
 const maxCups=k=>{const b=brewerOf(k);return b&&b.max?b.max:METHODS[k].max};
 const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
 const methodOf=s=>Object.keys(METHODS).find(k=>METHODS[k].style===s.style);
+// make this cup again: a brew opens its own recipe, also one from an older version; the shot form only knows espresso
+const inForm=k=>[...$("style").options].some(o=>o.value===k);
+function makeAgain(s){const k=methodOf(s);if(k&&(s.simple||!inForm(s.style))){pickMethod(k,1);return}fillFrom(s);show("log")}
 const brewName=s=>{const k=s.simple&&methodOf(s);return k?METHODS[k].name:(STYLES[s.style]?.name||"Espresso").replace(/,.*$/,"")};
 let worldOpen=false;
 function renderMethods(){const tile=([k,m])=>`<button type="button" class="mtile" data-m="${k}">${window.CLART.brewer(k)}<b>${m.name}</b><span>${m.time.replace(/^About /,"")}</span></button>`,all=Object.entries(METHODS),first=([k])=>isCommon(k),top=usualOf(),rank=k=>k==="espresso"?2:k===top?1:0,home=all.filter(x=>first(x)||x[0]===top).sort((a,b)=>rank(b[0])-rank(a[0])),rest=all.filter(x=>!home.includes(x));
@@ -2462,7 +2465,7 @@ function renderNext(){const el=$("nextCup"),s=[...shots].reverse().find(x=>!x.ex
   animateAdvice(el)}
 function renderHome(){renderNext();renderMethods();renderDrinks();$("askHint").hidden=!$("nextCup").hidden}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-again],[data-make]");if(!b)return;if(b.dataset.again){try{$("sheet").close()}catch{}pickMethod(b.dataset.again,1);return}
-  const s=shots.find(x=>x.id==b.dataset.make);if(s){fillFrom(s);show("log")}});
+  const s=shots.find(x=>x.id==b.dataset.make);if(s)makeAgain(s)});
 function goTo(el){const y=el.getBoundingClientRect().top+scrollY-16;scrollTo({top:Math.max(0,y),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
 // ---------- One brewer: the recipe, then the timer, then the rating, one at a time ----------
 function recipeStep(v){for(const i of ["recipe","guide","rate"])$(i).hidden=i!==v;$("proHint").hidden=v!=="recipe"||sm!=="espresso"}
